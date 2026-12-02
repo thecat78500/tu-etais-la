@@ -135,8 +135,15 @@ body:not(.jeu) #ouvrir-table{visibility:hidden}
 .vue{flex:1;display:flex;flex-direction:column;gap:14px;padding-top:14px}
 body.jeu main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body.jeu footer{display:none}
-/* un bouton amené à l'écran ne doit jamais finir sous la barre d'onglets */
-body.jeu main :is(button,input,textarea,summary){scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+/* coque d'application : la page ne défile pas ; l'en-tête et la barre restent, seul le milieu défile */
+html,body{height:100%;overflow:hidden}
+main{height:100dvh;min-height:0}
+header,#pas,footer{flex:none}
+.onglet{min-height:0;margin:0 -18px;padding:0 18px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scroll-padding-bottom:140px}
+.onglet>section,.onglet>.vue{flex:1 0 auto}
+/* l'action principale reste sous le pouce, même quand l'écran est trop court */
+.bas{position:sticky;bottom:0;z-index:2;padding:6px 0 4px}
+.bas::before{content:"";position:absolute;z-index:-1;inset:-8px -18px 0;background:linear-gradient(transparent,var(--nuit) 16px)}
 #onglets{--i:0;position:fixed;z-index:5;bottom:calc(8px + env(safe-area-inset-bottom));left:max(14px,50% - 226px);right:max(14px,50% - 226px);display:grid;grid-template-columns:repeat(3,1fr);padding:6px;border:1px solid var(--trait);border-radius:32px;background:var(--reflet),var(--verre);box-shadow:var(--relief);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);touch-action:none;transition:translate .45s cubic-bezier(.34,1.56,.64,1),transform .4s,filter .4s}
 #pastille{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:26px;border:1px solid rgba(255,196,110,.65);background:linear-gradient(180deg,rgba(250,214,150,.36),rgba(205,148,76,.2));translate:calc(var(--i)*100%) 0;transition:translate .45s cubic-bezier(.34,1.56,.64,1)}
 #onglets.tire,#onglets.tire #pastille{transition:none}
@@ -160,6 +167,7 @@ dialog::backdrop{background:transparent}
 dialog.feuille.ouvert,dialog.tiroir.ouvert{background:rgba(0,0,0,calc(.55*var(--voile,1)))}
 .panneau{position:absolute;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--trait);background:var(--reflet),var(--surface);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);transition:transform .5s cubic-bezier(.32,.72,0,1)}
 .feuille .panneau{left:0;right:0;bottom:0;max-width:480px;max-height:88dvh;margin:0 auto;padding:0 18px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;transform:translateY(105%)}
+.feuille .panneau{touch-action:none}.feuille .panneau.defile{touch-action:pan-y}
 .tiroir .panneau{top:0;bottom:0;left:0;width:min(82%,320px);padding:calc(18px + env(safe-area-inset-top)) 28px calc(18px + env(safe-area-inset-bottom)) 18px;border-radius:0 26px 26px 0;transform:translateX(-105%);touch-action:pan-y}
 dialog.ouvert .panneau{transform:none}
 .tete{touch-action:none;cursor:grab;padding:10px 0 12px;user-select:none;-webkit-user-select:none}
@@ -197,6 +205,34 @@ html[data-theme=clair]{color-scheme:light;--nuit:#efe6d3;--papier:#1d1710;--doux
 [data-theme=clair] #pastille{border-color:var(--braise);background:rgba(205,148,76,.42)}
 #reglages .choix{flex-wrap:nowrap}
 #reglages .choix label{flex:1 1 0;gap:6px;padding:10px 6px;font-size:16px}
+
+/* les titres reçoivent le focus pour les lecteurs d'écran, sans cadre visible */
+h1:focus-visible,h2:focus-visible{outline:none}
+/* le secret occupe sa place même caché : le sceau ne bouge pas sous le pouce */
+#coffre>*{grid-area:1/1}
+#coffre dl[hidden]{display:grid!important;visibility:hidden}
+#lampe{min-height:200px}
+#coffre{min-height:150px}
+
+/* téléphone court (barres du navigateur, petit modèle) : tout se resserre, rien sous 44 px */
+@media(max-height:760px){
+ h1{font-size:30px}
+ section,.vue{gap:10px;padding-top:10px}
+ #coffre{padding:10px 14px}#coffre dl{gap:6px}#coffre dd{font-size:16px;line-height:1.4}#coffre dd.camp{font-size:24px}
+ #tenir{flex:none;width:104px;height:104px}#tenir span{font-size:17px}
+ #mot{height:64px}
+ section[data-ecran=chuchoter] .bas{grid-template-columns:1.3fr 1fr}
+ section[data-ecran=vote]{gap:6px;padding-top:4px}
+ section[data-ecran=vote] h1{font-size:26px}
+ #vote-etat{font-size:15px;line-height:1.3}
+ #battant{flex:none;min-height:76px}
+ #verrous{gap:6px!important}
+ .verrou{padding:5px 10px}.verrou span{margin-bottom:3px;font-size:14px}
+ .verrou input,.verrou input::-webkit-slider-thumb{height:44px}
+ section[data-ecran=vote] .bas{gap:6px}
+ section[data-ecran=vote] .bas>*{min-height:46px;padding-top:6px;padding-bottom:6px}
+ #vision{font-size:15px}
+}
 
 @media(prefers-reduced-transparency:reduce){
  button,.choix label,.carte,.panneau,#onglets{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--plein)}
@@ -399,7 +435,7 @@ function aller(nom){
  $('pas').replaceChildren(...PAS.map((_,i)=>el('li','',i<=rang?'fait':'')));
  if(nom==='appel')majRelu(true);
  if(!jeu)montrerOnglet(0);
- if(!onglet){scrollTo(0,0);document.querySelector('section[data-ecran='+nom+'] h1').focus({preventScroll:true});}
+ if(!onglet){$('o-nuit').scrollTop=0;document.querySelector('section[data-ecran='+nom+'] h1').focus({preventScroll:true});}
  else{$('t-nuit').classList.add('nouveau');toast(nom==='resultat'?'La maison a réagi.':'La nuit avance.');}
  if(nom==='salle')remplirSalle();
 }
@@ -411,7 +447,7 @@ function montrerOnglet(i){
  ONGLETS.forEach((n,k)=>{$('o-'+n).hidden=k!==i;$('t-'+n).setAttribute('aria-selected',k===i);$('t-'+n).tabIndex=k===i?0:-1;});
  $('pas').hidden=i!==0;reveler(false);relire(false);if(!i)$('t-nuit').classList.remove('nouveau');
  if(!sens)return;
- scrollTo(0,0);
+ $('o-'+ONGLETS[i]).scrollTop=0;
  if(!calme.matches)$('o-'+ONGLETS[i]).animate([{transform:'translateX('+sens*48+'px)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});
 }
 // Barre d'onglets : toucher, flèches du clavier, ou tirer la pastille (rebond aux deux bouts).
@@ -428,20 +464,33 @@ barre.addEventListener('pointermove',e=>{
 const lacherBarre=()=>{const s=g;g=null;if(!s||s.p===null)return;barre.classList.remove('tire');barre.style.translate='';montrerOnglet(Math.max(0,Math.min(2,Math.round(s.p))));};
 barre.addEventListener('pointerup',lacherBarre);barre.addEventListener('pointercancel',lacherBarre);
 
+// Glisser le contenu de côté change d'onglet, sauf là où le doigt a déjà un autre rôle.
+const coque=document.querySelector('main');let balai=null;
+coque.addEventListener('pointerdown',e=>{balai=$('onglets').hidden||e.pointerType==='mouse'||e.target.closest('#lampe,#tenir,#relire,#battant,.verrou,input,textarea')?null:{x:e.clientX,y:e.clientY};});
+coque.addEventListener('pointercancel',()=>balai=null);
+coque.addEventListener('pointerup',e=>{const s=balai;balai=null;if(!s)return;const dx=e.clientX-s.x;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(e.clientY-s.y))montrerOnglet(onglet+(dx<0?1:-1));});
+
 // Feuille et tiroir : un seul foyer à la fois, et on peut les repousser au doigt.
-function ouvrir(d){clearTimeout(d.fin);reveler(false);relire(false);if(!d.open)d.showModal();void d.offsetWidth;d.classList.add('ouvert');document.body.classList.add('focal');}
+const mesurer=d=>{const p=d.querySelector('.panneau');p.classList.toggle('defile',p.scrollHeight>p.clientHeight+1);};
+function ouvrir(d){clearTimeout(d.fin);reveler(false);relire(false);if(!d.open)d.showModal();mesurer(d);void d.offsetWidth;d.classList.add('ouvert');document.body.classList.add('focal');}
 function fermer(d){d.classList.remove('ouvert');document.body.classList.remove('focal');d.fin=setTimeout(()=>d.close(),calme.matches?0:400);}
+// Le geste part de n'importe où, boutons compris : il n'est pris qu'après 8 px dans le sens de la sortie.
 function glissable(d,axe){
- const p=d.querySelector('.panneau'),zone=axe==='y'?d.querySelector('.tete'):p;let s=null;
- zone.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,label,summary'))return;s={x:e.clientX,y:e.clientY,t:e.timeStamp,d:0,v:0};try{zone.setPointerCapture(e.pointerId);}catch(x){}p.style.transition=d.style.transition='none';});
- zone.addEventListener('pointermove',e=>{
-  if(!s)return;const v=axe==='y'?e.clientY-s.y:s.x-e.clientX,taille=axe==='y'?p.offsetHeight:p.offsetWidth; // positif = vers la sortie
+ const p=d.querySelector('.panneau');let s=null;
+ p.addEventListener('pointerdown',e=>{
+  if(axe==='y'&&p.classList.contains('defile')&&!e.target.closest('.tete'))return; // contenu qui défile : tirer par le titre
+  s={x:e.clientX,y:e.clientY,t:e.timeStamp,d:0,v:0,pris:false};
+ });
+ p.addEventListener('pointermove',e=>{
+  if(!s||!e.buttons)return;const dx=e.clientX-s.x,dy=e.clientY-s.y,v=axe==='y'?dy:-dx; // positif = vers la sortie
+  if(!s.pris){if(Math.abs(v)<8||Math.abs(v)<Math.abs(axe==='y'?dx:dy))return;s.pris=true;try{p.setPointerCapture(e.pointerId);}catch(x){}p.style.transition=d.style.transition='none';}
   s.v=(v-s.d)/Math.max(1,e.timeStamp-s.t);s.t=e.timeStamp;s.d=v;
   const m=v<0?v/6:v;p.style.transform=axe==='y'?'translateY('+m+'px)':'translateX('+-m+'px)';
-  d.style.setProperty('--voile',1-Math.max(0,Math.min(1,v/taille)));
+  d.style.setProperty('--voile',1-Math.max(0,Math.min(1,v/(axe==='y'?p.offsetHeight:p.offsetWidth))));
  });
- const fin=e=>{if(!s)return;const part=lacheAssez(s.d,axe==='y'?p.offsetHeight:p.offsetWidth,e.timeStamp-s.t>100?0:s.v);s=null;p.style.transition=d.style.transition='';void p.offsetWidth;p.style.transform='';d.style.removeProperty('--voile');if(part)fermer(d);};
- zone.addEventListener('pointerup',fin);zone.addEventListener('pointercancel',fin);
+ const fin=e=>{const g=s;s=null;if(!g||!g.pris)return;const part=lacheAssez(g.d,axe==='y'?p.offsetHeight:p.offsetWidth,e.timeStamp-g.t>100?0:g.v);p.style.transition=d.style.transition='';void p.offsetWidth;p.style.transform='';d.style.removeProperty('--voile');if(part)fermer(d);};
+ p.addEventListener('pointerup',fin);p.addEventListener('pointercancel',fin);
+ d.addEventListener('toggle',()=>mesurer(d),true);
 }
 for(const [id,axe] of [['reglages','y'],['tablee','x']]){
  const d=$(id);glissable(d,axe);
