@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Tu étais là">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>Ton téléphone — Tu étais là (maquette)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--nuit:#000;--surface:rgba(10,13,14,.72);--champ:rgba(0,0,0,.5);--verre:rgba(16,21,22,.36);--trait:rgba(255,255,255,.16);--plein:#14191b;--papier:#f1e8d6;--doux:#c3b9a5;--braise:#d9a35b;--froid:#a9ded4;--titre:"IM Fell English",Georgia,serif;--texte:Spectral,Georgia,serif;--machine:"Courier Prime",monospace;--porte:url(../assets/preuves/affaire-01/reserve-porte-video-v2.webp);--flou:blur(16px) saturate(170%);--reflet:radial-gradient(120% 90% at 18% -20%,rgba(255,255,255,.26),transparent 52%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.025) 48%,rgba(255,255,255,.07));--relief:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 28px -8px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none;background:var(--nuit)}
+body{margin:0;min-height:100dvh;color:var(--papier);font:18px/1.5 var(--texte)}
+/* le décor : la même pièce, recadrée à chaque écran. Volontairement identique pour tous les camps. */
+#decor{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#decor::before{content:"";position:absolute;inset:-6%;background:var(--porte) 45% 20%/cover;transition:transform 1.6s cubic-bezier(.2,.7,.2,1),opacity 1.2s;opacity:.7}
+#decor::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 12%,transparent,rgba(7,9,10,.75) 75%),linear-gradient(180deg,rgba(0,0,0,.35),#000 66%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+body[data-ecran=secret] #decor::before,body[data-ecran=lampe] #decor::before{opacity:.22;transform:scale(1.15)}
+body[data-ecran=appel] #decor::before{opacity:.35;transform:scale(1.5) translateY(6%)}
+body[data-ecran=chuchoter] #decor::before{transform:scale(1.25) translateX(8%);opacity:.45}
+body[data-ecran=vote] #decor::before,body[data-ecran=attente] #decor::before{transform:scale(1.4);opacity:.4}
+body[data-ecran=resultat] #decor::before{transform:scale(1.08) translateX(-4%)}
+[hidden]{display:none!important}
+main{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom))}
+header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;text-align:center}
+.marque{font:24px/1 var(--titre)}.marque em{color:var(--braise)}
+#qui,.etiquette,footer{font:12px/1.4 var(--machine);letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
+#pas{display:flex;gap:5px;margin:12px 0 4px;padding:0;list-style:none}
+#pas li{flex:1;height:3px;background:rgba(241,232,214,.18)}#pas li.fait{background:var(--braise);box-shadow:0 0 8px rgba(246,205,140,.6)}
+section{flex:1;display:flex;flex-direction:column;gap:14px;padding-top:14px}
+h1{margin:0;font:400 38px/1.04 var(--titre);outline:none;text-shadow:0 2px 18px #000}
+p{margin:0}
+.bas{margin-top:auto;display:grid;gap:10px}
+button,.choix label{min-height:52px;padding:10px 18px;border:1px solid rgba(255,255,255,.18);border-radius:16px;background:var(--reflet),var(--verre);box-shadow:var(--relief);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);color:var(--papier);font:18px/1.3 var(--texte);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;transition:transform .12s,filter .2s}
+button:active:not(:disabled){transform:scale(.97);filter:brightness(1.3)}
+button:disabled{opacity:.45;cursor:default}
+.ambre{border-color:rgba(255,232,190,.75);background:var(--reflet),linear-gradient(180deg,rgba(250,214,150,.92),rgba(205,148,76,.84));color:#1d1307}
+.ambre:disabled{background:var(--reflet),rgba(217,163,91,.2);color:var(--papier)}
+:focus-visible{outline:3px solid var(--froid);outline-offset:3px}
+input[type=text],textarea{width:100%;padding:13px 14px;border:1px solid var(--trait);border-radius:12px;background:var(--champ);color:var(--papier);font:18px var(--texte)}
+fieldset{margin:0;padding:0;border:0;min-width:0}legend{margin-bottom:8px;padding:0}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+.choix label{display:flex;align-items:center;gap:8px;flex:1 1 auto;justify-content:center}
+.choix input{accent-color:var(--braise);width:18px;height:18px;margin:0}
+.choix label:has(:checked){border-color:var(--braise);background:var(--reflet),rgba(217,163,91,.28)}
+.carte{border:1px solid var(--trait);border-radius:22px;background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.015) 40%),var(--surface);padding:18px}
+.aide{font-size:15px;color:var(--doux)}
+
+/* salle d'attente */
+#presents{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#presents li{padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:var(--surface);text-align:center;font:22px var(--titre);animation:monte .6s ease both}
+
+/* secret : le sceau se charge tant que le doigt reste posé */
+#coffre{flex:1;min-height:240px;display:grid;place-items:center;text-align:center}
+#coffre .voile{font:italic 22px/1.4 var(--titre);color:var(--doux)}
+#coffre dl{margin:0;display:grid;gap:12px}#coffre dl>div{animation:monte .45s ease both}#coffre dl>div:nth-child(2){animation-delay:.2s}#coffre dl>div:nth-child(3){animation-delay:.4s}
+#coffre dt{font:12px var(--machine);letter-spacing:.16em;text-transform:uppercase;color:var(--braise)}#coffre dd{margin:2px 0 0}
+#coffre dd.camp{font:30px/1.1 var(--titre)}
+#tenir{--charge:0deg;align-self:center;width:132px;height:132px;padding:6px;border-radius:50%;border:0;background:conic-gradient(var(--braise) var(--charge),rgba(255,255,255,.12) 0);touch-action:none;-webkit-touch-callout:none}
+#tenir span{display:grid;place-items:center;height:100%;border-radius:50%;background:var(--reflet),#11181a;color:#f1e8d6;font:20px/1.15 var(--titre)}
+#tenir.tenu{box-shadow:0 0 54px -4px rgba(246,205,140,.65)}
+
+/* lampe : le doigt éclaire l'indice, et parfois autre chose */
+#lampe{--x:-300px;--y:-300px;--papier:#f1e8d6;--doux:#c3b9a5;color:#f1e8d6;position:relative;flex:1;min-height:340px;overflow:hidden;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:#030404;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#lampe .halo{position:absolute;inset:0;background:radial-gradient(circle 135px at var(--x) var(--y),rgba(255,214,150,.22),transparent 100%)}
+#encre,#ombre{-webkit-mask-image:radial-gradient(circle 122px at var(--x) var(--y),#000 45%,transparent 100%);mask-image:radial-gradient(circle 122px at var(--x) var(--y),#000 45%,transparent 100%)}
+#encre{position:absolute;inset:0;padding:22px 20px 100px;display:grid;align-content:center;gap:16px;overflow:auto}
+#ombre{position:absolute;inset:0;pointer-events:none;transition:opacity .18s}
+#ombre svg{position:absolute;right:18px;bottom:0;width:84px;height:118px;fill:#8d8577;opacity:.55}
+#ombre.partie{opacity:0}
+#lampe.plein #encre{-webkit-mask-image:none;mask-image:none}
+#lampe.plein #ombre{display:none}
+#lampe .guide{position:absolute;left:0;right:0;top:14px;text-align:center;pointer-events:none}
+#lampe.vu .guide{opacity:0}
+
+/* appel pour toi seul */
+#decrocher{align-self:center;margin:auto 0;width:170px;height:170px;border-radius:50%;font:24px/1.2 var(--titre);position:relative;border-color:rgba(255,232,190,.6)}
+#decrocher::before,#decrocher::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--braise);animation:invite 2.4s ease-out infinite}
+#decrocher::after{animation-delay:1.2s}
+#paroles{display:grid;gap:18px;margin:auto 0;font:italic 25px/1.35 var(--titre)}
+#paroles p{animation:monte .9s ease both}
+
+/* vote : la porte (frapper) et les verrous (glisser) */
+#battant{--papier:#f1e8d6;color:#f1e8d6;position:relative;min-height:108px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:12px;border-radius:20px;background:linear-gradient(rgba(7,9,10,.1),rgba(7,9,10,.88)),var(--porte) 52% 42%/190%;text-shadow:0 1px 8px #000}
+#battant:active:not(:disabled){transform:none;filter:brightness(1.12)}
+#battant.choisi{border-color:var(--braise);box-shadow:0 0 34px -8px rgba(246,205,140,.7);opacity:1}
+#battant i{position:absolute;width:80px;height:80px;margin:-40px;border-radius:50%;border:2px solid var(--braise);pointer-events:none;animation:onde .7s ease-out forwards}
+.verrou{border-radius:18px;border:1px solid var(--trait);background:var(--champ);padding:8px 12px}
+.verrou span{display:block;margin:0 4px 8px;font-size:17px;line-height:1.35}
+.verrou input{-webkit-appearance:none;appearance:none;width:100%;height:54px;margin:0;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 2px,transparent 2px 22px),rgba(255,255,255,.05);touch-action:pan-y}
+.verrou input::-webkit-slider-thumb{-webkit-appearance:none;width:72px;height:54px;border-radius:14px;border:1px solid rgba(255,232,190,.8);background:var(--reflet),linear-gradient(180deg,#f3d29a,#b98341);box-shadow:var(--relief);cursor:grab}
+.verrou input::-moz-range-thumb{width:72px;height:54px;border-radius:14px;border:1px solid rgba(255,232,190,.8);background:linear-gradient(180deg,#f3d29a,#b98341);cursor:grab}
+.verrou.tire{border-color:var(--braise);box-shadow:0 0 34px -8px rgba(246,205,140,.7)}
+.verrou:disabled{opacity:.35}
+#pouvoir-btn{border-color:rgba(169,222,212,.55);background:var(--reflet),rgba(120,200,190,.14)}
+section[data-ecran=vote]{gap:8px;padding-top:8px}
+[data-ecran=vote] h1{font-size:30px}
+[data-ecran=vote] .bas{grid-template-columns:1fr 1fr;gap:8px}
+[data-ecran=vote] .bas>*{font-size:16px;padding-left:10px;padding-right:10px}
+#vision,#sceller,#pouvoir-btn:has(~#changer[hidden]){grid-column:1/-1}
+#vision{order:-1;font-size:17px}
+
+/* attente : une bougie par réponse, comme sur l'iPad */
+#bougies{display:flex;justify-content:center;gap:18px;margin:auto 0}
+#bougies i{width:12px;height:56px;border-radius:3px;background:linear-gradient(90deg,#8d8270,#e9dfc9,#8d8270);position:relative;opacity:.4}
+#bougies i.allumee{opacity:1}
+#bougies i.allumee::before{content:"";position:absolute;left:-4px;bottom:100%;width:20px;height:32px;margin-bottom:3px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff6d8 12%,#f3b95a 45%,rgba(214,110,30,.15) 75%);box-shadow:0 0 30px 6px rgba(243,185,90,.35);transform-origin:bottom;animation:flamme 1.7s ease-in-out infinite}
+
+.jauge{display:flex;gap:5px;margin-top:6px}.jauge b{flex:1;height:10px;background:rgba(241,232,214,.16)}.jauge b.on{background:var(--froid)}.jauge.porte b.on{background:var(--braise)}
+.murmure{border-left:3px solid var(--braise);padding-left:14px;font-style:italic}
+#nuit-liste{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
+footer{margin-top:14px;text-align:center;text-transform:none;letter-spacing:.04em}
+@keyframes monte{from{opacity:0;transform:translateY(12px);filter:blur(4px)}}
+@keyframes onde{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(1.5)}}
+@keyframes invite{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.45)}}
+@keyframes flamme{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(.9,1.1) rotate(-3deg)}65%{transform:scale(1.06,.94) rotate(2deg)}}
+section:not([hidden])>*{animation:monte .55s ease both}
+section:not([hidden])>*:nth-child(2){animation-delay:.08s}section:not([hidden])>*:nth-child(3){animation-delay:.16s}section:not([hidden])>*:nth-child(n+4){animation-delay:.24s}
+@media(hover:hover) and (pointer:fine){button:hover:not(:disabled){border-color:rgba(255,232,190,.65)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* en-tête, onglets, panneaux */
+.rond{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+svg.ico,.morphe svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body:not(.jeu) #ouvrir-table{visibility:hidden}
+.onglet{flex:1;display:flex;flex-direction:column}
+.vue{flex:1;display:flex;flex-direction:column;gap:14px;padding-top:14px}
+body.jeu main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.jeu footer{display:none}
+/* un bouton amené à l'écran ne doit jamais finir sous la barre d'onglets */
+body.jeu main :is(button,input,textarea,summary){scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+#onglets{--i:0;position:fixed;z-index:5;bottom:calc(8px + env(safe-area-inset-bottom));left:max(14px,50% - 226px);right:max(14px,50% - 226px);display:grid;grid-template-columns:repeat(3,1fr);padding:6px;border:1px solid var(--trait);border-radius:32px;background:var(--reflet),var(--verre);box-shadow:var(--relief);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);touch-action:none;transition:translate .45s cubic-bezier(.34,1.56,.64,1),transform .4s,filter .4s}
+#pastille{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:26px;border:1px solid rgba(255,196,110,.65);background:linear-gradient(180deg,rgba(250,214,150,.36),rgba(205,148,76,.2));translate:calc(var(--i)*100%) 0;transition:translate .45s cubic-bezier(.34,1.56,.64,1)}
+#onglets.tire,#onglets.tire #pastille{transition:none}
+#onglets button{position:relative;min-height:48px;padding:0;border:0;border-radius:26px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:15px}
+#onglets button.nouveau::after{content:"";position:absolute;top:9px;right:18px;width:9px;height:9px;border-radius:50%;background:var(--braise)}
+.tenir{touch-action:none;-webkit-touch-callout:none}
+#relu{display:grid;gap:12px}#relu .camp{font:30px/1.1 var(--titre)}
+#journal{margin:0;padding-left:22px;display:grid;gap:10px}
+.vide{text-align:center;font-style:italic;color:var(--doux)}
+details>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--doux)}
+details>summary::before{content:"▸";transition:rotate .25s}details[open]>summary::before{rotate:90deg}
+details[open]>:not(summary){margin-top:10px}
+details button{width:100%}
+
+/* une seule chose à la fois : l'arrière recule, le tiroir se dévoile */
+main{transition:transform .4s cubic-bezier(.32,.72,0,1),filter .4s}
+body.focal main{transform:scale(.986);filter:blur(4px)}
+body.focal #onglets{transform:scale(.986);filter:blur(4px)}
+dialog.feuille,dialog.tiroir{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;color:var(--papier);background:transparent;transition:background-color .38s}
+dialog::backdrop{background:transparent}
+dialog.feuille.ouvert,dialog.tiroir.ouvert{background:rgba(0,0,0,calc(.55*var(--voile,1)))}
+.panneau{position:absolute;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--trait);background:var(--reflet),var(--surface);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);transition:transform .5s cubic-bezier(.32,.72,0,1)}
+.feuille .panneau{left:0;right:0;bottom:0;max-width:480px;max-height:88dvh;margin:0 auto;padding:0 18px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;transform:translateY(105%)}
+.tiroir .panneau{top:0;bottom:0;left:0;width:min(82%,320px);padding:calc(18px + env(safe-area-inset-top)) 28px calc(18px + env(safe-area-inset-bottom)) 18px;border-radius:0 26px 26px 0;transform:translateX(-105%);touch-action:pan-y}
+dialog.ouvert .panneau{transform:none}
+.tete{touch-action:none;cursor:grab;padding:10px 0 12px;user-select:none;-webkit-user-select:none}
+.tete h2{margin:0;font:400 28px/1.1 var(--titre);outline:none}
+.feuille .poignee{width:42px;height:5px;margin:0 auto 12px;border-radius:3px;background:var(--doux)}
+.tiroir .poignee{position:absolute;right:10px;top:50%;width:5px;height:48px;margin-top:-24px;border-radius:3px;background:var(--doux)}
+.corps{display:grid;gap:14px;clip-path:inset(0 0 100% 0);transition:clip-path .55s cubic-bezier(.32,.72,0,1) .08s}
+.tiroir .corps{clip-path:inset(0 100% 0 0)}
+dialog.ouvert .corps{clip-path:inset(-14px)}
+#tb-liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#tb-liste li{padding:12px 14px;border:1px solid var(--trait);border-radius:14px;font:21px var(--titre)}
+
+/* retours : anneau, icône qui se transforme, coche, message bref */
+.anneau{position:fixed;z-index:30;pointer-events:none;border:2px solid var(--braise);animation:anneau .6s ease-out forwards}
+@keyframes anneau{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.07,1.4)}}
+.morphe{display:inline-grid;margin-right:8px;vertical-align:-4px}
+.morphe svg{grid-area:1/1;transition:opacity .28s,filter .28s,transform .28s}
+.morphe .apres{opacity:0;filter:blur(4px);transform:scale(.5)}
+.fait .morphe .avant{opacity:0;filter:blur(4px);transform:scale(.5)}
+.fait .morphe .apres{opacity:1;filter:none;transform:none}
+button.fait:disabled{opacity:.9}
+.choix input{-webkit-appearance:none;appearance:none;display:grid;place-content:center;flex:none;width:22px;height:22px;border:2px solid var(--doux);border-radius:50%}
+.choix input::before{content:"";width:5px;height:10px;margin-top:-3px;border:solid var(--braise);border-width:0 2.5px 2.5px 0;rotate:45deg;opacity:0;filter:blur(4px);scale:.4;transition:opacity .25s,filter .25s,scale .25s}
+.choix input:checked{border-color:var(--braise)}
+.choix input:checked::before{opacity:1;filter:none;scale:1}
+#toasts{position:fixed;inset:calc(10px + env(safe-area-inset-top)) 16px auto;width:fit-content;max-width:min(420px,calc(100% - 32px));margin:0 auto;padding:11px 18px;border:1px solid var(--trait);border-radius:18px;background:var(--plein);color:var(--papier);font-size:15px;line-height:1.35;text-align:center;pointer-events:none;z-index:40;opacity:0;translate:0 -8px;transition:opacity .25s,translate .25s}
+#toasts.vu{opacity:1;translate:0 0}
+
+/* thème clair : la lampe et la porte restent sombres */
+html[data-theme=clair]{color-scheme:light;--nuit:#efe6d3;--papier:#1d1710;--doux:#55493a;--braise:#8a5316;--froid:#1f6a5d;--surface:rgba(255,251,242,.86);--champ:#fffaf0;--verre:rgba(255,250,238,.66);--trait:rgba(60,40,15,.24);--plein:#fff8ea}
+[data-theme=clair] #decor{opacity:.5}
+[data-theme=clair] #decor::after{background:linear-gradient(180deg,rgba(239,230,211,.55),#efe6d3 66%)}
+[data-theme=clair] h1{text-shadow:none}
+[data-theme=clair] .ambre{color:#1d1307}
+[data-theme=clair] #pastille{border-color:var(--braise);background:rgba(205,148,76,.42)}
+#reglages .choix{flex-wrap:nowrap}
+#reglages .choix label{flex:1 1 0;gap:6px;padding:10px 6px;font-size:16px}
+
+@media(prefers-reduced-transparency:reduce){
+ button,.choix label,.carte,.panneau,#onglets{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--plein)}
+ .ambre{background:#e0ac66}
+ body.focal main,body.focal #onglets{filter:brightness(.6)}
+}
+</style>
+</head>
+<body>
+<div id="decor" aria-hidden="true"></div>
+<main>
+ <header>
+  <button class="rond" id="ouvrir-table" aria-label="La tablée"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <div><div class="marque">Tu étais <em>là.</em></div><div id="qui">Partie PORTE</div></div>
+  <button class="rond" id="ouvrir-reglages" aria-label="Réglages"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg></button>
+ </header>
+ <ol id="pas" aria-hidden="true"></ol>
+ <div class="onglet" id="o-nuit" role="tabpanel" aria-labelledby="t-nuit">
+
+ <section data-ecran="entree">
+  <h1 tabindex="-1">Entre dans la maison</h1>
+  <p>Dans la vraie partie, tu arrives ici en scannant le QR code de l’iPad.</p>
+  <label for="prenom">Ton prénom</label>
+  <input type="text" id="prenom" maxlength="20" autocomplete="given-name" enterkeyhint="next">
+  <label for="peur">Quel bruit te réveillait, enfant ?</label>
+  <input type="text" id="peur" maxlength="60" autocomplete="off" enterkeyhint="done" aria-describedby="peur-aide">
+  <p class="aide" id="peur-aide">Facultatif. Rien d’intime. La maison s’en souviendra, pour toi seul.</p>
+  <details><summary>Maquette : essayer un autre rôle</summary>
+   <fieldset><legend class="etiquette">Rôle</legend>
+    <div class="choix"><label><input type="radio" name="role" value="sally" checked>Allié de Sally</label><label><input type="radio" name="role" value="entite">Allié de l’entité</label></div>
+   </fieldset>
+  </details>
+  <div class="bas"><button class="ambre" id="entrer">Entrer</button></div>
+ </section>
+
+ <section data-ecran="salle" hidden>
+  <h1 tabindex="-1">Ils arrivent</h1>
+  <p id="salle-etat" role="status"></p>
+  <ul id="presents"></ul>
+  <div class="bas"><button class="ambre" data-aller="secret" id="salle-suite" disabled>La partie commence</button></div>
+ </section>
+
+ <section data-ecran="secret" hidden>
+  <h1 tabindex="-1">Ton secret</h1>
+  <p>Cache ton écran, puis garde le pouce sur le sceau.</p>
+  <div id="coffre" class="carte"><p class="voile">Personne d’autre ne doit voir ceci.</p>
+   <dl hidden><div><dt>Ton camp</dt><dd class="camp" id="camp"></dd></div><div><dt>Ton but</dt><dd id="objectif"></dd></div><div><dt id="pouvoir-nom"></dt><dd id="pouvoir"></dd></div></dl></div>
+  <button id="tenir" aria-describedby="coffre"><span id="tenir-texte">Garde le pouce</span></button>
+  <div class="bas"><button class="ambre" data-aller="lampe" id="secret-suite" disabled>J’ai compris</button></div>
+ </section>
+
+ <section data-ecran="lampe" hidden>
+  <h1 tabindex="-1">Cherche ton indice</h1>
+  <p id="lampe-etat" role="status">La pièce est noire. Ton doigt est la seule lampe.</p>
+  <div id="lampe"><div class="halo"></div><div id="ombre" aria-hidden="true"><svg viewBox="0 0 84 118"><path d="M42 6c12 0 19 10 19 22 0 9-4 16-9 20 16 5 24 22 27 70H5c3-48 11-65 27-70-5-4-9-11-9-20C23 16 30 6 42 6z"/></svg></div><div id="encre"></div><p class="guide etiquette">Glisse ton doigt ici</p></div>
+  <div class="bas"><button id="plein" aria-pressed="false">Allumer toute la pièce</button><button class="ambre" data-aller="appel">Continuer</button></div>
+ </section>
+
+ <section data-ecran="appel" hidden>
+  <h1 tabindex="-1">Un appel pour toi seul</h1>
+  <button id="decrocher">Décrocher</button>
+  <div id="paroles" aria-live="polite"></div>
+  <div class="bas"><button class="ambre" data-aller="chuchoter" id="appel-suite" disabled>Raccrocher</button></div>
+ </section>
+
+ <section data-ecran="chuchoter" hidden>
+  <h1 tabindex="-1">Chuchote à quelqu’un</h1>
+  <p>Une seule personne. Sally transmet. Attention : on peut l’intercepter.</p>
+  <fieldset><legend class="etiquette">À qui ?</legend><div class="choix" id="destinataires"></div></fieldset>
+  <label for="mot">Ton message</label>
+  <textarea id="mot" rows="3" maxlength="140" enterkeyhint="send"></textarea>
+  <div class="bas"><button class="ambre" id="envoyer" disabled><span class="morphe" aria-hidden="true"><svg class="avant" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg><svg class="apres" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="txt">Chuchoter</span></button><button id="taire">Ne rien dire</button></div>
+ </section>
+
+ <section data-ecran="vote" hidden>
+  <h1 tabindex="-1">Que fais-tu ?</h1>
+  <p id="vote-etat" role="status"></p>
+  <button id="battant"></button>
+  <div id="verrous" style="display:grid;gap:10px"></div>
+  <div class="bas"><button id="pouvoir-btn"><span class="morphe" aria-hidden="true"><svg class="avant" viewBox="0 0 24 24"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg><svg class="apres" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="txt"></span></button><p class="murmure" id="vision" hidden></p><button id="changer" hidden>Changer d’avis</button><button class="ambre" id="sceller" disabled><span class="morphe" aria-hidden="true"><svg class="avant" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0"/></svg><svg class="apres" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="txt">Sceller mon choix</span></button></div>
+ </section>
+
+ <section data-ecran="attente" hidden>
+  <h1 tabindex="-1">La maison attend</h1>
+  <p id="attente-etat" role="status"></p>
+  <div id="bougies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="aide">Personne ne voit qui a choisi quoi.</p>
+ </section>
+
+ <section data-ecran="resultat" hidden>
+  <h1 tabindex="-1">La maison réagit</h1>
+  <p class="etiquette" id="decision"></p>
+  <p id="consequence"></p>
+  <div class="carte"><p class="etiquette">Proximité de Sally</p><div class="jauge" id="j-sally" role="img"></div><p class="etiquette" style="margin-top:12px">Solidité du verrou</p><div class="jauge porte" id="j-verrou" role="img"></div></div>
+  <p class="murmure" id="reaction"></p>
+  <p class="murmure" id="recu"></p>
+  <details class="carte"><summary class="etiquette">Ta nuit, pour toi seul</summary><ul id="nuit-liste"></ul></details>
+  <div class="bas"><button class="ambre" id="rejouer">Recommencer la maquette</button></div>
+ </section>
+
+ </div>
+
+ <div class="onglet" id="o-secret" role="tabpanel" aria-labelledby="t-secret" hidden>
+  <div class="vue">
+   <h1 tabindex="-1">Relire en cachette</h1>
+   <p>Cache ton écran. Tout disparaît dès que tu lâches.</p>
+   <div class="carte"><p class="vide" id="relu-voile">Caché.</p><div id="relu" hidden></div></div>
+   <div class="bas"><button class="ambre tenir" id="relire">Garde le pouce pour relire</button></div>
+  </div>
+ </div>
+
+ <div class="onglet" id="o-journal" role="tabpanel" aria-labelledby="t-journal" hidden>
+  <div class="vue">
+   <h1 tabindex="-1">Ta nuit</h1>
+   <p class="carte vide" id="journal-vide">Rien encore. Ta nuit commence.</p>
+   <ol id="journal"></ol>
+  </div>
+ </div>
+
+ <footer>Maquette : autres joueurs simulés, rien n’est envoyé.</footer>
+</main>
+
+<nav id="onglets" role="tablist" aria-label="Navigation" hidden>
+ <span id="pastille" aria-hidden="true"></span>
+ <button role="tab" id="t-nuit" aria-controls="o-nuit" aria-selected="true">La nuit</button>
+ <button role="tab" id="t-secret" aria-controls="o-secret" aria-selected="false" tabindex="-1">Secret</button>
+ <button role="tab" id="t-journal" aria-controls="o-journal" aria-selected="false" tabindex="-1">Journal</button>
+</nav>
+
+<dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau">
+ <div class="tete"><div class="poignee" aria-hidden="true"></div><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div>
+ <div class="corps">
+  <fieldset><legend class="etiquette">Apparence</legend>
+   <div class="choix"><label><input type="radio" name="theme" value="auto">Auto</label><label><input type="radio" name="theme" value="clair">Clair</label><label><input type="radio" name="theme" value="sombre">Sombre</label></div>
+  </fieldset>
+  <details><summary>Options secondaires</summary>
+   <button id="alertes">Autoriser les alertes</button>
+   <button id="installer" hidden>Installer l’application</button>
+   <p class="aide">Sur iPhone et iPad : bouton Partager, puis « Sur l’écran d’accueil ». Les alertes demandent iOS 16.4 ou plus.</p>
+  </details>
+  <button class="ambre" data-fermer>Fermer</button>
+ </div>
+</div></dialog>
+
+<dialog class="tiroir" id="tablee" aria-labelledby="tb-titre"><div class="panneau">
+ <div class="poignee" aria-hidden="true"></div>
+ <div class="tete"><h2 id="tb-titre" tabindex="-1" autofocus>La tablée</h2></div>
+ <div class="corps">
+  <p class="vide" id="tb-vide">Personne dans la maison pour l’instant.</p>
+  <ul id="tb-liste"></ul>
+  <button id="actualiser"><span class="morphe" aria-hidden="true"><svg class="avant" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/></svg><svg class="apres" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="txt">Actualiser</span></button>
+  <button class="ambre" data-fermer>Fermer</button>
+ </div>
+</div></dialog>
+
+<div id="toasts" role="status" popover="manual"></div>
+
+<script>
+'use strict';
+// Textes tirés du moteur (jeu-complet.cjs), événement III, partie fictive à 6.
+const D={roles:{
+ sally:{prenom:'Inès',camp:'Allié de Sally',objectif:'Ramener Sally sans laisser passer l’entité.',pouvoir:'Écho',texte:'Ton choix pèse deux voix. Le compte des personnes ne change pas.',effet:'Ton prochain choix pèsera deux voix.',indices:['écoute bien. Puis compare ton message avec ceux des autres.','Sally : « Ce n’était pas moi. Je n’ai pas encore frappé. Ne répondez pas. »'],recu:['Camille','Je ne crois pas Julien.']},
+ entite:{prenom:'Julien',camp:'Allié de l’entité',objectif:'Laisser entrer l’entité ou faire refermer le piège. Tu ne connais pas tes alliés.',pouvoir:'Passage',texte:'Reçois une indication privée fiable sur le signal ou le passage de cet acte.',effet:'Les trois coups ne viennent pas de Sally.',indices:['Fausse piste à répéter avec aplomb : « Le message commun annonce trois coups. »','Dis que les coups viennent de Sally. Qu’ils répondent. Même si quelqu’un prétend avoir reçu le contraire.'],recu:['Sarah','Tu parles beaucoup de ces trois coups.']}},
+ issues:{
+ agir:{nom:'Répondre aux coups pour guider Sally',texte:'Vous répondez aux trois coups. Sally écrit qu’elle n’a pas encore frappé. Quelque chose gratte maintenant la porte de votre côté.',verrou:3,reaction:{sally:'quelque chose s’est rapproché. Je ne suis pas rassurée.',entite:'la protection a faibli. Continue à les faire hésiter.'}},
+ proteger:{nom:'Lui demander de reculer et ne pas répondre',texte:'Vous ne répondez pas. Les bruits contre la porte cessent : ce qui frappait s’éloigne, et Sally n’était pas avec lui.',verrou:4,reaction:{sally:'je suis encore de l’autre côté. Je vous attends.',entite:'rien n’est joué. Écoute ce qu’ils se disent.'}},
+ attendre:{nom:'Lui demander de confirmer avant de répondre',texte:'Vous demandez confirmation avant de répondre. Sally précise qu’elle n’a pas encore frappé : ces trois coups ne venaient pas d’elle. Vous n’avez pas répondu.',verrou:4,reaction:{sally:'je suis encore de l’autre côté. Je vous attends.',entite:'rien n’est joué. Écoute ce qu’ils se disent.'}}}};
+const TABLE=['David','Camille','Julien','Sarah','Nicolas','Inès'];
+const PAS=['salle','secret','lampe','appel','chuchoter','vote','resultat'];
+const $=id=>document.getElementById(id),el=(t,txt,c)=>{const n=document.createElement(t);if(txt)n.textContent=txt;if(c)n.className=c;return n;};
+let role,moi,peur,vote,cible,pouvoirUtilise,minuteurs=[];
+const plusTard=(f,ms)=>minuteurs.push(setTimeout(f,ms));
+const stop=()=>{minuteurs.forEach(clearTimeout);minuteurs=[];};
+const vibrer=m=>{try{navigator.vibrate?.(m);}catch(e){}};
+console.assert(Object.keys(D.issues).length===3&&D.roles.sally.effet&&D.roles.entite.effet,'données de maquette incomplètes');
+const calme=matchMedia('(prefers-reduced-motion: reduce)'),sombreSys=matchMedia('(prefers-color-scheme: dark)');
+const ONGLETS=['nuit','secret','journal'];
+let onglet=0,journal=[],presents=[];
+// gestes : au-delà du bord on résiste ; on ferme si on a tiré assez loin, ou assez vite.
+const elastique=(p,max)=>p<0?p/4:p>max?max+(p-max)/4:p;
+const lacheAssez=(d,taille,v)=>d>taille*.35||(v>.5&&d>20);
+console.assert(elastique(-1,2)===-.25&&elastique(3,2)===2.25&&elastique(1,2)===1&&lacheAssez(200,400,0)&&lacheAssez(40,400,1)&&!lacheAssez(40,400,.1)&&!lacheAssez(-90,400,2),'calcul des gestes');
+
+const libelle=(id,t)=>$(id).querySelector('.txt').textContent=t;
+function majJournal(){for(const id of ['journal','nuit-liste'])$(id).replaceChildren(...journal.map(x=>el('li',x)));$('journal-vide').hidden=journal.length>0;}
+function noter(t){journal.push(t);majJournal();}
+let finToast;
+function toast(t){
+ const z=$('toasts');try{z.hidePopover();z.showPopover();}catch(e){}
+ z.textContent=t;void z.offsetWidth;z.classList.add('vu');
+ clearTimeout(finToast);finToast=setTimeout(()=>{z.classList.remove('vu');try{z.hidePopover();}catch(e){}},2800);
+}
+
+function aller(nom){
+ stop();reveler(false);
+ const jeu=nom!=='entree';
+ document.body.dataset.ecran=nom;document.body.classList.toggle('jeu',jeu);$('onglets').hidden=!jeu;
+ document.querySelectorAll('section[data-ecran]').forEach(s=>s.hidden=s.dataset.ecran!==nom);
+ const rang=PAS.indexOf(nom==='attente'?'vote':nom);
+ $('pas').replaceChildren(...PAS.map((_,i)=>el('li','',i<=rang?'fait':'')));
+ if(nom==='appel')majRelu(true);
+ if(!jeu)montrerOnglet(0);
+ if(!onglet){scrollTo(0,0);document.querySelector('section[data-ecran='+nom+'] h1').focus({preventScroll:true});}
+ else{$('t-nuit').classList.add('nouveau');toast(nom==='resultat'?'La maison a réagi.':'La nuit avance.');}
+ if(nom==='salle')remplirSalle();
+}
+
+function montrerOnglet(i){
+ if(i<0||i>=ONGLETS.length){if(!calme.matches)$('onglets').animate([{translate:'0'},{translate:(i<0?12:-12)+'px'},{translate:'0'}],{duration:350,easing:'ease-out'});return;}
+ const sens=Math.sign(i-onglet);onglet=i;
+ $('onglets').style.setProperty('--i',i);
+ ONGLETS.forEach((n,k)=>{$('o-'+n).hidden=k!==i;$('t-'+n).setAttribute('aria-selected',k===i);$('t-'+n).tabIndex=k===i?0:-1;});
+ $('pas').hidden=i!==0;reveler(false);relire(false);if(!i)$('t-nuit').classList.remove('nouveau');
+ if(!sens)return;
+ scrollTo(0,0);
+ if(!calme.matches)$('o-'+ONGLETS[i]).animate([{transform:'translateX('+sens*48+'px)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.32,.72,0,1)'});
+}
+// Barre d'onglets : toucher, flèches du clavier, ou tirer la pastille (rebond aux deux bouts).
+const barre=$('onglets');let g=null;
+ONGLETS.forEach((n,i)=>$('t-'+n).onclick=()=>montrerOnglet(i));
+barre.addEventListener('keydown',e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(!s)return;e.preventDefault();montrerOnglet(onglet+s);$('t-'+ONGLETS[onglet]).focus();});
+barre.addEventListener('pointerdown',e=>{g={x:e.clientX,i:onglet,p:null};});
+barre.addEventListener('pointermove',e=>{
+ if(!g||!e.buttons)return;const dx=e.clientX-g.x;
+ if(g.p===null){if(Math.abs(dx)<8)return;try{barre.setPointerCapture(e.pointerId);}catch(x){}barre.classList.add('tire');}
+ const l=(barre.clientWidth-12)/3;g.p=g.i+dx/l;const vu=elastique(g.p,2);
+ barre.style.setProperty('--i',vu);barre.style.translate=(vu<0?vu:vu>2?vu-2:0)*l/3+'px 0';
+});
+const lacherBarre=()=>{const s=g;g=null;if(!s||s.p===null)return;barre.classList.remove('tire');barre.style.translate='';montrerOnglet(Math.max(0,Math.min(2,Math.round(s.p))));};
+barre.addEventListener('pointerup',lacherBarre);barre.addEventListener('pointercancel',lacherBarre);
+
+// Feuille et tiroir : un seul foyer à la fois, et on peut les repousser au doigt.
+function ouvrir(d){clearTimeout(d.fin);reveler(false);relire(false);if(!d.open)d.showModal();void d.offsetWidth;d.classList.add('ouvert');document.body.classList.add('focal');}
+function fermer(d){d.classList.remove('ouvert');document.body.classList.remove('focal');d.fin=setTimeout(()=>d.close(),calme.matches?0:400);}
+function glissable(d,axe){
+ const p=d.querySelector('.panneau'),zone=axe==='y'?d.querySelector('.tete'):p;let s=null;
+ zone.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,label,summary'))return;s={x:e.clientX,y:e.clientY,t:e.timeStamp,d:0,v:0};try{zone.setPointerCapture(e.pointerId);}catch(x){}p.style.transition=d.style.transition='none';});
+ zone.addEventListener('pointermove',e=>{
+  if(!s)return;const v=axe==='y'?e.clientY-s.y:s.x-e.clientX,taille=axe==='y'?p.offsetHeight:p.offsetWidth; // positif = vers la sortie
+  s.v=(v-s.d)/Math.max(1,e.timeStamp-s.t);s.t=e.timeStamp;s.d=v;
+  const m=v<0?v/6:v;p.style.transform=axe==='y'?'translateY('+m+'px)':'translateX('+-m+'px)';
+  d.style.setProperty('--voile',1-Math.max(0,Math.min(1,v/taille)));
+ });
+ const fin=e=>{if(!s)return;const part=lacheAssez(s.d,axe==='y'?p.offsetHeight:p.offsetWidth,e.timeStamp-s.t>100?0:s.v);s=null;p.style.transition=d.style.transition='';void p.offsetWidth;p.style.transform='';d.style.removeProperty('--voile');if(part)fermer(d);};
+ zone.addEventListener('pointerup',fin);zone.addEventListener('pointercancel',fin);
+}
+for(const [id,axe] of [['reglages','y'],['tablee','x']]){
+ const d=$(id);glissable(d,axe);
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-fermer]'))fermer(d);});
+ d.addEventListener('cancel',e=>{e.preventDefault();fermer(d);});
+ d.addEventListener('close',()=>{if(!d.open){d.classList.remove('ouvert');if(!document.querySelector('dialog.ouvert'))document.body.classList.remove('focal');}});
+}
+function majTablee(){$('tb-liste').replaceChildren(...presents.map(n=>el('li',n)));$('tb-vide').hidden=presents.length>0;}
+$('ouvrir-reglages').onclick=()=>ouvrir($('reglages'));
+$('ouvrir-table').onclick=()=>{majTablee();ouvrir($('tablee'));};
+$('actualiser').onclick=()=>{majTablee();$('actualiser').classList.add('fait');libelle('actualiser','À jour');setTimeout(()=>{$('actualiser').classList.remove('fait');libelle('actualiser','Actualiser');},1400);};
+
+// Anneau de confirmation : posé sur la page, il survit au changement d'écran.
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.ambre:not(.tenir),#decrocher');if(!b||b.disabled||calme.matches||b.closest('dialog'))return;
+ const r=b.getBoundingClientRect(),a=el('i','','anneau');
+ Object.assign(a.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(b).borderRadius});
+ document.body.append(a);setTimeout(()=>a.remove(),650);
+},true);
+document.querySelectorAll('[data-aller]').forEach(b=>b.onclick=()=>aller(b.dataset.aller));
+
+$('entrer').onclick=()=>{
+ role=document.querySelector('[name=role]:checked').value;const r=D.roles[role];
+ moi=$('prenom').value.trim()||r.prenom;peur=$('peur').value.trim();vote=null;cible=null;pouvoirUtilise=false;$('qui').textContent=moi;
+ $('camp').textContent=r.camp;$('objectif').textContent=r.objectif;$('pouvoir-nom').textContent='Ton pouvoir : '+r.pouvoir;$('pouvoir').textContent=r.texte;
+ $('encre').replaceChildren(el('p',moi+'… '+r.indices[0]),el('p',r.indices[1]));
+ $('destinataires').replaceChildren(...nomsTable().filter(n=>n!==moi).map(n=>{const l=el('label'),i=el('input');i.type='radio';i.name='cible';i.value=n;i.onchange=majEnvoi;l.append(i,n);return l;}));
+ // remise à zéro de tous les écrans
+ journal=[];presents=[];majJournal();majRelu(false);
+ $('secret-suite').disabled=true;$('mot').value='';$('mot').disabled=false;$('taire').disabled=false;$('envoyer').disabled=true;$('envoyer').classList.remove('fait');libelle('envoyer','Chuchoter');
+ $('lampe').classList.remove('vu','plein');$('lampe').removeAttribute('style');$('ombre').classList.remove('partie');$('lampe-etat').textContent='La pièce est noire. Ton doigt est la seule lampe.';$('plein').textContent='Allumer toute la pièce';$('plein').setAttribute('aria-pressed','false');
+ $('decrocher').hidden=false;$('paroles').replaceChildren();$('appel-suite').disabled=true;
+ $('pouvoir-btn').disabled=false;$('pouvoir-btn').classList.remove('fait');libelle('pouvoir-btn','Pouvoir : '+r.pouvoir);$('vision').hidden=true;
+ construireVerrous();aller('salle');
+};
+
+// Ton prénom prend la place du personnage ; s'il existe déjà à table, les deux échangent (aucun doublon).
+function nomsTable(){const p=D.roles[role].prenom;return TABLE.map(n=>n===p?moi:n===moi?p:n);}
+function remplirSalle(){
+ const noms=nomsTable();$('presents').replaceChildren();$('salle-suite').disabled=true;
+ presents=[];noms.forEach((n,i)=>plusTard(()=>{presents.push(n);$('presents').append(el('li',n));$('salle-etat').textContent=(i+1)+' / 6 dans la maison';if(i===5)$('salle-suite').disabled=false;},350+i*450));
+ $('salle-etat').textContent='La porte s’ouvre…';
+}
+
+// Secret : visible seulement tant que le pouce (ou Espace / Entrée) reste appuyé.
+let charge;
+function reveler(v){
+ const b=$('tenir');clearInterval(charge);b.classList.toggle('tenu',v);$('coffre').querySelector('dl').hidden=!v;$('coffre').querySelector('.voile').hidden=v;$('tenir-texte').textContent=v?'Lâche pour cacher':'Garde le pouce';
+ if(!v){b.style.setProperty('--charge','0deg');return;}
+ const debut=Date.now();vibrer(15);charge=setInterval(()=>{const t=Math.min(1,(Date.now()-debut)/1200);b.style.setProperty('--charge',t*360+'deg');if(t===1){clearInterval(charge);$('secret-suite').disabled=false;}},40);
+}
+function relire(v){$('relu').hidden=!v;$('relu-voile').hidden=v;$('relire').textContent=v?'Lâche pour cacher':'Garde le pouce pour relire';}
+function majRelu(indice){const r=D.roles[role];$('relu').replaceChildren(el('p',r.camp,'camp'),el('p',r.objectif),el('p','Ton pouvoir : '+r.pouvoir+'. '+r.texte),el('p',indice?moi+'… '+r.indices.join(' '):'Ton indice : pas encore trouvé.','murmure'));}
+function maintenir(b,f){
+ b.addEventListener('pointerdown',e=>{try{b.setPointerCapture(e.pointerId);}catch(x){}f(true);});
+ for(const n of ['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(n,()=>f(false));
+ b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();f(true);}});
+ b.addEventListener('keyup',()=>f(false));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+maintenir($('tenir'),reveler);maintenir($('relire'),relire);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){reveler(false);relire(false);}else navigator.clearAppBadge?.().catch(()=>{});});
+
+// Lampe : la lumière se place au-dessus du doigt ; la silhouette disparaît dès qu'on l'a vue.
+const L=$('lampe');let guette;
+function eclairer(e){
+ const r=L.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top-(e.pointerType==='mouse'?0:70);
+ L.style.setProperty('--x',x+'px');L.style.setProperty('--y',y+'px');L.classList.add('vu');
+ if(!guette&&!$('ombre').classList.contains('partie')&&Math.hypot(x-(r.width-60),y-(r.height-60))<90)guette=setTimeout(()=>{$('ombre').classList.add('partie');$('lampe-etat').textContent='Il y avait quelqu’un, là, à l’instant.';noter('Tu as vu quelqu’un dans la pièce.');guette=null;},650);
+}
+L.addEventListener('pointerdown',e=>{try{L.setPointerCapture(e.pointerId);}catch(x){}eclairer(e);});
+L.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)eclairer(e);});
+$('plein').onclick=()=>{const v=L.classList.toggle('plein');L.classList.add('vu');$('plein').setAttribute('aria-pressed',v);$('plein').textContent=v?'Revenir à la lampe':'Allumer toute la pièce';};
+
+// Appel privé : la réponse donnée à l'entrée revient, à son auteur seulement.
+$('decrocher').onclick=()=>{
+ $('decrocher').hidden=true;
+ const lignes=role==='sally'
+  ?[moi+'… c’est moi. Les autres ne m’entendent pas.',peur?'Tu m’avais parlé de ce bruit : « '+peur+' ».':'Tu n’as rien voulu me dire. Je m’en souviens quand même.','Écoute-le bien. Ce soir, ce n’est pas moi qui le fais.']
+  :[moi+'… tu sais qui parle.',peur?'« '+peur+' ». Tu croyais que personne d’autre ne l’avait entendu.':'Tu n’as rien voulu dire. Ce n’est pas grave. J’étais là.','Fais-les répondre.'];
+ lignes.forEach((l,i)=>plusTard(()=>{$('paroles').append(el('p',l));if(i===lignes.length-1)$('appel-suite').disabled=false;},400+i*1800));
+};
+
+function majEnvoi(){$('envoyer').disabled=!(document.querySelector('[name=cible]:checked')&&$('mot').value.trim());}
+$('mot').oninput=majEnvoi;
+// Retour immédiat : on affiche « confié » tout de suite, puis on avance.
+$('envoyer').onclick=()=>{
+ cible=document.querySelector('[name=cible]:checked').value;
+ $('envoyer').disabled=$('taire').disabled=$('mot').disabled=true;$('envoyer').classList.add('fait');libelle('envoyer','Confié');
+ noter('Tu as confié un message à '+cible+'.');toast('Chuchotement confié à '+cible+'.');plusTard(()=>aller('vote'),600);
+};
+$('taire').onclick=()=>{cible=null;noter('Tu n’as rien chuchoté.');aller('vote');};
+
+// Vote : frapper deux fois à la porte = répondre. Les deux autres choix : glisser un verrou jusqu'au bout.
+// Aucun son ni vibration ici : la table ne doit pas deviner le choix.
+let coups=0,oubli;
+function construireVerrous(){
+ $('verrous').replaceChildren(...['proteger','attendre'].map(cle=>{
+  const i=D.issues[cle],f=el('fieldset','','verrou'),s=el('span',i.nom),c=el('input');f.dataset.cle=cle;c.type='range';c.min=0;c.max=100;c.value=0;c.setAttribute('aria-label','Glisser pour choisir : '+i.nom);
+  let refuse=false;
+  c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();refuse=(e.clientX-r.left)/r.width>.4;});
+  c.addEventListener('input',()=>{if(refuse)c.value=0;});
+  const lacher=()=>{if(!vote){if(!refuse&&Number(c.value)>=90)choisir(cle);else c.value=0;}refuse=false;};
+  c.addEventListener('pointerup',lacher);c.addEventListener('pointercancel',lacher);c.addEventListener('touchend',lacher);
+  c.addEventListener('keyup',()=>{if(!vote&&Number(c.value)>=90)choisir(cle);});
+  f.append(s,c);return f;}));
+ liberer();
+}
+function liberer(){
+ vote=null;coups=0;clearTimeout(oubli);
+ for(const f of $('verrous').children){f.disabled=false;f.classList.remove('tire');const c=f.querySelector('input');c.disabled=false;c.value=0;}
+ $('battant').disabled=false;$('battant').classList.remove('choisi');$('battant').textContent='Frappe deux fois : répondre aux coups';
+ $('changer').hidden=true;$('changer').disabled=false;$('sceller').disabled=true;$('sceller').classList.remove('fait');libelle('sceller','Sceller mon choix');$('vote-etat').textContent='Frappe à la porte, ou tire un verrou. En silence.';
+}
+function choisir(cle){
+ vote=cle;clearTimeout(oubli);
+ for(const f of $('verrous').children){const c=f.querySelector('input');if(f.dataset.cle===cle){f.classList.add('tire');c.value=100;c.disabled=true;}else f.disabled=true;}
+ $('battant').disabled=true;if(cle==='agir'){$('battant').classList.add('choisi');$('battant').textContent='Tu as répondu aux coups';}
+ $('changer').hidden=false;$('sceller').disabled=false;$('vote-etat').textContent='Choisi : '+D.issues[cle].nom+'.';
+ $('sceller').scrollIntoView({block:'nearest'});
+}
+$('battant').onclick=e=>{
+ const r=$('battant').getBoundingClientRect(),i=el('i');i.style.left=(e.clientX?e.clientX-r.left:r.width/2)+'px';i.style.top=(e.clientY?e.clientY-r.top:r.height/2)+'px';$('battant').append(i);setTimeout(()=>i.remove(),750);
+ coups++;clearTimeout(oubli);
+ if(coups>=2)return choisir('agir');
+ $('vote-etat').textContent='Un coup. Encore un pour répondre.';
+ oubli=setTimeout(()=>{coups=0;$('vote-etat').textContent='Un seul coup ne compte pas.';},2000);
+};
+$('changer').onclick=liberer;
+$('pouvoir-btn').onclick=()=>{pouvoirUtilise=true;$('pouvoir-btn').disabled=true;$('pouvoir-btn').classList.add('fait');libelle('pouvoir-btn','Pouvoir engagé');noter('Tu as utilisé ton pouvoir '+D.roles[role].pouvoir+'.');$('vision').textContent=D.roles[role].effet;$('vision').hidden=false;if(vote)$('sceller').scrollIntoView({block:'nearest'});};
+function attendre(){
+ aller('attente');let n=3;
+ const compter=()=>{n++;[...$('bougies').children].forEach((b,i)=>b.classList.toggle('allumee',i<n));$('attente-etat').textContent=n+' / 6 ont choisi.';if(n<6)plusTard(compter,1400);else plusTard(resultat,1600);};compter();
+}
+$('sceller').onclick=()=>{
+ $('sceller').disabled=$('changer').disabled=$('pouvoir-btn').disabled=true;$('sceller').classList.add('fait');libelle('sceller','Choix scellé');
+ noter(vote==='agir'?'Tu as frappé deux fois.':'Tu as tiré le verrou : '+D.issues[vote].nom.toLowerCase()+'.');
+ plusTard(attendre,600);
+};
+
+function jauge(id,v,max){$(id).replaceChildren(...Array.from({length:max},(_,i)=>el('b','',i<v?'on':'')));$(id).setAttribute('aria-label',v+' sur '+max);}
+function resultat(){
+ const i=D.issues[vote],r=D.roles[role];$('decision').textContent='La table a décidé : '+i.nom;$('consequence').textContent=i.texte;
+ jauge('j-sally',0,5);jauge('j-verrou',i.verrou,4);$('reaction').textContent=moi+'… '+i.reaction[role];
+ $('recu').textContent='Sally te transmet un message de '+r.recu[0]+' : « '+r.recu[1]+' »';
+ if(!pouvoirUtilise)noter('Tu as gardé ton pouvoir.');
+ if(document.hidden)navigator.setAppBadge?.(1).catch(()=>{});
+ aller('resultat');vibrer([60,80,60]);
+}
+$('rejouer').onclick=()=>{$('qui').textContent='Partie PORTE';presents=[];aller('entree');};
+
+// Thème : sombre par défaut (la pièce est noire, et un écran clair se voit de loin).
+let choixTheme='sombre';try{choixTheme=localStorage.getItem('tel-joueur-theme')||'sombre';}catch(e){}
+function appliquerTheme(){const t=choixTheme==='auto'?(sombreSys.matches?'sombre':'clair'):choixTheme;document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='clair'?'#efe6d3':'#000000';}
+document.querySelectorAll('[name=theme]').forEach(c=>{c.checked=c.value===choixTheme;c.onchange=()=>{choixTheme=c.value;try{localStorage.setItem('tel-joueur-theme',choixTheme);}catch(e){}appliquerTheme();};});
+sombreSys.addEventListener('change',appliquerTheme);appliquerTheme();
+
+// Application installable. Les alertes ne portent jamais de secret : l'écran verrouillé se voit.
+// shortcut: clé VAPID vide, donc aucun envoi à distance ; à remplir quand un serveur gardera la clé privée et enverra.
+const CLE_VAPID='';
+const pwa=location.protocol!=='file:'&&'serviceWorker' in navigator?navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+$('alertes').onclick=async()=>{
+ try{
+  if(!('Notification' in window))return toast('Alertes indisponibles ici. Sur iPhone, installe d’abord l’application.');
+  if(await Notification.requestPermission()!=='granted')return toast('Alertes refusées. Tu peux changer cela dans les réglages du téléphone.');
+  const sw=await pwa;if(!sw)return toast('Alertes autorisées, mais l’application n’est pas prête ici.');
+  if(CLE_VAPID)await sw.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(CLE_VAPID.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
+  await sw.showNotification('Tu étais là',{body:'La maison t’attend.',icon:'../icone-192.png',tag:'maison'});
+  navigator.setAppBadge?.(1).catch(()=>{});
+  toast('Alertes autorisées. Essai envoyé par ce téléphone.');
+ }catch(e){toast('Alertes impossibles sur cet appareil.');}
+};
+let invite;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;$('installer').hidden=false;});
+addEventListener('appinstalled',()=>{$('installer').hidden=true;toast('Application installée.');});
+$('installer').onclick=()=>{invite?.prompt();invite=null;$('installer').hidden=true;};
+majJournal();
+aller('entree');
+</script>
+</body>
+</html>
