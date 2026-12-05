@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#07090a">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Tu étais là">
+<link rel="manifest" href="joueur.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Ton téléphone — Tu étais là</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--nuit:#07090a;--papier:#f1e8d6;--doux:#bdb39f;--braise:#d9a35b;--vive:#f6cd8c;--froid:#bfe6dc;--trait:rgba(241,232,214,.16);--titre:"IM Fell English",Georgia,serif;--texte:Spectral,Georgia,serif;--machine:"Courier Prime",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--nuit);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{margin:0;height:100dvh;overflow:hidden;color:var(--papier);font:17px/1.55 var(--texte)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,9,10,.62),rgba(7,9,10,.94) 55%,var(--nuit)),url(assets/preuves/affaire-01/reserve-porte-video-v2.webp) 45% 20%/cover}
+main{display:flex;flex-direction:column;height:100%;max-width:520px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 18px calc(10px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.marque{font:24px/1 var(--titre)}.marque em{color:var(--braise)}
+.etiquette,#qui,#lien{margin:0;font:12px/1.5 var(--machine);letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
+#acte{color:var(--braise)}
+h1{margin:4px 0;font:400 32px/1.1 var(--titre)}
+p{margin:0}
+button,.bouton{display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px 18px;border:1px solid var(--trait);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));color:var(--papier);font:18px/1.25 var(--texte);text-align:center;text-decoration:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .12s}
+button:active:not(:disabled),.bouton:active{transform:scale(.97)}
+button:disabled,body.envoi #actions button{opacity:.45;pointer-events:none}
+.ambre{border-color:rgba(255,232,190,.75);background:linear-gradient(180deg,#f3cd8d,#cd944c);color:#1d1307}
+button[aria-pressed=true]{border-color:var(--vive);background:rgba(217,163,91,.34);box-shadow:0 0 22px -6px var(--vive)}
+button[aria-pressed=true]::before{content:"✓\00a0"}
+:focus-visible{outline:3px solid var(--froid);outline-offset:3px}
+label{display:grid;gap:6px;font:12px/1.5 var(--machine);letter-spacing:.1em;text-transform:uppercase;color:var(--doux)}
+input,textarea{width:100%;padding:13px 14px;border:1px solid var(--trait);border-radius:12px;background:rgba(0,0,0,.55);color:var(--papier);font:18px var(--texte)}
+textarea{resize:none}
+section{flex:1 1 0;display:flex;flex-direction:column;gap:10px}
+#entree{min-height:0;justify-content:center;gap:18px;overflow:auto}
+#entree form{display:grid;gap:14px}
+#presents{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+#presents li{padding:7px 14px;border:1px solid var(--trait);border-radius:99px;font:19px var(--titre)}
+#fil{flex:1 1 0;height:0;min-height:64px;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px 0;list-style:none;display:flex;flex-direction:column;gap:10px}
+#fil li{flex:none;display:grid;gap:10px;padding:13px 15px;border:1px solid var(--trait);border-radius:16px;background:rgba(14,18,19,.82);white-space:pre-line;animation:monte .4s ease both}
+#fil li.histoire{border-color:rgba(217,163,91,.45);font-family:var(--titre);font-size:20px;line-height:1.4}
+#fil li.ancien{opacity:.55}
+#fil audio{width:100%}
+#fil video,#fil img{width:100%;max-height:60dvh;object-fit:contain;border-radius:10px;background:#000}
+#fil .bouton{white-space:normal;font-family:var(--texte)}
+@keyframes monte{from{opacity:0;transform:translateY(12px)}}
+#actions{flex:0 1 auto;min-height:0;display:grid;grid-auto-rows:max-content;gap:8px;max-height:52dvh;overflow-y:auto;overscroll-behavior:contain}
+@media(max-height:620px){h1{font-size:25px;margin:0}#consigne{font-size:15px;line-height:1.35}#jeu{gap:5px}#presents li{font-size:17px}}
+#avis{color:var(--froid);font-size:15px;white-space:pre-line;text-align:center}
+#avis:empty,#lien:empty{display:none}
+#vote,#boutons{display:grid;gap:8px}
+#vote:empty,#boutons:empty{display:none}
+#vote::before{content:"Ton vote secret";font:12px var(--machine);letter-spacing:.14em;text-transform:uppercase;color:var(--braise);text-align:center}
+#chuchoter{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#chuchoter label{grid-column:1/-1}
+#lien{text-align:center}
+dialog{width:min(480px,100% - 28px);max-height:88dvh;padding:22px;border:1px solid var(--trait);border-radius:24px;background:#0c1011;color:var(--papier)}
+dialog::backdrop{background:rgba(0,0,0,.82)}
+dialog p{white-space:pre-line;margin-bottom:16px}
+dialog button{width:100%;margin-top:8px}
+#appel{text-align:center}
+#visage{display:grid;place-items:center;width:112px;height:112px;margin:8px auto 14px;border:1px solid var(--vive);border-radius:50%;font:56px var(--titre);animation:pouls 1.4s ease-out infinite}
+@keyframes pouls{0%{box-shadow:0 0 0 0 rgba(246,205,140,.55)}100%{box-shadow:0 0 0 26px rgba(246,205,140,0)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="direct-web.js?v=1" defer></script>
+<script src="joueur.js?v=1" defer></script>
+</head>
+<body>
+<main>
+<header><span class="marque">Tu étais <em>là.</em></span><button type="button" id="ouvrir-fiche" hidden>Ma fiche</button></header>
+<section id="entree">
+  <p class="etiquette">Ton téléphone, ton secret</p>
+  <h1>La maison t’attend.</h1>
+  <form id="rejoindre">
+    <label id="champ-code">Code de la partie<input id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="8"></label>
+    <label>Ton prénom<input id="prenom" autocomplete="given-name" maxlength="20" enterkeyhint="go" required></label>
+    <button class="ambre">Entrer</button>
+  </form>
+</section>
+<section id="jeu" hidden>
+  <p id="qui"></p>
+  <p class="etiquette" id="acte"></p>
+  <h1 id="titre"></h1>
+  <p id="consigne"></p>
+  <ul id="presents" aria-label="Déjà dans la maison"></ul>
+  <ol id="fil" aria-live="polite" aria-label="Tes messages"></ol>
+</section>
+<div id="actions">
+  <p id="avis" role="status"></p>
+  <div id="vote"></div>
+  <div id="boutons"></div>
+  <form id="chuchoter" hidden>
+    <label>Ton chuchotement<textarea id="mot" rows="2" maxlength="140" required></textarea></label>
+    <button type="button" id="chu-annuler">Annuler</button>
+    <button class="ambre">Envoyer</button>
+  </form>
+  <p id="lien" role="status"></p>
+</div>
+</main>
+<dialog id="fiche"><p class="etiquette">Ne montre pas ton écran</p><p id="fiche-texte"></p><p id="regles-texte"></p><button type="button" class="ambre" id="fermer-fiche">Fermer</button></dialog>
+<dialog id="appel" aria-labelledby="appel-titre"><div id="visage" aria-hidden="true">S</div><h1 id="appel-titre">Sally</h1><p class="etiquette">Appel entrant, pour toi seul</p><button type="button" class="ambre" id="decrocher">Décrocher</button><button type="button" id="plus-tard">Plus tard</button></dialog>
+</body>
+</html>

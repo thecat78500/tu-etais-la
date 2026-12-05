@@ -1,7 +1,7 @@
 'use strict';
 // QR d'inscription uniquement : jamais de lien organisateur ou de clé d'écran.
 window.InvitationQR={render(container,url){
- if(!/^https:\/\/t\.me\/tu_etais_la_maison_bot\?start=M[A-Z0-9]{7}$/.test(url))throw Error('Lien d’inscription invalide');
+ if(!/^https:\/\/(?:thecat78500\.github\.io\/tu-etais-la\/joueur\.html\?partie=|t\.me\/tu_etais_la_maison_bot\?start=)M[A-Z0-9]{7}$/.test(url))throw Error('Lien d’inscription invalide');
  if(typeof qrcode!=='function')throw Error('Générateur QR indisponible');
  if(container.dataset.url===url&&container.firstElementChild)return;
  const code=qrcode(0,'M');code.addData(url,'Byte');code.make();

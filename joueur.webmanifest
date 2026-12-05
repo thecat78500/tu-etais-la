@@ -1,0 +1,27 @@
+{
+  "name": "Tu étais là — mon téléphone",
+  "short_name": "Tu étais là",
+  "description": "Ton téléphone de joueur",
+  "start_url": "joueur.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0c0d",
+  "theme_color": "#0e1511",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "joueur"
+}
