@@ -30,7 +30,7 @@ body[data-moment=discussion] #decor::before{transform:scale(1.25) translateX(8%)
 body[data-moment=resultat] #decor::before,body[data-moment=fin] #decor::before{transform:scale(1.08) translateX(-4%)}
 body[data-onglet="1"] #decor::before{transform:scale(1.15);opacity:.22}
 main{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 18px calc(10px + env(safe-area-inset-bottom))}
-body.jeu main{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.jeu main{padding-bottom:calc(max(6px,env(safe-area-inset-bottom) - 12px) + 58px)}
 /* le balayage de côté appartient aux onglets : chaque zone qui défile doit le dire, sinon le navigateur reprend le doigt */
 main,#o-secret,#o-journal,#entree,#fil,#actions{touch-action:pan-y pinch-zoom}
 header{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;text-align:center}
@@ -76,22 +76,28 @@ section{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}
 .fil video,.fil img{width:100%;max-height:55dvh;object-fit:contain;border-radius:10px;background:#000}
 .fil .bouton,.fil button{white-space:normal;font:17px var(--texte)}
 .fil .voile{font-style:italic;color:var(--doux)}
-.fil .lire{touch-action:none;min-height:48px}
+.fil .lire{touch-action:none;min-height:44px}
 .fil .lire.tenu{box-shadow:0 0 40px -6px rgba(246,205,140,.7)}
 
 /* actions */
 #actions{flex:0 1 auto;min-height:0;display:grid;grid-auto-rows:max-content;gap:8px;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;padding:2px 0}
 #avis{color:var(--froid);font-size:15px;white-space:pre-line;text-align:center}
 #avis:empty,#lien:empty,#vote:empty,#boutons:empty{display:none}
-#vote,#boutons{display:grid;gap:6px}
-#vote::before{content:"Ton vote secret : glisse pour sceller";font:12px var(--machine);letter-spacing:.12em;text-transform:uppercase;color:var(--braise);text-align:center}
-.verrou{display:block;padding:6px 10px 8px;border-radius:18px;border:1px solid var(--trait);background:rgba(0,0,0,.55);font:16px/1.3 var(--texte);letter-spacing:0;text-transform:none;color:var(--papier)}
-.verrou span{display:block;margin:0 4px 6px}
-.verrou input{-webkit-appearance:none;appearance:none;width:100%;height:46px;margin:0;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 2px,transparent 2px 22px),rgba(255,255,255,.05);touch-action:pan-y}
-.verrou input::-webkit-slider-thumb{-webkit-appearance:none;width:72px;height:46px;border-radius:14px;border:1px solid rgba(255,232,190,.8);background:var(--reflet),linear-gradient(180deg,#f3d29a,#b98341);box-shadow:var(--relief);cursor:grab}
-.verrou input::-moz-range-thumb{width:72px;height:46px;border-radius:14px;border:1px solid rgba(255,232,190,.8);background:linear-gradient(180deg,#f3d29a,#b98341);cursor:grab}
+#vote{display:grid;gap:6px}
+/* deux boutons par rangée : la place revient aux messages */
+#boutons{display:flex;flex-wrap:wrap;gap:6px}
+#boutons button{flex:1 1 calc(50% - 3px);min-height:44px;padding:5px 10px;border-radius:14px;font-size:15px;line-height:1.2}
+#boutons .ambre{flex-basis:100%}
+#vote::before{content:"Glisse pour voter";font:12px var(--machine);letter-spacing:.12em;text-transform:uppercase;color:var(--braise);text-align:center}
+.verrou{display:grid;padding:2px;border-radius:17px;border:1px solid var(--trait);background:rgba(0,0,0,.55);font:15px/1.15 var(--texte);letter-spacing:0;text-transform:none;color:var(--papier)}
+.verrou>*{grid-area:1/1}
+.verrou span{align-self:center;padding:0 6px 0 62px;text-align:center}
+.verrou.tire span{padding:0 62px 0 6px}
+.verrou input{-webkit-appearance:none;appearance:none;align-self:center;width:100%;height:44px;margin:0;border-radius:14px;background:rgba(255,255,255,.04);touch-action:pan-y}
+.verrou input::-webkit-slider-thumb{-webkit-appearance:none;width:54px;height:44px;border-radius:14px;border:1px solid rgba(255,232,190,.8);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1307' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l6 6-6 6M13 6l6 6-6 6'/%3E%3C/svg%3E") center/22px no-repeat,var(--reflet),linear-gradient(180deg,#f3d29a,#b98341);box-shadow:var(--relief);cursor:grab}
+.verrou input::-moz-range-thumb{width:54px;height:44px;border-radius:14px;border:1px solid rgba(255,232,190,.8);background:linear-gradient(180deg,#f3d29a,#b98341);cursor:grab}
 .verrou.tire{border-color:var(--braise);box-shadow:0 0 34px -8px rgba(246,205,140,.7)}
-.verrou.tire span::before{content:"✓\00a0Scellé : "}
+.verrou.tire span::before{content:"✓\00a0"}
 #chuchoter{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #chuchoter label{grid-column:1/-1}
 #lien{text-align:center}
@@ -116,10 +122,10 @@ details>summary::before{content:"▸"}details[open]>summary::before{content:"▾
 .vide{text-align:center;font-style:italic;color:var(--doux)}
 
 /* barre d'onglets */
-#onglets{--i:0;position:fixed;z-index:5;bottom:calc(8px + env(safe-area-inset-bottom));left:max(14px,50% - 226px);right:max(14px,50% - 226px);display:grid;grid-template-columns:repeat(3,1fr);padding:6px;border:1px solid var(--trait);border-radius:32px;background:var(--reflet),var(--verre);box-shadow:var(--relief);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);touch-action:none;transition:translate .45s cubic-bezier(.34,1.56,.64,1)}
-#pastille{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:26px;border:1px solid rgba(255,196,110,.65);background:linear-gradient(180deg,rgba(250,214,150,.36),rgba(205,148,76,.2));translate:calc(var(--i)*100%) 0;transition:translate .45s cubic-bezier(.34,1.56,.64,1)}
+#onglets{--i:0;position:fixed;z-index:5;bottom:max(6px,env(safe-area-inset-bottom) - 12px);left:max(14px,50% - 226px);right:max(14px,50% - 226px);display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border:1px solid var(--trait);border-radius:26px;background:var(--reflet),var(--verre);box-shadow:var(--relief);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);touch-action:none;transition:translate .45s cubic-bezier(.34,1.56,.64,1)}
+#pastille{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:22px;border:1px solid rgba(255,196,110,.65);background:linear-gradient(180deg,rgba(250,214,150,.36),rgba(205,148,76,.2));translate:calc(var(--i)*100%) 0;transition:translate .45s cubic-bezier(.34,1.56,.64,1)}
 #onglets.tire,#onglets.tire #pastille{transition:none}
-#onglets button{position:relative;min-height:46px;padding:0;border:0;border-radius:26px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:15px}
+#onglets button{position:relative;min-height:44px;padding:0;border:0;border-radius:22px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:15px}
 #onglets button.nouveau::after{content:"";position:absolute;top:9px;right:18px;width:9px;height:9px;border-radius:50%;background:var(--braise)}
 
 /* plein écran : lampe et appel */
@@ -167,12 +173,12 @@ dialog.feuille::backdrop,dialog.tiroir::backdrop{background:rgba(0,0,0,.6)}
 @keyframes flamme{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(.9,1.1) rotate(-3deg)}65%{transform:scale(1.06,.94) rotate(2deg)}}
 @keyframes invite{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.45)}}
 @keyframes sort{from{transform:var(--depart)}}
-@media(max-height:700px){h1{font-size:25px}#consigne{font-size:15px;line-height:1.35}#jeu{gap:5px}#presents li{font-size:17px}.verrou{padding:4px 8px 6px;font-size:14px}.verrou span{margin-bottom:3px}.verrou input,.verrou input::-webkit-slider-thumb{height:44px}#bougies{padding-top:20px}#tenir{width:100px;height:100px}#loupe{font-size:15px;line-height:1.35}#visage{width:84px;height:84px;margin-top:0;font-size:40px}#actions{max-height:46dvh}}
+@media(max-height:700px){h1{font-size:25px}#consigne{font-size:15px;line-height:1.35}#jeu{gap:5px}#presents li{font-size:17px}.verrou{font-size:14px}#bougies{padding-top:20px}#tenir{width:100px;height:100px}#loupe{font-size:15px;line-height:1.35}#visage{width:84px;height:84px;margin-top:0;font-size:40px}#actions{max-height:46dvh}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(prefers-reduced-transparency:reduce){button,.carte,#onglets{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--plein)}.ambre{background:#e0ac66}}
 </style>
 <script src="direct-web.js?v=1" defer></script>
-<script src="joueur.js?v=2" defer></script>
+<script src="joueur.js?v=3" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>

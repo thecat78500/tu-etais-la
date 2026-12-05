@@ -143,7 +143,9 @@ function verrou(b){
  const l=el('label',null,'verrou'),i=el('input'),choisi=etat.moi.choix===b.data.split(':')[4];
  i.type='range';i.min=0;i.max=100;i.value=choisi?100:0;i.dataset.data=b.data;i.setAttribute('aria-label','Glisser pour choisir : '+b.texte);
  l.classList.toggle('tire',choisi);
- i.onchange=()=>{if(+i.value>=90&&!choisi){vibrer(40);agir('bouton',{data:b.data});}else i.value=choisi?100:0;};
+ // Le texte est sur la glissière : un toucher au loin la ferait sauter. Seul un glissement parti du curseur compte.
+ let loin=false;i.addEventListener('pointerdown',e=>{const r=i.getBoundingClientRect();loin=e.clientX-r.left>90;});
+ i.onchange=()=>{if(+i.value>=90&&!choisi&&!loin){vibrer(40);agir('bouton',{data:b.data});}else i.value=choisi?100:0;loin=false;};
  l.append(el('span',b.texte),i);return l;
 }
 function touches(){
@@ -195,7 +197,7 @@ let g=null,glisse=false;
 ONGLETS.forEach((n,i)=>$('t-'+n).onclick=()=>{if(!glisse)montrerOnglet(i);});
 barre.addEventListener('keydown',e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(!s)return;e.preventDefault();montrerOnglet(onglet+s);$('t-'+ONGLETS[onglet]).focus();});
 barre.addEventListener('pointerdown',e=>{g={x:e.clientX,i:onglet,p:null};glisse=false;});
-barre.addEventListener('pointermove',e=>{if(!g||!e.buttons)return;const dx=e.clientX-g.x;if(g.p===null){if(Math.abs(dx)<8)return;try{barre.setPointerCapture(e.pointerId);}catch{}barre.classList.add('tire');}const l=(barre.clientWidth-12)/3;g.p=g.i+dx/l;barre.style.setProperty('--i',g.p<0?g.p/4:g.p>2?2+(g.p-2)/4:g.p);});
+barre.addEventListener('pointermove',e=>{if(!g||!e.buttons)return;const dx=e.clientX-g.x;if(g.p===null){if(Math.abs(dx)<8)return;try{barre.setPointerCapture(e.pointerId);}catch{}barre.classList.add('tire');}const l=(barre.clientWidth-6)/3;g.p=g.i+dx/l;barre.style.setProperty('--i',g.p<0?g.p/4:g.p>2?2+(g.p-2)/4:g.p);});
 const lacher=()=>{const s=g;g=null;if(!s||s.p===null)return;glisse=true;setTimeout(()=>glisse=false,50);barre.classList.remove('tire');montrerOnglet(Math.round(s.p));barre.style.setProperty('--i',onglet);};
 barre.addEventListener('pointerup',lacher);barre.addEventListener('pointercancel',lacher);
 const coque=document.querySelector('main');let balai=null;
