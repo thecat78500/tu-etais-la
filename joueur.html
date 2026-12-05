@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#07090a">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,97 +16,265 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
-:root{color-scheme:dark;--nuit:#07090a;--papier:#f1e8d6;--doux:#bdb39f;--braise:#d9a35b;--vive:#f6cd8c;--froid:#bfe6dc;--trait:rgba(241,232,214,.16);--titre:"IM Fell English",Georgia,serif;--texte:Spectral,Georgia,serif;--machine:"Courier Prime",monospace}
+:root{color-scheme:dark;--nuit:#000;--surface:rgba(10,13,14,.72);--verre:rgba(16,21,22,.36);--trait:rgba(255,255,255,.16);--plein:#0e1213;--papier:#f1e8d6;--doux:#c3b9a5;--braise:#d9a35b;--froid:#a9ded4;--titre:"IM Fell English",Georgia,serif;--texte:Spectral,Georgia,serif;--machine:"Courier Prime",monospace;--porte:url(assets/preuves/affaire-01/reserve-porte-video-v2.webp);--flou:blur(16px) saturate(170%);--reflet:radial-gradient(120% 90% at 18% -20%,rgba(255,255,255,.26),transparent 52%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.025) 48%,rgba(255,255,255,.07));--relief:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 28px -8px rgba(0,0,0,.7)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:var(--nuit);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
-body{margin:0;height:100dvh;overflow:hidden;color:var(--papier);font:17px/1.55 var(--texte)}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,9,10,.62),rgba(7,9,10,.94) 55%,var(--nuit)),url(assets/preuves/affaire-01/reserve-porte-video-v2.webp) 45% 20%/cover}
-main{display:flex;flex-direction:column;height:100%;max-width:520px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 18px calc(10px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
-.marque{font:24px/1 var(--titre)}.marque em{color:var(--braise)}
-.etiquette,#qui,#lien{margin:0;font:12px/1.5 var(--machine);letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
-#acte{color:var(--braise)}
-h1{margin:4px 0;font:400 32px/1.1 var(--titre)}
+body{margin:0;height:100dvh;overflow:hidden;color:var(--papier);font:17px/1.5 var(--texte)}
+/* le décor : la même pièce, recadrée selon le moment. Identique pour tous les camps. */
+#decor{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#decor::before{content:"";position:absolute;inset:-6%;background:var(--porte) 45% 20%/cover;transition:transform 1.6s cubic-bezier(.2,.7,.2,1),opacity 1.2s;opacity:.7}
+#decor::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 12%,transparent,rgba(7,9,10,.75) 75%),linear-gradient(180deg,rgba(0,0,0,.35),#000 66%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+body[data-moment=choix] #decor::before{transform:scale(1.4);opacity:.4}
+body[data-moment=discussion] #decor::before{transform:scale(1.25) translateX(8%);opacity:.5}
+body[data-moment=resultat] #decor::before,body[data-moment=fin] #decor::before{transform:scale(1.08) translateX(-4%)}
+body[data-onglet="1"] #decor::before{transform:scale(1.15);opacity:.22}
+main{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 18px calc(10px + env(safe-area-inset-bottom))}
+body.jeu main{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+/* le balayage de côté appartient aux onglets : chaque zone qui défile doit le dire, sinon le navigateur reprend le doigt */
+main,#o-secret,#o-journal,#entree,#fil,#actions{touch-action:pan-y pinch-zoom}
+header{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;text-align:center}
+body:not(.jeu) #ouvrir-table{visibility:hidden}
+.marque{font:23px/1 var(--titre)}.marque em{color:var(--braise)}
+.etiquette,#qui,#lien{margin:0;font:12px/1.4 var(--machine);letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
+#pas{flex:none;display:flex;gap:5px;margin:10px 0 0;padding:0;list-style:none}
+#pas li{flex:1;height:3px;background:rgba(241,232,214,.18)}#pas li.fait{background:var(--braise);box-shadow:0 0 8px rgba(246,205,140,.6)}
+h1{margin:0;font:400 32px/1.06 var(--titre);text-shadow:0 2px 18px #000;outline:none}
 p{margin:0}
-button,.bouton{display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px 18px;border:1px solid var(--trait);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));color:var(--papier);font:18px/1.25 var(--texte);text-align:center;text-decoration:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .12s}
-button:active:not(:disabled),.bouton:active{transform:scale(.97)}
-button:disabled,body.envoi #actions button{opacity:.45;pointer-events:none}
-.ambre{border-color:rgba(255,232,190,.75);background:linear-gradient(180deg,#f3cd8d,#cd944c);color:#1d1307}
-button[aria-pressed=true]{border-color:var(--vive);background:rgba(217,163,91,.34);box-shadow:0 0 22px -6px var(--vive)}
-button[aria-pressed=true]::before{content:"✓\00a0"}
+button,.bouton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 18px;border:1px solid rgba(255,255,255,.18);border-radius:16px;background:var(--reflet),var(--verre);box-shadow:var(--relief);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);color:var(--papier);font:18px/1.25 var(--texte);text-align:center;text-decoration:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .12s,filter .2s}
+button:active:not(:disabled),.bouton:active{transform:scale(.97);filter:brightness(1.3)}
+button:disabled,body.envoi #actions button,body.envoi .verrou{opacity:.45;pointer-events:none}
+@media(hover:hover) and (pointer:fine){button:hover:not(:disabled),.bouton:hover{border-color:rgba(255,232,190,.65)}}
+.ambre{border-color:rgba(255,232,190,.75);background:var(--reflet),linear-gradient(180deg,rgba(250,214,150,.92),rgba(205,148,76,.84));color:#1d1307}
+.rond{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--froid);outline-offset:3px}
+h1:focus-visible,h2:focus-visible{outline:none}
 label{display:grid;gap:6px;font:12px/1.5 var(--machine);letter-spacing:.1em;text-transform:uppercase;color:var(--doux)}
-input,textarea{width:100%;padding:13px 14px;border:1px solid var(--trait);border-radius:12px;background:rgba(0,0,0,.55);color:var(--papier);font:18px var(--texte)}
+input[type=text],textarea{width:100%;padding:12px 14px;border:1px solid var(--trait);border-radius:12px;background:rgba(0,0,0,.55);color:var(--papier);font:18px var(--texte)}
 textarea{resize:none}
-section{flex:1 1 0;display:flex;flex-direction:column;gap:10px}
-#entree{min-height:0;justify-content:center;gap:18px;overflow:auto}
-#entree form{display:grid;gap:14px}
-#presents{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-#presents li{padding:7px 14px;border:1px solid var(--trait);border-radius:99px;font:19px var(--titre)}
-#fil{flex:1 1 0;height:0;min-height:64px;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px 0;list-style:none;display:flex;flex-direction:column;gap:10px}
-#fil li{flex:none;display:grid;gap:10px;padding:13px 15px;border:1px solid var(--trait);border-radius:16px;background:rgba(14,18,19,.82);white-space:pre-line;animation:monte .4s ease both}
-#fil li.histoire{border-color:rgba(217,163,91,.45);font-family:var(--titre);font-size:20px;line-height:1.4}
-#fil li.ancien{opacity:.55}
-#fil audio{width:100%}
-#fil video,#fil img{width:100%;max-height:60dvh;object-fit:contain;border-radius:10px;background:#000}
-#fil .bouton{white-space:normal;font-family:var(--texte)}
-@keyframes monte{from{opacity:0;transform:translateY(12px)}}
-#actions{flex:0 1 auto;min-height:0;display:grid;grid-auto-rows:max-content;gap:8px;max-height:52dvh;overflow-y:auto;overscroll-behavior:contain}
-@media(max-height:620px){h1{font-size:25px;margin:0}#consigne{font-size:15px;line-height:1.35}#jeu{gap:5px}#presents li{font-size:17px}}
+.carte{border:1px solid var(--trait);border-radius:20px;background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.015) 40%),var(--surface);padding:16px}
+.aide{font-size:15px;line-height:1.4;color:var(--doux)}
+
+.onglet{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px;padding-top:10px}
+#o-secret,#o-journal,#entree{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;margin:0 -18px;padding-left:18px;padding-right:18px}
+section{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}
+#entree{gap:14px;margin:0 -18px}
+/* petit écran : le titre et un bout du fil restent entiers, ce sont les boutons qui défilent */
+#jeu{min-height:min-content}
+#entree>:first-child{margin-top:auto}#entree>:last-child{margin-bottom:auto}
+#entree form{display:grid;gap:12px}
+#presents,#tb-liste{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+#presents li,#tb-liste li{padding:8px 14px;border:1px solid var(--trait);border-radius:14px;background:var(--surface);font:20px var(--titre)}
+
+/* messages */
+.fil{display:flex;flex-direction:column;gap:10px;margin:0;padding:4px 0;list-style:none}
+#fil{flex:1 1 0;height:0;min-height:64px;overflow-y:auto;overscroll-behavior:contain}
+.fil li{flex:none;display:grid;gap:10px;padding:12px 15px;border:1px solid var(--trait);border-radius:18px;background:var(--surface);white-space:pre-line;animation:monte .5s ease both}
+.fil li.histoire{border-color:rgba(217,163,91,.45);font:19px/1.4 var(--titre)}
+.fil audio{width:100%}
+.fil video,.fil img{width:100%;max-height:55dvh;object-fit:contain;border-radius:10px;background:#000}
+.fil .bouton,.fil button{white-space:normal;font:17px var(--texte)}
+.fil .voile{font-style:italic;color:var(--doux)}
+.fil .lire{touch-action:none;min-height:48px}
+.fil .lire.tenu{box-shadow:0 0 40px -6px rgba(246,205,140,.7)}
+
+/* actions */
+#actions{flex:0 1 auto;min-height:0;display:grid;grid-auto-rows:max-content;gap:8px;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;padding:2px 0}
 #avis{color:var(--froid);font-size:15px;white-space:pre-line;text-align:center}
-#avis:empty,#lien:empty{display:none}
-#vote,#boutons{display:grid;gap:8px}
-#vote:empty,#boutons:empty{display:none}
-#vote::before{content:"Ton vote secret";font:12px var(--machine);letter-spacing:.14em;text-transform:uppercase;color:var(--braise);text-align:center}
+#avis:empty,#lien:empty,#vote:empty,#boutons:empty{display:none}
+#vote,#boutons{display:grid;gap:6px}
+#vote::before{content:"Ton vote secret : glisse pour sceller";font:12px var(--machine);letter-spacing:.12em;text-transform:uppercase;color:var(--braise);text-align:center}
+.verrou{display:block;padding:6px 10px 8px;border-radius:18px;border:1px solid var(--trait);background:rgba(0,0,0,.55);font:16px/1.3 var(--texte);letter-spacing:0;text-transform:none;color:var(--papier)}
+.verrou span{display:block;margin:0 4px 6px}
+.verrou input{-webkit-appearance:none;appearance:none;width:100%;height:46px;margin:0;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 2px,transparent 2px 22px),rgba(255,255,255,.05);touch-action:pan-y}
+.verrou input::-webkit-slider-thumb{-webkit-appearance:none;width:72px;height:46px;border-radius:14px;border:1px solid rgba(255,232,190,.8);background:var(--reflet),linear-gradient(180deg,#f3d29a,#b98341);box-shadow:var(--relief);cursor:grab}
+.verrou input::-moz-range-thumb{width:72px;height:46px;border-radius:14px;border:1px solid rgba(255,232,190,.8);background:linear-gradient(180deg,#f3d29a,#b98341);cursor:grab}
+.verrou.tire{border-color:var(--braise);box-shadow:0 0 34px -8px rgba(246,205,140,.7)}
+.verrou.tire span::before{content:"✓\00a0Scellé : "}
 #chuchoter{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #chuchoter label{grid-column:1/-1}
 #lien{text-align:center}
-dialog{width:min(480px,100% - 28px);max-height:88dvh;padding:22px;border:1px solid var(--trait);border-radius:24px;background:#0c1011;color:var(--papier)}
-dialog::backdrop{background:rgba(0,0,0,.82)}
-dialog p{white-space:pre-line;margin-bottom:16px}
-dialog button{width:100%;margin-top:8px}
-#appel{text-align:center}
-#visage{display:grid;place-items:center;width:112px;height:112px;margin:8px auto 14px;border:1px solid var(--vive);border-radius:50%;font:56px var(--titre);animation:pouls 1.4s ease-out infinite}
-@keyframes pouls{0%{box-shadow:0 0 0 0 rgba(246,205,140,.55)}100%{box-shadow:0 0 0 26px rgba(246,205,140,0)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* attente : une bougie par réponse, comme sur l'iPad */
+#bougies{display:flex;justify-content:center;gap:12px;padding:26px 0 2px}
+#bougies i{width:9px;height:34px;border-radius:3px;background:linear-gradient(90deg,#8d8270,#e9dfc9,#8d8270);position:relative;opacity:.4}
+#bougies i.allumee{opacity:1}
+#bougies i.allumee::before{content:"";position:absolute;left:-3px;bottom:100%;width:15px;height:23px;margin-bottom:2px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff6d8 12%,#f3b95a 45%,rgba(214,110,30,.15) 75%);box-shadow:0 0 24px 5px rgba(243,185,90,.35);transform-origin:bottom;animation:flamme 1.7s ease-in-out infinite}
+
+/* secret : visible tant que le pouce reste posé */
+#coffre{flex:1 0 auto;min-height:150px;display:grid;place-items:center;text-align:center}
+#coffre .voile{font:italic 22px/1.4 var(--titre);color:var(--doux)}
+/* ce que le pouce découvre */
+#loupe{position:fixed;z-index:6;top:calc(8px + env(safe-area-inset-top));left:max(10px,50% - 230px);right:max(10px,50% - 230px);display:grid;align-content:center;padding:14px 16px;border:1px solid rgba(217,163,91,.6);border-radius:20px;background:#07090a;white-space:pre-line;font:16px/1.4 var(--texte);pointer-events:none}
+#tenir{--charge:0deg;flex:none;align-self:center;width:112px;height:112px;padding:6px;border-radius:50%;border:0;background:conic-gradient(var(--braise) var(--charge),rgba(255,255,255,.12) 0);touch-action:none}
+#tenir span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--reflet),#11181a;color:#f1e8d6;font:18px/1.15 var(--titre)}
+#tenir.tenu{box-shadow:0 0 54px -4px rgba(246,205,140,.65)}
+details>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--doux)}
+details>summary::before{content:"▸"}details[open]>summary::before{content:"▾"}
+#regles-texte{white-space:pre-line;font-size:15px}
+.vide{text-align:center;font-style:italic;color:var(--doux)}
+
+/* barre d'onglets */
+#onglets{--i:0;position:fixed;z-index:5;bottom:calc(8px + env(safe-area-inset-bottom));left:max(14px,50% - 226px);right:max(14px,50% - 226px);display:grid;grid-template-columns:repeat(3,1fr);padding:6px;border:1px solid var(--trait);border-radius:32px;background:var(--reflet),var(--verre);box-shadow:var(--relief);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);touch-action:none;transition:translate .45s cubic-bezier(.34,1.56,.64,1)}
+#pastille{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:26px;border:1px solid rgba(255,196,110,.65);background:linear-gradient(180deg,rgba(250,214,150,.36),rgba(205,148,76,.2));translate:calc(var(--i)*100%) 0;transition:translate .45s cubic-bezier(.34,1.56,.64,1)}
+#onglets.tire,#onglets.tire #pastille{transition:none}
+#onglets button{position:relative;min-height:46px;padding:0;border:0;border-radius:26px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:15px}
+#onglets button.nouveau::after{content:"";position:absolute;top:9px;right:18px;width:9px;height:9px;border-radius:50%;background:var(--braise)}
+
+/* plein écran : lampe et appel */
+dialog{color:var(--papier)}
+dialog.plein{position:fixed;inset:0;width:100%;height:100dvh;max-width:480px;max-height:none;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));border:0;background:#030404;flex-direction:column;gap:12px}
+dialog.plein[open]{display:flex}
+dialog::backdrop{background:#000}
+#lampe{--x:-300px;--y:-300px;position:relative;flex:1;min-height:200px;overflow:hidden;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:#030404;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#lampe .halo{position:absolute;inset:0;background:radial-gradient(circle 135px at var(--x) var(--y),rgba(255,214,150,.22),transparent 100%)}
+#encre,#ombre{-webkit-mask-image:radial-gradient(circle 122px at var(--x) var(--y),#000 45%,transparent 100%);mask-image:radial-gradient(circle 122px at var(--x) var(--y),#000 45%,transparent 100%)}
+#encre{position:absolute;inset:0;padding:20px 18px 96px;overflow:auto;white-space:pre-line;font:20px/1.45 var(--titre);display:grid;align-content:safe center}
+#ombre{position:absolute;inset:0;pointer-events:none;transition:opacity .18s}
+#ombre svg{position:absolute;right:18px;bottom:0;width:84px;height:118px;fill:#8d8577;opacity:.55}
+#ombre.partie{opacity:0}
+#lampe.plein #encre{-webkit-mask-image:none;mask-image:none;touch-action:pan-y;overflow:auto}
+#lampe.plein{touch-action:pan-y}
+#lampe.plein #ombre{display:none}
+#lampe .guide{position:absolute;left:0;right:0;top:14px;text-align:center;pointer-events:none}
+#lampe.vu .guide{opacity:0}
+#appel{text-align:center;background:linear-gradient(rgba(0,0,0,.72),#000 70%),var(--porte) 50% 30%/cover}
+#visage{align-self:center;display:grid;place-items:center;flex:none;width:112px;height:112px;margin-top:5vh;border-radius:50%;border:1px solid rgba(255,232,190,.45);background:radial-gradient(circle at 35% 28%,#3a4244,#0b0e0f 70%);font:56px/1 var(--titre)}
+#chrono{font:20px var(--machine);letter-spacing:.1em;min-height:1.4em}
+#paroles{margin:auto 0;overflow:auto;white-space:pre-line;font:italic 23px/1.35 var(--titre)}
+#appel-touches{display:flex;justify-content:space-around;margin-top:auto;padding-bottom:10px}
+.touche{display:grid;justify-items:center;gap:8px;min-width:112px;padding:4px;border:0;border-radius:28px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:15px}
+.touche i{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#c0352b;box-shadow:var(--relief)}
+.touche svg{width:34px;height:34px;fill:#fff}
+.touche.rouge svg{rotate:135deg}
+#decrocher i{background:#23834a}
+#decrocher i::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid #4fc27c;animation:invite 1.8s ease-out infinite}
+
+/* feuille des réglages, tiroir de la tablée : on les repousse au doigt */
+dialog.feuille,dialog.tiroir{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent}
+dialog.feuille::backdrop,dialog.tiroir::backdrop{background:rgba(0,0,0,.6)}
+.panneau{position:absolute;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-auto-rows:max-content;gap:12px;border:1px solid var(--trait);background:var(--reflet),var(--plein);animation:sort .4s cubic-bezier(.32,.72,0,1)}
+.feuille .panneau{left:0;right:0;bottom:0;max-width:480px;max-height:88dvh;margin:0 auto;padding:12px 18px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;--depart:translateY(105%);touch-action:pan-y}
+.tiroir .panneau{top:0;bottom:0;left:0;width:min(82%,320px);padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));border-radius:0 26px 26px 0;--depart:translateX(-105%);touch-action:pan-y}
+.tete{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.tete h2{margin:0;font:400 28px/1.1 var(--titre)}
+.feuille .tete::before{content:"";display:block;width:42px;height:5px;margin:0 auto 12px;border-radius:3px;background:var(--doux)}
+.ligne{display:flex;align-items:center;gap:10px;min-height:44px;font:17px var(--texte);letter-spacing:0;text-transform:none;color:var(--papier)}
+.ligne input{width:22px;height:22px;accent-color:var(--braise)}
+
+@keyframes monte{from{opacity:0;transform:translateY(12px);filter:blur(4px)}}
+@keyframes flamme{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(.9,1.1) rotate(-3deg)}65%{transform:scale(1.06,.94) rotate(2deg)}}
+@keyframes invite{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.45)}}
+@keyframes sort{from{transform:var(--depart)}}
+@media(max-height:700px){h1{font-size:25px}#consigne{font-size:15px;line-height:1.35}#jeu{gap:5px}#presents li{font-size:17px}.verrou{padding:4px 8px 6px;font-size:14px}.verrou span{margin-bottom:3px}.verrou input,.verrou input::-webkit-slider-thumb{height:44px}#bougies{padding-top:20px}#tenir{width:100px;height:100px}#loupe{font-size:15px;line-height:1.35}#visage{width:84px;height:84px;margin-top:0;font-size:40px}#actions{max-height:46dvh}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-transparency:reduce){button,.carte,#onglets{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--plein)}.ambre{background:#e0ac66}}
 </style>
 <script src="direct-web.js?v=1" defer></script>
-<script src="joueur.js?v=1" defer></script>
+<script src="joueur.js?v=2" defer></script>
 </head>
 <body>
+<div id="decor" aria-hidden="true"></div>
 <main>
-<header><span class="marque">Tu étais <em>là.</em></span><button type="button" id="ouvrir-fiche" hidden>Ma fiche</button></header>
-<section id="entree">
-  <p class="etiquette">Ton téléphone, ton secret</p>
-  <h1>La maison t’attend.</h1>
-  <form id="rejoindre">
-    <label id="champ-code">Code de la partie<input id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="8"></label>
-    <label>Ton prénom<input id="prenom" autocomplete="given-name" maxlength="20" enterkeyhint="go" required></label>
-    <button class="ambre">Entrer</button>
-  </form>
-</section>
-<section id="jeu" hidden>
-  <p id="qui"></p>
-  <p class="etiquette" id="acte"></p>
-  <h1 id="titre"></h1>
-  <p id="consigne"></p>
-  <ul id="presents" aria-label="Déjà dans la maison"></ul>
-  <ol id="fil" aria-live="polite" aria-label="Tes messages"></ol>
-</section>
-<div id="actions">
-  <p id="avis" role="status"></p>
-  <div id="vote"></div>
-  <div id="boutons"></div>
-  <form id="chuchoter" hidden>
-    <label>Ton chuchotement<textarea id="mot" rows="2" maxlength="140" required></textarea></label>
-    <button type="button" id="chu-annuler">Annuler</button>
-    <button class="ambre">Envoyer</button>
-  </form>
-  <p id="lien" role="status"></p>
+<header>
+  <button type="button" class="rond" id="ouvrir-table" aria-label="La tablée"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <div><div class="marque">Tu étais <em>là.</em></div><p id="qui"></p></div>
+  <button type="button" class="rond" id="ouvrir-reglages" aria-label="Réglages"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg></button>
+</header>
+<ol id="pas" aria-hidden="true" hidden></ol>
+
+<div class="onglet" id="o-nuit" role="tabpanel" aria-labelledby="t-nuit">
+  <section id="entree">
+    <p class="etiquette">Ton téléphone, ton secret</p>
+    <h1>La maison t’attend.</h1>
+    <div class="carte" id="avant-entrer" hidden>
+      <p id="avant-texte" class="aide"></p>
+      <button type="button" id="alertes-entree" hidden>Activer les alertes</button>
+    </div>
+    <form id="rejoindre">
+      <label id="champ-code">Code de la partie<input type="text" id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="8"></label>
+      <label>Ton prénom<input type="text" id="prenom" autocomplete="given-name" maxlength="20" enterkeyhint="go" required></label>
+      <button class="ambre">Entrer</button>
+    </form>
+  </section>
+  <section id="jeu" hidden>
+    <p class="etiquette" id="acte"></p>
+    <h1 id="titre" tabindex="-1"></h1>
+    <p id="consigne"></p>
+    <ul id="presents" aria-label="Déjà dans la maison"></ul>
+    <div id="bougies" role="img" hidden></div>
+    <ol id="fil" class="fil" aria-live="polite" aria-label="Messages de cet événement"></ol>
+  </section>
+  <div id="actions">
+    <p id="avis" role="status"></p>
+    <div id="vote"></div>
+    <div id="boutons"></div>
+    <form id="chuchoter" hidden>
+      <label>Ton chuchotement<textarea id="mot" rows="2" maxlength="140" required></textarea></label>
+      <button type="button" id="chu-annuler">Annuler</button>
+      <button class="ambre">Envoyer</button>
+    </form>
+    <p id="lien" role="status"></p>
+  </div>
+</div>
+
+<div class="onglet" id="o-secret" role="tabpanel" aria-labelledby="t-secret" hidden>
+  <h1 tabindex="-1">Ton secret</h1>
+  <p>Cache ton écran. Tout disparaît dès que tu lâches.</p>
+  <div id="coffre" class="carte"><p class="voile">Personne d’autre ne doit voir ceci.</p></div>
+  <button type="button" id="tenir"><span id="tenir-texte">Garde le pouce</span></button>
+  <details class="carte"><summary class="etiquette">Les règles</summary><p id="regles-texte"></p></details>
+</div>
+
+<div class="onglet" id="o-journal" role="tabpanel" aria-labelledby="t-journal" hidden>
+  <h1 tabindex="-1">Ta nuit</h1>
+  <p class="carte vide" id="journal-vide">Rien encore. Ta nuit commence.</p>
+  <ol id="journal" class="fil"></ol>
 </div>
 </main>
-<dialog id="fiche"><p class="etiquette">Ne montre pas ton écran</p><p id="fiche-texte"></p><p id="regles-texte"></p><button type="button" class="ambre" id="fermer-fiche">Fermer</button></dialog>
-<dialog id="appel" aria-labelledby="appel-titre"><div id="visage" aria-hidden="true">S</div><h1 id="appel-titre">Sally</h1><p class="etiquette">Appel entrant, pour toi seul</p><button type="button" class="ambre" id="decrocher">Décrocher</button><button type="button" id="plus-tard">Plus tard</button></dialog>
+<div id="loupe" aria-live="polite" hidden></div>
+
+<nav id="onglets" role="tablist" aria-label="Navigation" hidden>
+  <span id="pastille" aria-hidden="true"></span>
+  <button type="button" role="tab" id="t-nuit" aria-controls="o-nuit" aria-selected="true">La nuit</button>
+  <button type="button" role="tab" id="t-secret" aria-controls="o-secret" aria-selected="false" tabindex="-1">Secret</button>
+  <button type="button" role="tab" id="t-journal" aria-controls="o-journal" aria-selected="false" tabindex="-1">Journal</button>
+</nav>
+
+<dialog class="plein" id="lampe-ecran" aria-labelledby="lampe-titre">
+  <h1 id="lampe-titre" tabindex="-1" autofocus>Cherche ton indice</h1>
+  <p id="lampe-etat" role="status"></p>
+  <div id="lampe"><div class="halo"></div><div id="ombre" aria-hidden="true"><svg viewBox="0 0 84 118"><path d="M42 6c12 0 19 10 19 22 0 9-4 16-9 20 16 5 24 22 27 70H5c3-48 11-65 27-70-5-4-9-11-9-20C23 16 30 6 42 6z"/></svg></div><div id="encre"></div><p class="guide etiquette">Glisse ton doigt ici</p></div>
+  <button type="button" id="plein" aria-pressed="false">Allumer toute la pièce</button>
+  <button type="button" class="ambre" id="lampe-fin">Garder le secret</button>
+</dialog>
+
+<dialog class="plein" id="appel" aria-labelledby="appel-titre">
+  <div id="visage" aria-hidden="true">S</div>
+  <h1 id="appel-titre" tabindex="-1" autofocus>Sally</h1>
+  <p id="appel-etat" role="status"></p>
+  <p id="chrono" aria-hidden="true"></p>
+  <div id="paroles"></div>
+  <div id="appel-touches">
+    <button type="button" class="touche rouge" id="refuser"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i><span>Refuser</span></button>
+    <button type="button" class="touche" id="decrocher"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i><span>Décrocher</span></button>
+  </div>
+</dialog>
+
+<dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau">
+  <div class="tete"><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div>
+  <label class="ligne"><input type="checkbox" id="sons" checked>Sonnerie et vibration</label>
+  <p class="aide" id="alertes-etat"></p>
+  <button type="button" id="alertes">Activer les alertes</button>
+  <button type="button" id="changer-partie">Changer de partie</button>
+  <button type="button" class="ambre" data-fermer>Fermer</button>
+</div></dialog>
+
+<dialog class="tiroir" id="tablee" aria-labelledby="tb-titre"><div class="panneau">
+  <div class="tete"><h2 id="tb-titre" tabindex="-1" autofocus>La tablée</h2></div>
+  <ul id="tb-liste"></ul>
+  <button type="button" class="ambre" data-fermer>Fermer</button>
+</div></dialog>
 </body>
 </html>

@@ -2,12 +2,11 @@
   "name": "Tu étais là — mon téléphone",
   "short_name": "Tu étais là",
   "description": "Ton téléphone de joueur",
-  "start_url": "joueur.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0c0d",
-  "theme_color": "#0e1511",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "lang": "fr",
   "icons": [
     {
