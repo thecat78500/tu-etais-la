@@ -37,7 +37,7 @@ function rendre(){synchroniserDirect();const p=data.jeu,partie=data.partie;const
  const sonCle=partie.code+':'+p.acte+':'+p.phase;if(sonScene!==sonCle){sonScene=sonCle;niveaux();programmerBruit();}if(p.phase==='resultat'&&!Object.hasOwn(videosEtat,stamp)){videosEtat[stamp]=false;const nom=/gratte|poussée|fissure/.test(p.resultat?.texte||'')?'A01_PORTE_VIBRE.mp4':'A01_VERROU_TIENT.mp4';const u='/assets/preuves/affaire-01/narratif-v1/'+nom;disponible(u).then(ok=>{if(ok){videosEtat[stamp]=u;if(!archiveChoisie&&data?.partie?.code+':'+data?.jeu?.acte+':'+data?.jeu?.phase===stamp){$('archive').hidden=false;$('video').src=media(u);$('video-titre').textContent='La porte maintenant';}}});}const id=partie.code+':'+p.acte+':'+(p.fin?'fin':'scene');if($('appel').dataset.scene!==id){$('appel').dataset.scene=id;texteBouton('appel',p.fin?'Réécouter':'Recevoir l’appel');$('sujet-appel').textContent=p.fin?'LA CONCLUSION':'SALLY · ÉVÉNEMENT '+(p.acte+1);$('note-son').textContent='Appuie sur le bouton d’appel pour faire sonner la liaison de Sally. Les indices privés restent sur les téléphones.';}
 }
 const typesNotification={
- appel:'Relancer l’appel de Sally',vocal:'Rappeler le message vocal',vote:'Rappeler le vote ouvert',message:'Rappeler un nouveau message'
+ test:'Envoyer une alerte de test',appel:'Relancer l’appel de Sally',vocal:'Rappeler le message vocal',vote:'Rappeler le vote ouvert',message:'Rappeler un nouveau message'
 };
 const interfaceNotif={contexte:'',liste:'',enCours:false,incertain:null};
 const contexteNotif=()=>cle&&data?.partie?JSON.stringify([data.partie.code,data.jeu?.acte,data.jeu?.phase]):'';
@@ -55,7 +55,12 @@ function boutonsNotif(){
  $('notifs-envoyer').textContent=choisis.length?'Envoyer à '+choisis.length+' '+(choisis.length===1?'joueur':'joueurs'):'Envoyer';
 }
 function rendreNotifications(){
- const contexte=contexteNotif(),type=$('notifs-type').value,liste=optionsNotif();
+ const contexte=contexteNotif(),select=$('notifs-type'),optionTest=$('notifs-option-test');
+ const testDispo=data?.notifications?.test===true;
+ optionTest.hidden=optionTest.disabled=!testDispo;
+ if((!interfaceNotif.testDispo&&testDispo)||(!testDispo&&select.value==='test'))select.value=testDispo?'test':'appel';
+ interfaceNotif.testDispo=testDispo;
+ const type=select.value,liste=optionsNotif();
  const change=contexte!==interfaceNotif.contexte;
  if(change){interfaceNotif.contexte=contexte;interfaceNotif.incertain=null;$('notifs-resultat').textContent='';}
  const disponible=!!contexte&&data?.notifications?.version===1;
@@ -69,7 +74,7 @@ function rendreNotifications(){
   $('notifs-destinataires').replaceChildren(...liste.map(j=>{
     const label=document.createElement('label'),input=document.createElement('input');
     input.type='checkbox';input.value=j.id;input.disabled=!j.disponible;input.checked=j.disponible&&anciens.has(j.id);
-    label.append(input,node(j.prenom+(j.disponible?'':j.configure?' · indisponible':' · alertes non configurées'),'span'));
+    label.append(input,node(j.prenom+(j.disponible?'':!j.configure?' · téléphone à reconnecter':type==='test'?' · test indisponible':type==='vote'?' · pas de vote à rappeler':type==='message'?' · pas de message à rappeler':' · pas de vocal de Sally à rappeler'),'span'));
     return label;
   }));
  }
