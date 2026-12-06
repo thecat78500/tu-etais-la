@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131116"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="simulateur-notifications.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Simulateur de notifications · Tu étais là</title>
+<style>
+:root{color-scheme:dark;--encre:#131116;--papier:#f2ebe1;--doux:#dbcec4;--ambre:#eab682;--bord:#e8c39b49;--verre:#2c2229e0;--reflet:linear-gradient(148deg,#fff1d12b,#ead3ed0b 44%,#e9b28212);--relief:inset 0 1px 0 #ffecd64e,inset 0 -1px 0 #f7c39818,0 8px 20px #0005;font:16px/1.45 system-ui,sans-serif}
+*,::before,::after{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--papier);background:radial-gradient(ellipse at 32% 22%,#332620,var(--encre) 65%)}a{color:#ffdaba}button,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ffdda9;outline-offset:3px}
+main{width:min(1030px,100%);margin:auto;padding:clamp(16px,5vw,46px) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 auto 23px}.head a{font-size:.87rem;margin-top:3px}.tag{color:var(--ambre);letter-spacing:.14em;text-transform:uppercase;font-size:.73rem;font-weight:700}
+h1,h2,h3{font:400 2.45rem/1.05 Georgia,serif;letter-spacing:-.03em;margin:8px 0 12px}h2{font-size:1.75rem}h3{font-size:1.48rem}p{color:var(--doux);margin:7px 0 13px}
+.grille{display:grid;grid-template-columns:1fr minmax(270px,385px);gap:clamp(16px,3vw,32px);align-items:start}
+.carte,.exemple,.notification{background:var(--reflet),var(--verre);border:1px solid var(--bord);border-radius:20px;box-shadow:var(--relief)}
+.carte{padding:18px}.carte label{display:block;color:var(--doux);margin-bottom:13px;font-size:.84rem;font-weight:670}select{display:block;width:100%;margin-top:5px;background:#1d171e;border:1px solid var(--bord);border-radius:11px;padding:10px;min-height:44px}
+.commandes{display:flex;flex-wrap:wrap;gap:8px}.btn{border-radius:12px;border:1px solid var(--bord);background:var(--reflet),#372821d7;box-shadow:var(--relief);min-height:44px;padding:8px 13px;font-weight:700;font-size:.85rem}.primaire{background:linear-gradient(150deg,#fff0cf,#ddb084);color:#281b15}.secondaire{background:var(--reflet),#292329de}.test-son{margin-top:10px}
+hr{border:0;border-top:1px solid var(--bord);margin:18px 0}small,.aide{color:var(--doux);font-size:.81rem}.statut{min-height:1.5em;margin:12px 0 0;color:#ffe0b6}
+.telephone{padding:12px;min-height:450px;position:relative;display:flex;flex-direction:column;border-radius:28px;border:1px solid #b39c7c75;background:linear-gradient(180deg,#100e1580,#15101bc0 51%,#100e15f2),url("assets/preuves/affaire-01/reserve-porte-video-v2.webp") 48% 32%/cover}
+.telephone header{display:flex;align-items:center;justify-content:space-between;padding:5px 5px 12px;gap:10px;font-size:.78rem;color:#ffeacb}.telephone header b{color:#ffeacb}.centre{display:grid;align-content:center;flex:1;padding:12px 4px;gap:8px}.heure{font:400 3.65rem/.95 system-ui,sans-serif;letter-spacing:-.07em;margin:0 0 18px;text-align:center;color:#fff4e8}.attente{text-align:center}
+.notification{display:grid;width:100%;grid-template-columns:39px 1fr;gap:9px;min-height:74px;padding:10px;text-align:left;background:var(--reflet),#46312db4;color:#fff1df}.notification img{width:37px;height:37px;border-radius:9px}.notification strong,.notification small{display:block}.notification small{font-weight:400}.notification .tag{font-size:.64rem;letter-spacing:.09em;color:#ffddae}.notification{animation:arrive .25s ease-out both}
+.exemple{padding:15px}.exemple h3{margin:4px 0 8px;color:#fff1df}.son{max-width:100%;width:100%;margin-top:6px}.securite{font-size:.73rem;margin:14px 5px 0;color:#deccc0}.pastille{border:1px solid #ffd1a466;border-radius:999px;padding:5px 8px;background:#362921bb;color:#ffe0b6}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.notification,.exemple{-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}}
+@keyframes arrive{from{opacity:0;transform:translateY(7px)}}
+@media(max-width:680px){.grille{grid-template-columns:minmax(0,1fr)}.head{flex-direction:column;gap:5px}.carte{padding:14px}h1{font-size:2rem}.telephone{min-height:405px}}
+@media(prefers-reduced-motion:reduce){.notification{animation:none}}@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.notification,.exemple{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:#2d2225}}
+</style></head>
+<body><main>
+<header class="head"><div><div class="tag">Tu étais là · Hors partie</div><h1>Simulateur de notifications</h1></div><a href="joueur.html">Retour au jeu</a></header>
+<div class="grille">
+<section class="carte" aria-label="Contrôles du test">
+<h2>Choisis une alerte</h2>
+<p>Pas besoin de rejoindre une partie. Le test ne contacte ni le serveur du jeu ni les autres joueurs.</p>
+<label>Type d’alerte<select id="type"><option value="appel">Faux appel de Sally</option><option value="vocal">Message vocal</option><option value="vote">Vote ouvert</option></select></label>
+<div class="commandes"><button type="button" class="btn primaire" id="simuler">Simuler sur l’écran verrouillé</button><button type="button" class="btn secondaire" id="expirer" disabled>Faire expirer l’alerte</button></div>
+<p class="aide">L’écran verrouillé est simulé ici. Ne verrouille pas le téléphone pour cet essai.</p>
+<hr>
+<h3>Sur cet appareil</h3>
+<p>Tu peux aussi essayer une notification du système, si ton navigateur l’autorise. Elle est créée localement, pas envoyée par Web Push.</p>
+<div class="commandes"><button type="button" class="btn secondaire" id="locale">Tester sur cet appareil</button></div>
+<p class="aide">Sur iPhone, ajoute le simulateur à l’écran d’accueil et ouvre-le depuis son icône avant de faire l’essai.</p>
+<p id="statut" class="statut" role="status" aria-atomic="true"></p>
+</section>
+<section class="telephone" id="apercu" tabindex="-1" aria-label="Aperçu du téléphone de test">
+<header><b>Tu étais là</b><span id="badge" class="pastille">Simulation</span></header>
+<div class="centre" id="ecran-verrouille">
+<p id="heure" class="heure" aria-hidden="true">23:32</p><p id="attente" class="attente">L’alerte apparaîtra ici.</p>
+<button type="button" class="notification" id="ouvrir" hidden><img src="icone-192.png" alt=""><span><span class="tag">Tu étais là · À l’instant</span><strong id="titre-alerte"></strong><small id="texte-alerte"></small></span></button>
+</div>
+<div class="centre" id="ecran-ouvert" hidden>
+<div class="exemple"><div class="tag">Aperçu · hors partie</div><h3 id="destination" tabindex="-1"></h3><p id="contexte"></p>
+<div class="commandes"><button type="button" class="btn primaire" id="decrocher" hidden>Décrocher</button><button type="button" class="btn secondaire" id="refuser" hidden>Refuser</button></div>
+<p id="suite" aria-live="polite" hidden></p>
+<button type="button" id="ecouter" class="btn secondaire test-son" hidden>Écouter le signal de test</button>
+<audio id="son" class="son" preload="none" src="assets/audio/effets/coups.wav" hidden></audio>
+<div id="choix" hidden><button type="button" id="voter" class="btn primaire">Sceller un vote de test</button></div>
+</div>
+</div>
+<p class="securite">Le contenu privé reste dans l’app, jamais sur l’aperçu verrouillé.</p>
+</section>
+</div></main>
+<script>
+'use strict';
+const q=id=>document.getElementById(id);
+const types={appel:{titre:'Sally',texte:'Appel entrant',destination:'Sally'},vocal:{titre:'Tu étais là',texte:'Nouveau message vocal',destination:'Message vocal privé'},vote:{titre:'Tu étais là',texte:'Le vote est ouvert',destination:'À toi de choisir'}};
+const cle='tu-etais-la-simulateur-notifications-v1',tag='tu-etais-la-simulateur-local';
+let enCours=null,minuteur=0,localeOccupee=false;
+function statut(t){q('statut').textContent=t;}
+function sauver(){try{localStorage.setItem(cle,JSON.stringify(enCours));return true;}catch{return false;}}
+function lire(){try{return JSON.parse(localStorage.getItem(cle)||'null');}catch{return null;}}
+function retirerSon(){q('son').pause();q('son').currentTime=0;q('son').hidden=true;}
+function nouveau(type){return {id:crypto.randomUUID(),type,fin:Date.now()+60000,lu:false};}
+function repartir(type){
+ clearTimeout(minuteur);retirerSon();enCours=nouveau(type);sauver();
+ const n=types[type];q('titre-alerte').textContent=n.titre;q('texte-alerte').textContent=n.texte;
+ q('ouvrir').hidden=true;q('ecran-verrouille').hidden=false;q('ecran-ouvert').hidden=true;q('badge').textContent='Écran verrouillé · simulation';q('attente').hidden=false;q('attente').textContent='L’alerte de test va arriver…';
+ q('heure').textContent=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(new Date());q('expirer').disabled=true;
+ return enCours;
+}
+function ouvrir(id){
+ const a=enCours?.id===id?enCours:lire();
+ if(!a||a.id!==id||!Object.hasOwn(types,a.type)){statut('Ce test n’est plus disponible. Lance une autre simulation.');return;}
+ if(a.lu){statut('Cette alerte a déjà été ouverte.');return;}
+ enCours=a;const expire=a.fin<=Date.now();a.lu=true;sauver();retirerSon();clearTimeout(minuteur);
+ q('ouvrir').hidden=true;q('ecran-verrouille').hidden=true;q('ecran-ouvert').hidden=false;q('badge').textContent='Dans l’app · simulation';q('expirer').disabled=true;
+ q('suite').hidden=true;q('decrocher').hidden=true;q('refuser').hidden=true;q('ecouter').hidden=true;q('choix').hidden=true;q('voter').disabled=false;
+ q('destination').textContent=types[a.type].destination;
+ if(expire){
+  q('destination').textContent=a.type==='appel'?'Appel manqué de Sally':'Alerte expirée';
+  q('contexte').textContent=a.type==='appel'?'Le vocal reste dans le Journal. L’appel ne sonne plus.':'La partie a avancé. Cette alerte n’ouvre plus un écran actif.';
+  q('ecouter').hidden=a.type!=='appel';statut('Ouverture tardive : aucune sonnerie rejouée.');
+ }else if(a.type==='appel'){
+  q('contexte').textContent='Appel entrant, pour toi seul.';q('decrocher').hidden=q('refuser').hidden=false;statut('L’alerte a ouvert le faux appel.');
+ }else if(a.type==='vocal'){
+  q('contexte').textContent='Nouveau vocal dans le fil privé. Rien n’a été lu automatiquement.';q('ecouter').hidden=false;statut('L’alerte a ouvert le vocal privé.');
+ }else{
+  q('contexte').textContent='Ouverture sur le vote. Aucun choix n’est transmis au jeu.';q('choix').hidden=false;statut('L’alerte a ouvert le vote.');
+ }
+ q('destination').focus({preventScroll:true});
+}
+q('simuler').onclick=()=>{
+ const a=repartir(q('type').value);statut('Alerte simulée dans 2 secondes.');
+ q('apercu').scrollIntoView({block:'nearest'});
+ minuteur=setTimeout(()=>{if(enCours!==a)return;q('attente').hidden=true;q('ouvrir').hidden=false;q('expirer').disabled=false;statut('Alerte reçue dans la simulation. Touche-la pour l’ouvrir.');},2000);
+};
+q('ouvrir').onclick=()=>{if(enCours)ouvrir(enCours.id);};
+q('expirer').onclick=()=>{if(enCours&&!enCours.lu){enCours.fin=0;sauver();q('expirer').disabled=true;statut('Alerte expirée. Touche-la pour vérifier l’ouverture tardive.');}};
+q('decrocher').onclick=()=>{q('decrocher').hidden=q('refuser').hidden=true;q('contexte').textContent='En ligne · appel de test';q('suite').hidden=false;q('suite').textContent='« Écoute près de la porte. »';q('ecouter').hidden=false;q('ecouter').focus();};
+q('refuser').onclick=()=>{q('decrocher').hidden=q('refuser').hidden=true;q('destination').textContent='Appel manqué de Sally';q('contexte').textContent='Le vocal reste dans le Journal.';q('ecouter').hidden=false;q('destination').focus();};
+q('ecouter').onclick=async()=>{q('son').hidden=false;try{await q('son').play();}catch{statut('Appuie sur Lecture pour écouter le signal.');}};
+q('voter').onclick=()=>{q('voter').disabled=true;q('suite').hidden=false;q('suite').textContent='✓ Vote de test scellé';statut('Aucun vote transmis au jeu.');};
+q('locale').onclick=async()=>{
+ if(localeOccupee)return;
+ if(!('serviceWorker' in navigator)||!('Notification' in window)){statut('Les notifications système ne sont pas disponibles ici. Le test visuel reste disponible.');return;}
+ localeOccupee=true;q('locale').disabled=true;
+ try{
+  const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
+  if(permission!=='granted'){statut('Notifications non autorisées. Le test visuel reste disponible.');return;}
+  const a=repartir(q('type').value);if(!sauver())throw Error('Stockage local indisponible.');
+  const sw=await navigator.serviceWorker.register('./simulateur-notifications-sw.js',{scope:'./simulateur-notifications.html'});
+  await navigator.serviceWorker.ready;
+  if(a!==enCours){statut('Un autre essai a commencé. Relance le test système si besoin.');return;}
+  const n=types[a.type];
+  a.fin=Date.now()+60000;sauver();
+  await sw.showNotification(n.titre+' · TEST',{body:n.texte,tag,icon:'icone-192.png',data:{id:a.id}});
+  q('attente').textContent='Ouvre la notification de test sur cet appareil.';statut('Notification remise au système. Aucun Web Push envoyé.');
+ }catch{statut('Impossible d’afficher une notification système ici. Le test visuel reste disponible.');}
+ finally{localeOccupee=false;q('locale').disabled=false;}
+};
+function retourAlerte(){
+ const id=new URLSearchParams(location.hash.slice(1)).get('alerte');
+ if(!id)return;
+ history.replaceState(null,'',location.pathname+location.search);
+ ouvrir(id);
+}
+window.addEventListener('hashchange',retourAlerte);retourAlerte();
+</script></body></html>
