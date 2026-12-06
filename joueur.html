@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#131116">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="mobile-web-app-capable" content="yes">
@@ -176,16 +176,90 @@ dialog.feuille::backdrop,dialog.tiroir::backdrop{background:rgba(0,0,0,.6)}
 @media(max-height:700px){h1{font-size:25px}#consigne{font-size:15px;line-height:1.35}#jeu{gap:5px}#presents li{font-size:17px}.verrou{font-size:14px}#bougies{padding-top:20px}#tenir{width:100px;height:100px}#loupe{font-size:15px;line-height:1.35}#visage{width:84px;height:84px;margin-top:0;font-size:40px}#actions{max-height:46dvh}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(prefers-reduced-transparency:reduce){button,.carte,#onglets{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--plein)}.ambre{background:#e0ac66}}
+/* La liaison : verre ambré, même matière, lecture toujours au premier plan. */
+:root{--nuit:#131116;--papier:#f2ebe1;--doux:#dbcec4;--braise:#eab682;--froid:#fff1d2;
+ --plein:#281d24;--surface:#211a25bd;--verre:#32241fc4;--trait:#e8c39b49;
+ --titre:Georgia,'Iowan Old Style',serif;--texte:system-ui,-apple-system,sans-serif;--machine:system-ui,-apple-system,sans-serif;
+ --reflet:linear-gradient(148deg,#fff1d12b,#ead3ed0b 44%,#e9b28212);
+ --relief:inset 0 1px 0 #ffecd64e,inset 0 -1px 0 #f7c39818,0 6px 16px #0005;
+ --bas:max(8px,env(safe-area-inset-bottom) - 7px);--hauteur-barre:57px;--marge-rail:1px;
+ --bas-actions:calc(var(--bas) + var(--hauteur-barre) + 10px);
+}
+#decor::before{opacity:.83;background-position:49% 31%}
+#decor::after{background:linear-gradient(180deg,#100e1580,#15101bbf 51%,#100e15f3),radial-gradient(ellipse at 87% 14%,#ad62375c,transparent 58%)}
+body[data-moment=discussion] #decor::before{opacity:.76;transform:none}
+body[data-moment=choix] #decor::before{opacity:.52}
+body[data-onglet="1"] #decor::before,body[data-onglet="2"] #decor::before{opacity:.52;transform:none}
+main{padding-top:calc(10px + env(safe-area-inset-top))}
+body.jeu main{padding-bottom:calc(var(--bas-actions) + 46px)}
+header{border:1px solid var(--trait);border-radius:16px;padding:4px 5px;background:var(--reflet),var(--surface);box-shadow:var(--relief)}
+.marque{display:flex;align-items:center;justify-content:center;gap:8px;font:750 19px/1.1 var(--texte);letter-spacing:.01em}.marque em{font-style:normal;color:inherit}
+.marque-porte{width:20px;height:24px;padding:2px;color:var(--braise);border:1px solid #eab68296;border-radius:4px}
+#qui{font-size:10px;letter-spacing:.1em;margin-top:3px}
+h1{font-size:clamp(28px,8vw,40px);letter-spacing:-.03em;color:#fff4ea}
+#acte{color:var(--braise);font-weight:710;font-size:11px}
+#consigne{font-size:14px;color:var(--doux);line-height:1.35}
+#pas li{border-radius:8px}
+#bougies{padding:9px 0 0;gap:5px}
+#bougies i,#bougies i.allumee{width:22px;height:4px;border-radius:5px;background:#d1b08466}
+#bougies i.allumee{background:var(--braise)}#bougies i.allumee::before{content:none}
+.carte,.fil li{border-color:var(--trait);background:var(--reflet),var(--surface);box-shadow:var(--relief)}
+.fil li.histoire{font:16px/1.5 var(--texte);border-color:#eab68266}
+.fil li.scelle{background:radial-gradient(ellipse at 5% 0%,#d1a26d37,transparent 76%),var(--reflet),#35242ed4}
+button .ico{flex-shrink:0}
+#action-indice:empty,#avis-actions:empty{display:none}
+#action-indice button{width:100%;min-height:44px}
+#avis:not(:empty),#avis-actions:not(:empty){border-radius:12px;padding:7px 10px;background:var(--reflet),#35242ed4;border:1px solid var(--trait);font-size:13px;font-weight:650}
+#avis[data-vote="erreur"]{border-color:#e7a990a1;color:#ffddd2}
+#avis.scellement{border-color:#f1c69cb0;animation:confirmer-vote .48s ease-out 1}
+@keyframes confirmer-vote{0%,100%{box-shadow:none}37%{box-shadow:0 0 18px #e6a76c56}}
+#reessayer-vote{min-height:44px}
+.verrou{background:var(--reflet),var(--surface);border-color:var(--trait);box-shadow:var(--relief)}
+.verrou[data-envoi]{border-color:#eab682a8}.verrou input:disabled{opacity:.72}
+.verrou.tire{border-color:#eab682a8;box-shadow:inset 0 1px 0 #ffd2ad6c}
+#onglets{bottom:var(--bas);height:var(--hauteur-barre);padding:var(--marge-rail);border-radius:999px;border:1px solid #e8c39b49;background:linear-gradient(171deg,#eab6821c,transparent 58%,#11090a46),#1b1219b0;box-shadow:inset 0 1px 0 #ffecd647,0 6px 21px #0006;isolation:isolate;touch-action:pan-y pinch-zoom}
+#pastille{top:var(--marge-rail);bottom:var(--marge-rail);left:var(--marge-rail);width:calc((100% - 2 * var(--marge-rail))/3);border-radius:999px;border:1px solid #ecc196bc;background:radial-gradient(ellipse at 29% -1%,#ffe6c47b,transparent 72%),radial-gradient(ellipse at 63% 110%,#e9ad784e,transparent 76%),linear-gradient(145deg,#f3c79640,#df9b601d 57%,#b16d3b2b),#a9693f61;box-shadow:inset 0 1px 1px #fff0d4b8,inset 0 -1px 2px #ebb17e79,0 4px 11px #0007;transform:scaleX(var(--etire,1));pointer-events:none;transition:translate 205ms cubic-bezier(.16,.76,.25,1),transform 165ms cubic-bezier(.17,.74,.24,1)}
+#onglets.tire #pastille{transition:none}
+#onglets button,#onglets button[aria-selected=true]{z-index:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:0;padding:2px 6px;border-radius:999px;font:620 12px/1.1 var(--texte);color:var(--doux);text-shadow:0 1px 4px #0008}
+#onglets button[aria-selected=true]{color:#fff1d2;font-weight:740}
+#onglets button .ico{width:17px;height:17px;stroke-width:1.65}
+#onglets button:focus-visible{outline-offset:-3px}
+#onglets button:active:not(:disabled){filter:none;transform:none}
+#ouvrir-actions{position:fixed;z-index:5;right:max(15px,50% - 225px);bottom:var(--bas-actions);min-height:44px;padding:6px 15px;border-radius:999px;color:#ffe0b6;border:1px solid #bc936caa;background:var(--reflet),#533623b5;box-shadow:var(--relief);font:730 13px/1 var(--texte)}
+#ouvrir-actions.pli{opacity:0;pointer-events:none}
+#ouvrir-actions span{font-size:13px;letter-spacing:.15em}
+#menu-actions{position:fixed;inset:auto max(15px,50% - 225px) var(--bas-actions) max(15px,50% - 225px);margin:0;width:auto;max-width:none;max-height:calc(100dvh - var(--bas-actions) - 12px - env(safe-area-inset-top));padding:13px 15px 14px;overflow:auto;overscroll-behavior:contain;color:var(--papier);border:1px solid #cda57d78;border-radius:22px;background:radial-gradient(ellipse at 3% -7%,#f1ae7748,transparent 69%),var(--reflet),#262128ee;box-shadow:inset 0 1px 1px #fff0d973,0 17px 48px #000a}
+#menu-actions::backdrop{background:#0806093d}
+#origine-actions{position:absolute;bottom:0;right:0;width:var(--source-actions,99px);height:44px;display:grid;place-items:center;opacity:0;pointer-events:none;color:#ffe0b6;font:730 13px/1 var(--texte)}
+#contenu-actions{display:grid;gap:9px}
+.actions-entete{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#titre-actions{margin:2px 0;font:400 27px/1.12 var(--titre);outline:none}
+#boutons{display:grid;gap:7px}
+#boutons button{width:100%;text-align:left;justify-content:flex-start;min-height:46px;padding:8px 11px;flex:auto;background:var(--reflet),#201c24b8}
+.actions-raccourcis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.actions-raccourcis button{min-height:44px;padding:5px 8px;font:650 13px/1.3 var(--texte)}
+#menu-actions textarea{background:var(--reflet),#170f1cce;border-color:#ecc3a559;font-size:16px}
+#appel{background:linear-gradient(#1a10198a,#151019e8 74%),var(--porte) 50% 30%/cover}
+#visage{background:radial-gradient(circle at 30% 16%,#c79d774e,#2e2026ac);color:#ffe0b6;border-color:#f8c48d91;box-shadow:var(--relief)}
+#decrocher i{background:var(--reflet),#315c45}.touche i{background:var(--reflet),#633f45}
+.panneau{background:var(--reflet),#29212af5}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ header,#onglets,#ouvrir-actions{-webkit-backdrop-filter:blur(12px) saturate(130%);backdrop-filter:blur(12px) saturate(130%)}
+ #menu-actions{-webkit-backdrop-filter:blur(20px) saturate(140%) brightness(112%);backdrop-filter:blur(20px) saturate(140%) brightness(112%);background-color:#262128a6}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){header,#onglets,#menu-actions,#ouvrir-actions{background-color:#292126;-webkit-backdrop-filter:none;backdrop-filter:none}.fil li,.carte,.verrou{background-color:#282128}}
+@media(max-height:700px){body.jeu main{padding-bottom:calc(var(--bas-actions) + 45px)}#jeu{gap:4px}#pas{margin-top:5px}#actions{max-height:46dvh}}
+@media(max-height:585px){body.jeu main{padding-bottom:calc(var(--bas) + var(--hauteur-barre) + 6px)}#ouvrir-actions{bottom:auto;top:calc(70px + env(safe-area-inset-top));z-index:4}#menu-actions{bottom:var(--bas-actions)}#pas{margin-top:4px}#acte{padding-right:105px}h1{font-size:26px}}
 </style>
 <script src="direct-web.js?v=1" defer></script>
-<script src="joueur.js?v=3" defer></script>
+<script src="joueur.js?v=5-liaison" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
 <main>
 <header>
   <button type="button" class="rond" id="ouvrir-table" aria-label="La tablée"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div><div class="marque">Tu étais <em>là.</em></div><p id="qui"></p></div>
+  <div><div class="marque"><svg class="ico marque-porte" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V4l12-3v21M2 22h20M12 12h1"/></svg><span>Tu étais <em>là.</em></span></div><p id="qui"></p></div>
   <button type="button" class="rond" id="ouvrir-reglages" aria-label="Réglages"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg></button>
 </header>
 <ol id="pas" aria-hidden="true" hidden></ol>
@@ -213,14 +287,10 @@ dialog.feuille::backdrop,dialog.tiroir::backdrop{background:rgba(0,0,0,.6)}
     <ol id="fil" class="fil" aria-live="polite" aria-label="Messages de cet événement"></ol>
   </section>
   <div id="actions">
-    <p id="avis" role="status"></p>
+    <p id="avis" role="status" aria-atomic="true"></p>
+    <button type="button" id="reessayer-vote" hidden>Réessayer le vote</button>
+    <div id="action-indice"></div>
     <div id="vote"></div>
-    <div id="boutons"></div>
-    <form id="chuchoter" hidden>
-      <label>Ton chuchotement<textarea id="mot" rows="2" maxlength="140" required></textarea></label>
-      <button type="button" id="chu-annuler">Annuler</button>
-      <button class="ambre">Envoyer</button>
-    </form>
     <p id="lien" role="status"></p>
   </div>
 </div>
@@ -234,20 +304,35 @@ dialog.feuille::backdrop,dialog.tiroir::backdrop{background:rgba(0,0,0,.6)}
 </div>
 
 <div class="onglet" id="o-journal" role="tabpanel" aria-labelledby="t-journal" hidden>
-  <h1 tabindex="-1">Ta nuit</h1>
+  <h1 tabindex="-1">Le journal</h1>
   <p class="carte vide" id="journal-vide">Rien encore. Ta nuit commence.</p>
   <ol id="journal" class="fil"></ol>
 </div>
 </main>
 <div id="loupe" aria-live="polite" hidden></div>
 
+<button type="button" id="ouvrir-actions" aria-label="Actions" aria-controls="menu-actions" aria-expanded="false" aria-haspopup="dialog" hidden><span aria-hidden="true">···</span> Actions</button>
 <nav id="onglets" role="tablist" aria-label="Navigation" hidden>
   <span id="pastille" aria-hidden="true"></span>
-  <button type="button" role="tab" id="t-nuit" aria-controls="o-nuit" aria-selected="true">La nuit</button>
-  <button type="button" role="tab" id="t-secret" aria-controls="o-secret" aria-selected="false" tabindex="-1">Secret</button>
-  <button type="button" role="tab" id="t-journal" aria-controls="o-journal" aria-selected="false" tabindex="-1">Journal</button>
+  <button type="button" role="tab" id="t-nuit" aria-controls="o-nuit" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a7 7 0 0 1-7 7H8l-5 3 1-5a7 7 0 0 1 4-12h5a7 7 0 0 1 7 7Z"/></svg><span>La nuit</span></button>
+  <button type="button" role="tab" id="t-secret" aria-controls="o-secret" aria-selected="false" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Secret</span></button>
+  <button type="button" role="tab" id="t-journal" aria-controls="o-journal" aria-selected="false" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><span>Journal</span></button>
 </nav>
 
+<dialog id="menu-actions" aria-labelledby="titre-actions">
+  <span id="origine-actions" aria-hidden="true">··· &nbsp;Actions</span>
+  <div id="contenu-actions">
+    <div class="actions-entete"><div><p class="etiquette">Pour toi seul</p><h2 id="titre-actions" tabindex="-1" autofocus>Actions</h2></div><button type="button" class="rond" id="fermer-actions" aria-label="Fermer">×</button></div>
+    <p id="avis-actions" role="status" aria-atomic="true"></p>
+    <div id="boutons"></div>
+    <form id="chuchoter" hidden>
+      <label>Ton chuchotement<textarea id="mot" rows="2" maxlength="140" required></textarea></label>
+      <button type="button" id="chu-annuler">Annuler</button>
+      <button class="ambre">Chuchoter</button>
+    </form>
+    <div class="actions-raccourcis"><button type="button" id="vers-secret">Voir mon secret</button><button type="button" id="vers-tablee">Autour de la table</button></div>
+  </div>
+</dialog>
 <dialog class="plein" id="lampe-ecran" aria-labelledby="lampe-titre">
   <h1 id="lampe-titre" tabindex="-1" autofocus>Cherche ton indice</h1>
   <p id="lampe-etat" role="status"></p>

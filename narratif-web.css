@@ -416,3 +416,42 @@ select,#lien-invitation{border:1px solid rgba(255,255,255,.18);border-radius:12p
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .dock-original>button,.dock-ambiance,#login,.dock-volume{background-color:rgba(16,21,22,.94)}
 }
+
+/* La liaison sur iPad : scène commune en premier, contrôles en retrait. */
+:root{--surface-liaison:#241d29ba;--trait-liaison:#e8c39b53;--reflet-liaison:linear-gradient(151deg,#fff1d12b,#ead3ed0b 45%,#e9b28212);--relief-liaison:inset 0 1px 0 #ffecd64e,inset 0 -1px 0 #f7c39818,0 6px 21px #0005}
+#plateau-narratif{--papier:#f2ebe1;--papier-doux:#e5d7c8;--braise:#eab682;--braise-vive:#ffdda9;--titre:Georgia,'Iowan Old Style',serif;--texte:system-ui,-apple-system,sans-serif;--etiquette:system-ui,-apple-system,sans-serif}
+#plateau-narratif>header{min-height:63px}
+.plateau-marque em{color:inherit;font-style:normal}.plateau-marque small{font-weight:650;letter-spacing:.16em}
+.plateau-commandes button,#examiner-photo{border-radius:999px;font-weight:650}
+.plateau-commandes button,#examiner-photo,.dock-original>button,.dock-ambiance,.dock-volume,#phase{
+ border-color:var(--trait-liaison);background:var(--reflet-liaison),var(--surface-liaison);box-shadow:var(--relief-liaison)
+}
+#plateau-narratif .dock-original>#appel{background:var(--reflet-liaison),#533623b5;border-color:#ecc1968b}
+#plateau-narratif .dock-original>#appel::before{animation:none}
+#plateau-narratif .scene h2{color:#fff4ea;letter-spacing:-.043em;font-size:clamp(35px,5.75vw,77px)}
+#progression-evenements{margin-bottom:13px}
+#progression-evenements li{font-size:13px;border-top-width:2px}
+#phase{border:1px solid var(--trait-liaison);border-radius:999px;padding:7px 12px;color:#ffe5c5;white-space:normal;font-size:clamp(11px,1.3vw,15px);font-weight:700;letter-spacing:.065em;margin-right:0}
+#phase::before{width:5px;height:5px;margin-right:6px;vertical-align:middle}
+body[data-phase=choix] #phase{border-color:#eac18b85}
+#pastilles{position:absolute;inset:auto auto 124px clamp(18px,4vw,48px);width:min(27vw,260px);padding:11px 12px;gap:6px;border:1px solid var(--trait-liaison);border-radius:999px;background:var(--reflet-liaison),#211a24ce;box-shadow:var(--relief-liaison)}
+#pastilles i,#pastilles i.allumee{flex:1 1 0;max-width:22px;height:5px;margin:0;border:0;border-radius:20px;box-shadow:none;background:#d1b08466;animation:none}
+#pastilles i.allumee{background:#eab682}
+#pastilles i::after{content:none}
+body[data-phase=choix] #options p{border-left:1px solid var(--trait-liaison);border-radius:13px;background:var(--reflet-liaison),#211a24cf;box-shadow:inset 0 1px 0 #fff0d923}
+body[data-phase=resultat] #resultat{border-top:1px solid var(--trait-liaison);padding-top:12px}
+#resultat strong{letter-spacing:-.026em}
+#resultat small{border-radius:999px;background:var(--reflet-liaison),#251a20a1}
+#resultat>p{color:#fff0dd}
+@media(min-width:861px) and (orientation:landscape){
+ .scene{grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
+ #plateau-narratif .cadre img{object-position:58% 50%}
+ #plateau-narratif .visuel::after{background:linear-gradient(90deg,transparent 11%,#14111629 37%,#141116ba 55%,#140f16f2 79%),linear-gradient(180deg,#100b12a8,transparent 24%,transparent 73%,#100c15b5)}
+}
+@media(max-width:860px),(orientation:portrait) and (max-width:1100px){
+ #pastilles{display:none}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ #plateau-narratif{--surface-liaison:#272128}
+ .plateau-commandes button,#examiner-photo,.dock-original>button,.dock-ambiance,.dock-volume{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
