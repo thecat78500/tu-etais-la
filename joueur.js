@@ -5,11 +5,21 @@ const $=id=>document.getElementById(id),API='https://serteksa.ddns.net/webhook/t
 let memoire={};try{memoire=JSON.parse(localStorage.getItem(STOCK))||{};}catch{}
 const hasard=v=>/^[a-f0-9]{32}$/.test(v)?v:[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
 // shortcut: un téléphone qui perd sa mémoire ne retrouve pas sa place en cours de partie ; prévoir « libérer la place » en régie si cela arrive.
-const jeton=hasard(memoire.jeton),alerte=hasard(memoire.alerte),lien=String(new URLSearchParams(location.search).get('partie')||'').trim().toUpperCase(),lus=new Set(Array.isArray(memoire.lus)?memoire.lus:[]);
-// Un nouveau lien l’emporte ; le même lien, gardé par l’icône d’accueil, ne ramène pas à une ancienne partie.
-let partie=String(lien&&lien!==memoire.lien?lien:memoire.partie||lien).toUpperCase(),etat=null,lecture=false,aRelire=false,agit=false,menu=null,prevu=0,filDe='',vus=new Set(),premier=true,moment='',son=null,sonnerie=0,appele=null,enLigne=false,chrono=0,aLire=[],aSonner=null,onglet=0,alertes=false,travailleur=null;
+function codePartie(v){
+ const c=String(v||'').trim().toUpperCase().replace(/[\s-]+/g,'');
+ return /^[A-Z0-9]{7}$/.test(c)?'M'+c:/^M[A-Z0-9]{7}$/.test(c)?c:'';
+}
+const jeton=hasard(memoire.jeton),alerte=hasard(memoire.alerte),urlEntree=new URL(location.href),lien=codePartie(urlEntree.searchParams.get('partie')),lus=new Set(Array.isArray(memoire.lus)?memoire.lus:[]);
+let partie=lien||codePartie(memoire.partie),etat=null,lecture=false,aRelire=false,agit=false,menu=null,prevu=0,filDe='',vus=new Set(),premier=true,moment='',son=null,sonnerie=0,appele=null,enLigne=false,chrono=0,aLire=[],aSonner=null,onglet=0,alertes=false,travailleur=null;
+let codeVerifie=!!lien,entreeOccupee=false;
 $('sons').checked=memoire.sons!==false;
-const garder=()=>{try{localStorage.setItem(STOCK,JSON.stringify({jeton,partie,alerte,lien:lien||memoire.lien,sons:$('sons').checked,lus:[...lus].slice(-200)}));}catch{}};
+if(typeof memoire.prenom==='string')$('prenom').value=memoire.prenom.slice(0,20);
+// L’icône des prochaines installations doit ouvrir l’app, pas le lien d’une invitation.
+if(urlEntree.searchParams.has('partie')){
+ urlEntree.searchParams.delete('partie');
+ try{history.replaceState(null,'',urlEntree.pathname+urlEntree.search+urlEntree.hash);}catch{}
+}
+const garder=()=>{try{localStorage.setItem(STOCK,JSON.stringify({jeton,partie,alerte,prenom:memoire.prenom||'',sons:$('sons').checked,lus:[...lus].slice(-200)}));}catch{}};
 const el=(tag,texte,classe)=>{const n=document.createElement(tag);if(texte!=null)n.textContent=texte;if(classe)n.className=classe;return n;};
 const avis=t=>{($('menu-actions').open?$('avis-actions'):$('avis')).textContent=t||'';};
 let voteLocal=null;
@@ -39,11 +49,20 @@ async function appel(action,plus={},idVote){
   await new Promise(r=>setTimeout(r,250+Math.random()*500*(essai+1)));
  }
 }
-function appliquer(b){if(b.partie!==partie||etat?.inscrit&&b.inscrit&&b.revision<etat.revision)return;const avant=etat?.revision;etat=b;rendre();if(b.inscrit&&b.revision!==avant)vu();}
+function appliquer(b){if(b.partie!==partie||etat?.inscrit&&(!b.inscrit||b.revision<etat.revision))return;const avant=etat?.revision;etat=b;
+ if(b.inscrit&&typeof b.moi?.prenom==='string'&&memoire.prenom!==b.moi.prenom){memoire.prenom=b.moi.prenom;$('prenom').value=b.moi.prenom;garder();}
+ rendre();if(b.inscrit&&b.revision!==avant)vu();}
 async function relire(){
  if(!partie)return rendre();if(lecture){aRelire=true;return;}lecture=true;
- try{appliquer(await appel('etat'));$('lien').textContent='';}
- catch(e){$('lien').textContent=e.message;if(/Partie inconnue/.test(e.message)){partie='';etat=null;rendre();}}
+ const demandee=partie;
+ try{const resultat=await appel('etat');if(partie===demandee){appliquer(resultat);$('lien').textContent='';}}
+ catch(e){if(partie===demandee){
+  $('lien').textContent=e.message;
+  if(/Partie inconnue/.test(e.message)&&!etat?.inscrit){
+   partie='';codeVerifie=false;etat=null;$('code').value=demandee;garder();rendre();
+   $('erreur-entree').textContent='Ce code ne correspond pas à une partie. Vérifie le code sur l’iPad.';
+  }
+ }}
  finally{lecture=false;if(aRelire){aRelire=false;relire();}}
 }
 // Étale les lectures : dix téléphones ne frappent pas n8n à la même milliseconde.
@@ -184,7 +203,7 @@ function touches(){
  const votes=[],autres=[],indices=[];
  for(const b of liste){const t=b.data.split(':');if(t[3]==='vote'){votes.push(verrou(b));continue;}const n=el('button',b.texte,t[3]==='indice'?'ambre':'');n.type='button';n.dataset.data=b.data;n.onclick=()=>agir('bouton',{data:b.data});if(t[3]==='indice')indices.push(n);else autres.push(n);}
  if(menu&&!liste.some(b=>b.data.endsWith(':chuno'))){const n=el('button','Retour');n.type='button';n.onclick=()=>{menu=null;avis('');delete $('boutons').dataset.cle;rendre();};autres.push(n);}
- if(jeu.fin){const n=el('button','Rejoindre une autre partie');n.type='button';n.onclick=changerPartie;autres.push(n);}
+
  $('vote').replaceChildren(...votes);$('boutons').replaceChildren(...autres);$('action-indice').replaceChildren(...indices);
 }
 function rendre(){
@@ -192,29 +211,43 @@ function rendre(){
  $('entree').hidden=inscrit;$('jeu').hidden=!inscrit;$('onglets').hidden=!inscrit;$('ouvrir-actions').hidden=!inscrit;$('pas').hidden=!inscrit||onglet>0;document.body.classList.toggle('jeu',inscrit);
  if(!inscrit){
   montrerOnglet(0);fermerActions(true);voteLocal=null;$('reessayer-vote').hidden=true;$('action-indice').replaceChildren();liaison.arreter();aSonner=null;aLire=[];if($('lampe-ecran').open)$('lampe-ecran').close();raccrocher();
-  $('qui').textContent=partie?'Partie '+partie:'';$('champ-code').hidden=!!(partie&&etat);$('code').required=!$('champ-code').hidden;$('vote').replaceChildren();$('boutons').replaceChildren();delete $('boutons').dataset.cle;$('chuchoter').hidden=true;
-  document.body.dataset.moment='entree';if(etat&&etat.statut!=='accueil')avis('Les inscriptions de cette partie sont fermées.');return;
+  const codeAffiche=!!partie&&(codeVerifie||!!etat);
+  $('qui').textContent='';$('champ-code').hidden=codeAffiche;$('code').required=!codeAffiche;
+  $('invite-lien').hidden=!codeAffiche;$('invite-code').textContent=codeAffiche?'Partie '+partie:'';
+  const fermee=!!etat&&etat.statut!=='accueil';
+  $('aide-rejoindre').textContent=fermee?'Les inscriptions sont fermées. Demande à la régie un nouveau code.':codeAffiche?'Le code est rempli. Il ne manque que ton prénom.':'Entre le code affiché sur l’iPad, ou scanne son QR.';
+  $('entrer-partie').disabled=entreeOccupee||fermee;$('entrer-partie').textContent=entreeOccupee?'Inscription…':'Rejoindre';
+  $('vote').replaceChildren();$('boutons').replaceChildren();delete $('boutons').dataset.cle;$('chuchoter').hidden=true;
+  document.body.dataset.moment='entree';mettreInstallation();majAlertes();return;
  }
- const {jeu,moi}=etat,accueil=jeu.phase==='accueil';
- document.body.dataset.moment=jeu.fin?'fin':jeu.phase;
+ const {jeu,moi}=etat,accueil=jeu.phase==='accueil',terminee=jeu.phase==='fin'||!!jeu.fin;
+ document.body.dataset.moment=terminee?'fin':jeu.phase;
  if(moment!==jeu.acte+jeu.phase){
   moment=jeu.acte+jeu.phase;retourVote('');$('avis-actions').textContent='';
-  if(jeu.phase==='resultat'||jeu.fin){fermerActions(true);montrerOnglet(0);retourVote('Vote clos. Regarde l’iPad.');}
+  if(jeu.phase==='resultat'||terminee){fermerActions(true);montrerOnglet(0);retourVote('Vote clos. Regarde l’iPad.');}
  }
  $('qui').textContent=moi.prenom+' · '+partie;
+ $('autre-partie-fin').hidden=!(terminee||accueil);
+ $('autre-partie-fin').classList.toggle('ambre',!!terminee);
+ majAlertes();
  $('pas').replaceChildren(...[0,1,2,3,4].map(i=>el('li','',!accueil&&i<=jeu.acte?'fait':'')));
- $('acte').textContent=jeu.fin?'La liaison se referme':accueil?'Avant le premier appel':'Événement '+(jeu.acte+1)+' sur 5';
- $('titre').textContent=accueil?'La maison vous attend.':jeu.titre;
- const attend=jeu.phase==='choix'&&!!moi.choix&&!jeu.fin;
- $('consigne').textContent=etat.pause?'La partie est en pause.':jeu.fin?'Regardez ensemble l’iPad.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table : raconte, cache ou mens.':'Écoute l’iPad, puis reçois ton indice.',choix:moi.choix?'Choix scellé. Tu peux encore changer.':moi.indiceRecu?'Vote en secret.':'Reçois ton indice pour voter.',resultat:'La maison réagit. Regardez ensemble l’iPad.'}[jeu.phase]||'';
+ $('acte').textContent=terminee?'La liaison se referme':accueil?'Avant le premier appel':'Événement '+(jeu.acte+1)+' sur 5';
+ $('titre').textContent=terminee?'Cette partie est terminée.':accueil?'La maison vous attend.':jeu.titre;
+ const attend=jeu.phase==='choix'&&!!moi.choix&&!terminee;
+ $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table : raconte, cache ou mens.':'Écoute l’iPad, puis reçois ton indice.',choix:moi.choix?'Choix scellé. Tu peux encore changer.':moi.indiceRecu?'Vote en secret.':'Reçois ton indice pour voter.',resultat:'La maison réagit. Regardez ensemble l’iPad.'}[jeu.phase]||'';
  $('presents').hidden=!accueil;if(accueil)$('presents').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
  $('bougies').hidden=!attend;if(attend){$('bougies').replaceChildren(...Array.from({length:jeu.total||0},(_,i)=>el('i','',i<jeu.recus?'allumee':'')));$('bougies').setAttribute('aria-label',jeu.recus+' réponses sur '+jeu.total);}
  $('tb-liste').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
  $('regles-texte').textContent=moi.regles;
  fil();majSecret();touches();
- if(jeu.fin||document.hidden)liaison.arreter();else liaison.abonner(DIRECT+partie,etat.direct.cle);
+ if(terminee||document.hidden)liaison.arreter();else liaison.abonner(DIRECT+partie,etat.direct.cle);
 }
-function changerPartie(){fermerPanneaux();partie='';etat=null;menu=null;avis('');$('lien').textContent='';$('code').value='';garder();rendre();}
+function changerPartie(){
+ if(agit||entreeOccupee)return;
+ fermerPanneaux();partie='';codeVerifie=false;etat=null;menu=null;moment='';premier=true;vus.clear();lus.clear();avis('');
+ $('lien').textContent='';$('erreur-entree').textContent='';$('installation-retour').textContent='';$('code').value='';garder();rendre();$('code').focus();
+}
+$('autre-code').onclick=$('autre-partie-fin').onclick=changerPartie;
 
 /* onglets : toucher, flèches, pastille à tirer, ou glisser le contenu de côté */
 const ONGLETS=['nuit','secret','journal'],barre=$('onglets');
@@ -298,14 +331,41 @@ $('sons').onchange=garder;
 
 /* alertes écran verrouillé : elles ne portent aucun secret, elles font seulement revenir sur la page */
 const possible='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,installee=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(navigator.userAgent);
+let propositionInstallation=null,installationLancee=false;
+const codeInstallation=()=>partie||codePartie($('code').value);
+function mettreInstallation(){
+ $('installer-joueur').hidden=installee||installationLancee;
+ $('installer-maintenant').hidden=!propositionInstallation;
+ const actuellement=codeInstallation();
+ $('code-installation').hidden=$('copier-code-installation').hidden=!actuellement;
+ $('code-installation').textContent=actuellement?'À l’ouverture de l’icône, entre le code '+actuellement+'.':'';
+ $('texte-installation').textContent=appleMobile
+  ?'Dans Safari, touche Partager → Sur l’écran d’accueil (ou « Ajouter à l’écran d’accueil »). Active « Ouvrir comme app web » si l’option apparaît, puis touche Ajouter. Ouvre l’icône avant de rejoindre la partie.'
+  :android?'Dans Chrome, ouvre le menu ⋮ et choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Ouvre l’icône avant de rejoindre la partie.':'Installe l’app depuis le menu de ton navigateur s’il le propose. Tu peux aussi jouer ici sans installation.';
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();propositionInstallation=e;mettreInstallation();});
+window.addEventListener('appinstalled',()=>{propositionInstallation=null;installationLancee=true;mettreInstallation();});
+$('code').addEventListener('input',()=>{$('erreur-entree').textContent='';mettreInstallation();});
+$('copier-code-installation').onclick=async()=>{
+ const code=codeInstallation();if(!code)return;
+ try{await navigator.clipboard.writeText(code);$('installation-retour').textContent='Code copié : '+code;}
+ catch{$('installation-retour').textContent='Code à saisir depuis l’icône : '+code;}
+};
+$('installer-maintenant').onclick=async()=>{
+ const e=propositionInstallation;if(!e)return;propositionInstallation=null;
+ try{const r=await e.prompt();if(r?.outcome==='accepted')installationLancee=true;}
+ catch{$('installation-retour').textContent='Utilise le menu du navigateur pour installer l’app.';}
+ mettreInstallation();
+};
 const poster=(chemin,corps)=>fetch(ALERTES+chemin,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corps),keepalive:true,referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error(r.status);});
 const octets=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 function majAlertes(){
  const refus=possible&&Notification.permission==='denied';
- const texte=alertes?'Alertes actives : la maison peut t’appeler, écran verrouillé.':refus?'Alertes refusées : autorise-les dans les réglages du téléphone.':possible?'Active les alertes pour être appelé, écran verrouillé.':installee?'Alertes indisponibles sur cet appareil. Garde la page ouverte.':'Pour être appelé écran verrouillé : bouton Partager, « Sur l’écran d’accueil », puis ouvre l’icône avant d’entrer.';
+ const texte=alertes?'Alertes actives : la maison peut t’appeler, écran verrouillé.':refus?'Alertes refusées : autorise-les dans les réglages du téléphone.':possible?'Active les alertes pour être appelé, écran verrouillé.':installee?'Alertes indisponibles sur cet appareil. Garde la page ouverte.':'Les alertes verrouillées peuvent nécessiter l’app installée. Tu peux continuer à jouer ici.';
  $('alertes-etat').textContent=$('avant-texte').textContent=texte;
  $('alertes').hidden=$('alertes-entree').hidden=alertes||refus||!possible;
- $('avant-entrer').hidden=alertes;
+ $('avant-entrer').hidden=!etat?.inscrit||etat.jeu?.phase!=='accueil'||alertes||!possible;
 }
 async function abonner(){
  travailleur=await navigator.serviceWorker.register('joueur-sw.js',{scope:'./joueur'});await navigator.serviceWorker.ready;
@@ -326,9 +386,21 @@ const veiller=()=>{navigator.wakeLock?.request('screen').catch(()=>{});};
 document.addEventListener('pointerdown',()=>{son??=new (window.AudioContext||window.webkitAudioContext)();son.resume();veiller();},{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){reveler(false);fermerActions(true);liaison.arreter();return;}veiller();vu();relire();});
 maintenir($('tenir'),reveler);
-$('rejoindre').onsubmit=async e=>{e.preventDefault();const code=$('code').value.trim().toUpperCase();if(!$('champ-code').hidden&&code){partie=code;etat=null;}garder();if(!await agir('rejoindre',{prenom:$('prenom').value,alerte}))return;document.activeElement?.blur();};
+$('rejoindre').onsubmit=async e=>{
+ e.preventDefault();if(agit||entreeOccupee)return;
+ const code=$('champ-code').hidden?partie:codePartie($('code').value),prenom=$('prenom').value.trim();
+ if(!code){$('erreur-entree').textContent='Entre le code affiché sur l’iPad (par exemple MABC1234).';$('code').focus();return;}
+ if(!prenom){$('erreur-entree').textContent='Écris ton prénom.';$('prenom').focus();return;}
+ if(code!==partie){partie=code;codeVerifie=true;etat=null;avis('');$('lien').textContent='';}
+ entreeOccupee=true;$('erreur-entree').textContent='';garder();rendre();
+ try{if(await agir('rejoindre',{prenom,alerte})){
+  memoire.prenom=etat?.moi?.prenom||prenom;garder();document.activeElement?.blur();
+ }}finally{entreeOccupee=false;rendre();}
+};
 $('chuchoter').onsubmit=async e=>{e.preventDefault();const texte=$('mot').value.trim();if(texte)await agir('texte',{texte});};
 $('chu-annuler').onclick=()=>agir('bouton',{data:'g:'+partie+':'+etat.jeu.acte+':chuno'});
-garder();majAlertes();rendre();relire();
+garder();rendre();relire();
+// Le navigateur peut proposer l’installation sans activer les alertes ni inscrire le téléphone.
+if(android&&!installee&&'serviceWorker' in navigator)navigator.serviceWorker.register('joueur-sw.js',{scope:'./joueur'}).catch(()=>{});
 if(possible&&Notification.permission==='granted')abonner().then(()=>{majAlertes();vu();}).catch(()=>{});
 })();

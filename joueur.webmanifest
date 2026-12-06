@@ -2,6 +2,7 @@
   "name": "Tu étais là — mon téléphone",
   "short_name": "Tu étais là",
   "description": "Ton téléphone de joueur",
+  "start_url": "./joueur.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

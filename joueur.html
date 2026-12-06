@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Tu étais là">
-<link rel="manifest" href="joueur.webmanifest">
+<link rel="manifest" href="joueur.webmanifest?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Ton téléphone — Tu étais là</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -250,9 +250,23 @@ button .ico{flex-shrink:0}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){header,#onglets,#menu-actions,#ouvrir-actions{background-color:#292126;-webkit-backdrop-filter:none;backdrop-filter:none}.fil li,.carte,.verrou{background-color:#282128}}
 @media(max-height:700px){body.jeu main{padding-bottom:calc(var(--bas-actions) + 45px)}#jeu{gap:4px}#pas{margin-top:5px}#actions{max-height:46dvh}}
 @media(max-height:585px){body.jeu main{padding-bottom:calc(var(--bas) + var(--hauteur-barre) + 6px)}#ouvrir-actions{bottom:auto;top:calc(70px + env(safe-area-inset-top));z-index:4}#menu-actions{bottom:var(--bas-actions)}#pas{margin-top:4px}#acte{padding-right:105px}h1{font-size:26px}}
+/* Arrivée dans la partie : le QR évite la saisie et l’installation reste au second plan. */
+#invite-lien{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin:10px 0;padding:7px 10px 7px 13px;border:1px solid #e8c79453;border-radius:14px;background:#312321ad}
+#invite-code{font:700 .94rem/1.35 system-ui,sans-serif;color:#ffe0b6}
+#entree .invite-simple,#entree #copier-code-installation,#entree #installer-maintenant{min-height:44px}
+#entree #code{text-transform:uppercase;letter-spacing:.08em}
+#rejoindre #entrer-partie{min-height:48px}
+#erreur-entree:empty,#installation-retour:empty{display:none}
+#erreur-entree:not(:empty){margin:0;color:#ffddae}
+#installer-joueur{margin:12px 0;padding:0 12px;border:1px solid #e8c79446;border-radius:15px;background:#271d25ac}
+#installer-joueur summary{min-height:44px;padding:12px 0;cursor:pointer;color:#ffe1bb;font:650 .94rem/1.4 system-ui,sans-serif}
+#installer-joueur summary small{font-weight:400;color:#d9c8b9;margin-left:4px}
+#aide-installation{padding:0 0 11px;color:#eddbca;font-size:.94rem}
+#aide-installation p{margin:4px 0 9px}
+#autre-partie-fin{margin:8px 0}
 </style>
 <script src="direct-web.js?v=1" defer></script>
-<script src="joueur.js?v=5-liaison" defer></script>
+<script src="joueur.js?v=6-salon" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
@@ -267,21 +281,38 @@ button .ico{flex-shrink:0}
 <div class="onglet" id="o-nuit" role="tabpanel" aria-labelledby="t-nuit">
   <section id="entree">
     <p class="etiquette">Ton téléphone, ton secret</p>
-    <h1>La maison t’attend.</h1>
-    <div class="carte" id="avant-entrer" hidden>
-      <p id="avant-texte" class="aide"></p>
-      <button type="button" id="alertes-entree" hidden>Activer les alertes</button>
+    <h1>Rejoindre la partie</h1>
+    <p id="aide-rejoindre" class="aide">Entre le code affiché sur l’iPad.</p>
+    <div id="invite-lien" hidden>
+      <span id="invite-code"></span>
+      <button type="button" class="invite-simple" id="autre-code">Changer de code</button>
     </div>
     <form id="rejoindre">
-      <label id="champ-code">Code de la partie<input type="text" id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="8"></label>
+      <label id="champ-code">Code de la partie<input type="text" id="code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="14" placeholder="Ex. MABC1234" enterkeyhint="next" aria-describedby="aide-rejoindre"></label>
       <label>Ton prénom<input type="text" id="prenom" autocomplete="given-name" maxlength="20" enterkeyhint="go" required></label>
-      <button class="ambre">Entrer</button>
+      <button id="entrer-partie" class="ambre" type="submit">Rejoindre</button>
+      <p class="aide" id="erreur-entree" role="status" aria-atomic="true"></p>
     </form>
+    <details id="installer-joueur">
+      <summary>Installer l’app <small>Facultatif</small></summary>
+      <div id="aide-installation">
+        <p id="texte-installation"></p>
+        <p id="code-installation" hidden></p>
+        <button id="copier-code-installation" type="button" hidden>Copier le code</button>
+        <button id="installer-maintenant" type="button" hidden>Installer maintenant</button>
+        <p id="installation-retour" class="aide" role="status"></p>
+      </div>
+    </details>
   </section>
   <section id="jeu" hidden>
     <p class="etiquette" id="acte"></p>
     <h1 id="titre" tabindex="-1"></h1>
     <p id="consigne"></p>
+    <button id="autre-partie-fin" class="ambre" type="button" hidden>Rejoindre une autre partie</button>
+    <div class="carte" id="avant-entrer" hidden>
+      <p id="avant-texte" class="aide"></p>
+      <button type="button" id="alertes-entree" hidden>Activer les alertes</button>
+    </div>
     <ul id="presents" aria-label="Déjà dans la maison"></ul>
     <div id="bougies" role="img" hidden></div>
     <ol id="fil" class="fil" aria-live="polite" aria-label="Messages de cet événement"></ol>

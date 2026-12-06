@@ -478,3 +478,20 @@ body[data-phase=resultat] #resultat{border-top:1px solid var(--trait-liaison);pa
 #notifs-resultat:not(:empty){margin:12px 0 0;color:#ffe0b6}
 .notifs-note{font-size:.92rem}
 @media(max-width:720px){.notifications-contenu{grid-template-columns:minmax(0,1fr)}.notifications-contenu>section+section{border-top:1px solid var(--trait);border-left:0}}
+
+/* Le salon sur l’iPad : deux chemins clairs, un seul bouton pour lancer. */
+#invitation{display:block;margin:10px 0 16px;padding:clamp(12px,2.4vw,25px);border:1px solid #e6be8f48;border-radius:20px;background:linear-gradient(145deg,#44302380,#161216ed);box-shadow:inset 0 1px #e6be8f45}
+.salon-entete h3{margin:5px 0 15px;font:clamp(27px,4vw,43px)/1.1 var(--titre);color:#ffe8ce}
+.salon-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.salon-grille section{min-width:0;padding:16px;border:1px solid #e6be8f3a;border-radius:16px;background:#1a1419a8}
+.salon-grille h4{font:23px/1.1 var(--titre);margin:0;color:#ffe8ce}
+.salon-grille p{font:17px/1.3 var(--texte);margin:9px 0;color:#ecd9c4}
+.salon-grille button,.salon-liens button{min-height:44px}
+#invitation #qr svg{display:block;width:min(100%,240px);height:auto;margin:8px 0 13px;border-radius:10px;background:#fff;padding:6px;box-shadow:none}
+#invitation #code-salon{font:700 clamp(20px,4.1vw,49px)/1.15 var(--etiquette);letter-spacing:.085em;color:#ffe0aa;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:20px 0}
+.salon-presents{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-top:14px}
+#salon-compteur{font:700 17px/1.4 system-ui,sans-serif;margin:0;color:#ffe8ce}
+#salon-joueurs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;padding:0;list-style:none}
+#salon-joueurs li{border:1px solid #e6be8f45;border-radius:999px;padding:2px 9px;color:#ffe2c3;font:14px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+.salon-liens button{font-size:.86rem}
+@media(max-width:570px){.salon-grille{grid-template-columns:minmax(0,1fr)}}
