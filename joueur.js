@@ -10,8 +10,12 @@ function codePartie(v){
  return /^[A-Z0-9]{7}$/.test(c)?'M'+c:/^M[A-Z0-9]{7}$/.test(c)?c:'';
 }
 const jeton=hasard(memoire.jeton),alerte=hasard(memoire.alerte),urlEntree=new URL(location.href),lien=codePartie(urlEntree.searchParams.get('partie')),lus=new Set(Array.isArray(memoire.lus)?memoire.lus:[]);
-let partie=lien||codePartie(memoire.partie),etat=null,lecture=false,aRelire=false,agit=false,menu=null,prevu=0,filDe='',vus=new Set(),premier=true,moment='',son=null,sonnerie=0,appele=null,enLigne=false,chrono=0,aLire=[],aSonner=null,onglet=0,alertes=false,travailleur=null;
-let codeVerifie=!!lien,entreeOccupee=false;
+const enApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const partieGardee=codePartie(memoire.partie),ancienneAdresse=codePartie(memoire.lienDemarrage||memoire.lien);
+const lienDemarrage=ancienneAdresse||(enApp?lien:'');
+const invitation=enApp&&partieGardee&&lien===ancienneAdresse?'':lien;
+let partie=invitation||partieGardee,etat=null,lecture=false,aRelire=false,agit=false,menu=null,prevu=0,filDe='',vus=new Set(),premier=true,moment='',son=null,sonnerie=0,appele=null,enLigne=false,chrono=0,aLire=[],aSonner=null,onglet=0,alertes=false,travailleur=null;
+let codeVerifie=!!invitation,entreeOccupee=false;
 $('sons').checked=memoire.sons!==false;
 if(typeof memoire.prenom==='string')$('prenom').value=memoire.prenom.slice(0,20);
 // L’icône des prochaines installations doit ouvrir l’app, pas le lien d’une invitation.
@@ -19,7 +23,7 @@ if(urlEntree.searchParams.has('partie')){
  urlEntree.searchParams.delete('partie');
  try{history.replaceState(null,'',urlEntree.pathname+urlEntree.search+urlEntree.hash);}catch{}
 }
-const garder=()=>{try{localStorage.setItem(STOCK,JSON.stringify({jeton,partie,alerte,prenom:memoire.prenom||'',sons:$('sons').checked,lus:[...lus].slice(-200)}));}catch{}};
+const garder=()=>{try{localStorage.setItem(STOCK,JSON.stringify({jeton,partie,alerte,lienDemarrage,prenom:memoire.prenom||'',sons:$('sons').checked,lus:[...lus].slice(-200)}));}catch{}};
 const el=(tag,texte,classe)=>{const n=document.createElement(tag);if(texte!=null)n.textContent=texte;if(classe)n.className=classe;return n;};
 const avis=t=>{($('menu-actions').open?$('avis-actions'):$('avis')).textContent=t||'';};
 let voteLocal=null;
@@ -330,7 +334,7 @@ $('changer-partie').onclick=changerPartie;
 $('sons').onchange=garder;
 
 /* alertes écran verrouillé : elles ne portent aucun secret, elles font seulement revenir sur la page */
-const possible='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,installee=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const possible='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,installee=enApp;
 const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(navigator.userAgent);
 let propositionInstallation=null,installationLancee=false;
 const codeInstallation=()=>partie||codePartie($('code').value);
