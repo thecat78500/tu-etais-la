@@ -10,7 +10,7 @@ const liaison=new window.LiaisonDirecte({statut:signal,change:b=>{if(Number(b.re
 function synchroniserDirect(){const p=data?.partie,cleDirecte=data?.ipad?.cle||association?.cle;if(!p||!cleDirecte||data?.jeu?.phase==='fin'||document.hidden){liaison.arreter();return;}liaison.abonner('https://serteksa.ddns.net/jeu-direct/events/'+p.code,cleDirecte);}
 
 function jetonValide(j){try{const p=String(j).split('.')[0].replace(/-/g,'+').replace(/_/g,'/'),c=JSON.parse(decodeURIComponent(escape(atob(p+'='.repeat((4-p.length%4)%4)))));return typeof c.e==='number'&&c.e>Date.now();}catch(e){return false;}}
-function fermerSession(){liaison.arreter();cle='';modeCode=false;data=null;try{localStorage.removeItem(stock);}catch(e){}document.body.classList.remove('partie-ouverte','regie-affichee');$('regie').hidden=true;$('plateau-narratif').hidden=true;$('acces').hidden=false;clearTimeout(timer);}
+function fermerSession(){liaison.arreter();cle='';modeCode=false;data=null;try{localStorage.removeItem(stock);}catch(e){}document.body.classList.remove('partie-ouverte','regie-affichee');$('regie').hidden=true;$('plateau-narratif').hidden=true;$('acces').hidden=false;clearTimeout(timer);$('notifications-regie').open=false;rendreNotifications();}
  function memoriser(){try{if($('memoriser').checked&&cle)localStorage.setItem(stock,JSON.stringify(modeCode?{version:1,cle}:{version:2,jeton:cle}));else localStorage.removeItem(stock);}catch{}}
 async function requete(action='etat',extra={}){if(busy){if(action!=='etat'){commandeEnAttente={action,extra};signal('Demande en attente de synchronisation…');}return;}busy=true;if(action!=='etat')desactiver(true);clearTimeout(timer);try{const b=cle?{action,...(data?.partie?{partie:data.partie.code}:{}),...(action==='etat'?{}:{requete_id:crypto.randomUUID(),revision:data?.jeu?.revision,acte:data?.jeu?.acte,phase:data?.jeu?.phase}),...extra}:association;if(!b)throw Error('Connecte la régie ou associe un écran.');const r=await fetch(cle?(modeCode?ADMIN:REGIE):ECRAN,{method:'POST',headers:{'Content-Type':'application/json',...(cle?{Authorization:'Bearer '+cle}:{})},body:JSON.stringify(b),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});if(r.status===401||r.status===403){if(cle){const code=modeCode;fermerSession();const m=code?'Code d’accès refusé. Utilise ton identifiant et ton mot de passe.':'Session expirée. Reconnecte-toi avec ton identifiant et ton mot de passe.';$('login-erreur').textContent=m;throw Error(m);}throw Error('Accès refusé.');}const t=await r.text();let retour;try{retour=JSON.parse(t);}catch{throw Error('Le serveur n’a pas renvoyé l’état attendu.');}if(!r.ok||!retour.ok)throw Error(retour.erreur||'Accès refusé ou serveur indisponible.');data=retour;if(['demarrer','ouvrir','clore','suivant','creer'].includes(action))regieOuverte=false;if(action==='fin')regieOuverte=true;if(action!=='etat')$('retour').textContent=action==='creer'?'Partie créée. Le lien d’inscription est prêt.':'';rendre();signal('Partie synchronisée');}catch(e){$('retour').textContent=e.name==='TimeoutError'?'Le serveur tarde à répondre. Réessaie dans un instant.':e.message;signal('Synchronisation interrompue');}finally{busy=false;desactiver(false);if(commandeEnAttente){const suivante=commandeEnAttente;commandeEnAttente=null;requete(suivante.action,suivante.extra);return;}if(actualisationDemandee){actualisationDemandee=false;requete();}}}
 function desactiver(v){for(const id of ['creer','commencer','ouvrir','clore','suivant','pause','terminer','fictifs','retirer-fictifs'])$(id).disabled=v;if(v)return;if(!data?.jeu){for(const id of ['commencer','ouvrir','clore','suivant','pause','terminer','fictifs','retirer-fictifs'])$(id).disabled=true;return;}const p=data.jeu,complet=data.partie.inscrits===data.partie.nombre_joueurs;$('creer').disabled=p.phase!=='fin';$('commencer').disabled=p.phase!=='accueil'||!complet;$('ouvrir').disabled=p.phase!=='discussion';$('clore').disabled=p.phase!=='choix'||(p.recus<data.partie.nombre_joueurs&&!$('forcer').checked);$('suivant').disabled=p.phase!=='resultat';$('pause').disabled=['accueil','fin'].includes(p.phase);$('fictifs').disabled=p.phase!=='accueil'||complet;$('retirer-fictifs').disabled=p.phase!=='accueil'||!(data.partie.fictifs>0);$('terminer').disabled=p.phase==='fin';}
@@ -25,7 +25,7 @@ function atmosphere(p){
  const zone=$('pastilles'),n=p.joueurs.length;zone.hidden=p.phase!=='choix';
  if(!zone.hidden){if(zone.children.length!==n)zone.replaceChildren(...p.joueurs.map(()=>document.createElement('i')));[...zone.children].forEach((e,i)=>e.classList.toggle('allumee',i<p.recus));zone.setAttribute('role','img');zone.setAttribute('aria-label',p.recus+' réponse'+(p.recus>1?'s':'')+' sur '+n);}
 }
-function rendre(){synchroniserDirect();const p=data.jeu,partie=data.partie;const enJeu=!!p&&p.phase!=='accueil'&&!p.arretee;document.body.classList.toggle('partie-ouverte',enJeu&&!regieOuverte);document.body.classList.toggle('regie-affichee',!!p&&regieOuverte&&!!cle);document.body.dataset.phase=p?.phase||'hors-partie';$('retour-plateau').hidden=!enJeu;$('ouvrir-regie').hidden=!cle;$('acces').hidden=!!(cle||association);$('regie').hidden=!cle;$('plateau-narratif').hidden=!p;if(!p){$('aide-regie').textContent='Choisis le nombre de joueurs et crée une partie.';return;}
+function rendre(){synchroniserDirect();const p=data.jeu,partie=data.partie;const enJeu=!!p&&p.phase!=='accueil'&&!p.arretee;document.body.classList.toggle('partie-ouverte',enJeu&&!regieOuverte);document.body.classList.toggle('regie-affichee',!!p&&regieOuverte&&!!cle);document.body.dataset.phase=p?.phase||'hors-partie';$('retour-plateau').hidden=!enJeu;$('ouvrir-regie').hidden=!cle;$('acces').hidden=!!(cle||association);$('regie').hidden=!cle;$('plateau-narratif').hidden=!p;rendreNotifications();if(!p){$('aide-regie').textContent='Choisis le nombre de joueurs et crée une partie.';return;}
  $('code-partie').textContent='PARTIE '+partie.code;$('phase').textContent=(p.arretee?'Partie arrêtée':phases[p.phase])+(p.phase==='choix'?' · '+p.recus+'/'+partie.nombre_joueurs+' réponses':'');$('numero').textContent=p.phase==='accueil'?'AVANT LE PREMIER APPEL':p.phase==='fin'?'LA LIAISON SE REFERME':'ÉVÉNEMENT '+(p.acte+1)+' / 5';$('titre').textContent=p.arretee?'La partie est arrêtée.':p.fin?.titre|| (p.phase==='accueil'?'La maison vous attend.':p.scene.titre);$('situation').textContent=p.arretee?'Tu peux préparer une nouvelle partie avec les mêmes personnes.':p.fin?.texte||(p.phase==='accueil'?'Chaque invité entre avec son téléphone grâce au lien ou au QR code. L’organisateur lance le premier événement lorsque tout le monde est inscrit.':p.scene.texte);$('risque').textContent=p.phase==='accueil'||p.phase==='fin'?'':p.scene.enjeu;
  const image=media(p.fin?.image||p.scene.image);if($('scene-photo').getAttribute('src')!==image)$('scene-photo').src=image;$('scene-photo').alt='Illustration : '+(p.fin?.titre||p.scene.titre);const archiveKey=partie.code+':'+p.acte+':'+Boolean(p.fin);if(archiveScene!==archiveKey){archiveScene=archiveKey;archiveChoisie=null;}const stamp=partie.code+':'+p.acte+':'+p.phase;const video=archiveChoisie?.url||p.fin?.video||videosEtat[stamp]||p.scene.video;$('archive').hidden=!video;if(video&&$('video').getAttribute('src')!==media(video)){$('video').pause();$('video').src=media(video);$('archive').open=false;}$('video-titre').textContent=archiveChoisie?archiveChoisie.titre:p.fin?'Voir la conclusion':videosEtat[stamp]?'La porte maintenant':p.scene.videoTitre||'Voir l’archive — événement passé';
  $('archives-liens').replaceChildren(...(p.archives||[]).map(a=>{const b=node(a.titre,'button');b.onclick=()=>{archiveChoisie=a;$('video').pause();$('video').src=media(a.url);$('video-titre').textContent='Archive : '+a.titre;$('archive').hidden=false;$('archive').open=true;};return b;}));$('dossier-archives').hidden=!(p.archives||[]).length;
@@ -36,6 +36,86 @@ function rendre(){synchroniserDirect();const p=data.jeu,partie=data.partie;const
  $('invitation').hidden=!cle||!data.invitation||p.phase!=='accueil';if(data.invitation){$('lien-invitation').value=data.invitation;try{window.InvitationQR?.render($('qr'),data.invitation);}catch{$('qr').textContent='Utilise le lien d’inscription.';}}
  const sonCle=partie.code+':'+p.acte+':'+p.phase;if(sonScene!==sonCle){sonScene=sonCle;niveaux();programmerBruit();}if(p.phase==='resultat'&&!Object.hasOwn(videosEtat,stamp)){videosEtat[stamp]=false;const nom=/gratte|poussée|fissure/.test(p.resultat?.texte||'')?'A01_PORTE_VIBRE.mp4':'A01_VERROU_TIENT.mp4';const u='/assets/preuves/affaire-01/narratif-v1/'+nom;disponible(u).then(ok=>{if(ok){videosEtat[stamp]=u;if(!archiveChoisie&&data?.partie?.code+':'+data?.jeu?.acte+':'+data?.jeu?.phase===stamp){$('archive').hidden=false;$('video').src=media(u);$('video-titre').textContent='La porte maintenant';}}});}const id=partie.code+':'+p.acte+':'+(p.fin?'fin':'scene');if($('appel').dataset.scene!==id){$('appel').dataset.scene=id;texteBouton('appel',p.fin?'Réécouter':'Recevoir l’appel');$('sujet-appel').textContent=p.fin?'LA CONCLUSION':'SALLY · ÉVÉNEMENT '+(p.acte+1);$('note-son').textContent='Appuie sur le bouton d’appel pour faire sonner la liaison de Sally. Les indices privés restent sur les téléphones.';}
 }
+const typesNotification={
+ appel:'Relancer l’appel de Sally',vocal:'Rappeler le message vocal',vote:'Rappeler le vote ouvert',message:'Rappeler un nouveau message'
+};
+const interfaceNotif={contexte:'',liste:'',enCours:false,incertain:null};
+const contexteNotif=()=>cle&&data?.partie?JSON.stringify([data.partie.code,data.jeu?.acte,data.jeu?.phase]):'';
+function optionsNotif(){
+ const type=$('notifs-type').value;
+ const n=data?.notifications;
+ return cle&&n?.version===1&&Array.isArray(n.destinataires)?n.destinataires.filter(j=>typeof j.id==='string'&&typeof j.prenom==='string').map(j=>({...j,disponible:Array.isArray(j.types)&&j.types.includes(type)})):[];
+}
+const casesNotif=()=>[...$('notifs-destinataires').querySelectorAll('input:not(:disabled)')];
+function boutonsNotif(){
+ const cases=casesNotif(),choisis=cases.filter(x=>x.checked);
+ $('notifs-tous').disabled=interfaceNotif.enCours||!cases.length;
+ $('notifs-tous').textContent=cases.length&&choisis.length===cases.length?'Tout désélectionner':'Tout sélectionner';
+ $('notifs-envoyer').disabled=interfaceNotif.enCours||!choisis.length;
+ $('notifs-envoyer').textContent=choisis.length?'Envoyer à '+choisis.length+' '+(choisis.length===1?'joueur':'joueurs'):'Envoyer';
+}
+function rendreNotifications(){
+ const contexte=contexteNotif(),type=$('notifs-type').value,liste=optionsNotif();
+ const change=contexte!==interfaceNotif.contexte;
+ if(change){interfaceNotif.contexte=contexte;interfaceNotif.incertain=null;$('notifs-resultat').textContent='';}
+ const disponible=!!contexte&&data?.notifications?.version===1;
+ $('notifs-envoi').hidden=!disponible;
+ const note=!data?.jeu||data.jeu.phase==='fin'?'Crée une partie pour choisir les destinataires.':!disponible?'L’envoi ciblé n’est pas encore activé sur le serveur. Le simulateur reste disponible.':!liste.length?'Aucun téléphone inscrit dans cette partie.':'Seuls les téléphones inscrits et éligibles à cette alerte peuvent être sélectionnés.';
+ if($('notifs-aide').textContent!==note)$('notifs-aide').textContent=note;
+ const stamp=JSON.stringify([contexte,type,liste]);
+ if(interfaceNotif.liste!==stamp){
+  const anciens=change?new Set():new Set(casesNotif().filter(x=>x.checked).map(x=>x.value));
+  interfaceNotif.liste=stamp;
+  $('notifs-destinataires').replaceChildren(...liste.map(j=>{
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';input.value=j.id;input.disabled=!j.disponible;input.checked=j.disponible&&anciens.has(j.id);
+    label.append(input,node(j.prenom+(j.disponible?'':j.configure?' · indisponible':' · alertes non configurées'),'span'));
+    return label;
+  }));
+ }
+ $('notifs-type').disabled=interfaceNotif.enCours;$('notifs-choix').disabled=interfaceNotif.enCours;
+ boutonsNotif();
+}
+$('notifs-type').addEventListener('change',()=>{
+ casesNotif().forEach(x=>{x.checked=false;});$('notifs-resultat').textContent='';rendreNotifications();
+});
+$('notifs-destinataires').addEventListener('change',boutonsNotif);
+$('notifs-tous').onclick=()=>{
+ const cases=casesNotif(),cocher=cases.some(x=>!x.checked);
+ for(const x of cases)x.checked=cocher;
+ boutonsNotif();
+};
+$('notifs-envoi').onsubmit=async e=>{
+ e.preventDefault();
+ const contexte=contexteNotif(),type=$('notifs-type').value,jeu=data?.jeu;
+ if(!contexte||!jeu||data.notifications?.version!==1||interfaceNotif.enCours||!Object.hasOwn(typesNotification,type))return;
+ const ids=casesNotif().filter(x=>x.checked).map(x=>x.value).sort(),choix=optionsNotif().filter(j=>j.disponible&&ids.includes(j.id));
+ if(!ids.length||choix.length!==ids.length)return;
+ const signature=JSON.stringify([contexte,type,ids]),precedent=interfaceNotif.incertain?.signature===signature;
+ if(!confirm((precedent?'Vérifier la demande sans la renvoyer en double ?':typesNotification[type]+' ?')+'\n\nDestinataires : '+choix.map(j=>j.prenom).join(', ')+'.'))return;
+ const demande=precedent?interfaceNotif.incertain.id:crypto.randomUUID(),session=cle;
+ interfaceNotif.incertain={signature,id:demande};interfaceNotif.enCours=true;rendreNotifications();
+ $('notifs-resultat').textContent='Demande en cours…';
+ try{
+  const r=await fetch(modeCode?ADMIN:REGIE,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session},body:JSON.stringify({action:'notifier',partie:data.partie.code,acte:jeu.acte,phase:jeu.phase,requete_id:demande,type,destinataires:ids}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+  if(cle!==session||contexteNotif()!==contexte)return;
+  if(r.status===401||r.status===403){fermerSession();$('login-erreur').textContent='Reconnecte-toi pour envoyer une notification.';return;}
+  const t=await r.json();if(cle!==session||contexteNotif()!==contexte)return;
+  if(!r.ok||!t.ok){
+   if(r.status>=500)throw Error('retour incertain');
+   interfaceNotif.incertain=null;$('notifs-resultat').textContent=t.erreur||'Demande refusée.';demanderEtat();return;
+  }
+  if(t.confirmationNotif?.nombre!==ids.length)throw Error('retour incertain');
+  interfaceNotif.incertain=null;
+  casesNotif().forEach(x=>{x.checked=false;});
+  $('notifs-resultat').textContent=(t.confirmationNotif.doublon?'Demande déjà enregistrée':'Demande enregistrée')+' pour '+ids.length+' '+(ids.length===1?'téléphone':'téléphones')+'. La réception n’est pas confirmée.';
+  demanderEtat();
+ }catch{
+  if(cle===session&&contexteNotif()===contexte)$('notifs-resultat').textContent='Réponse non reçue. Réessaie avec la même sélection pour éviter un doublon.';
+ }finally{interfaceNotif.enCours=false;rendreNotifications();}
+};
+$('deconnexion').addEventListener('click',()=>{$('notifications-regie').open=false;rendreNotifications();});
+
 function revenirAuPlateau(){regieOuverte=false;if(data)rendre();}function ouvrirRegie(){regieOuverte=true;if(document.fullscreenElement)document.exitFullscreen();if(data)rendre();$('regie').scrollIntoView({block:'start'});}$('ouvrir-regie').onclick=ouvrirRegie;$('retour-plateau').onclick=revenirAuPlateau;$('bibliotheque').onclick=()=>{$('archives-dialog').showModal();$('dossier-archives').open=true;};$('fermer-archives').onclick=()=>{$('video').pause();$('archives-dialog').close();};$('examiner-photo').onclick=()=>{$('photo-grande').src=$('scene-photo').src;$('photo-dialog').showModal();};$('fermer-photo').onclick=()=>$('photo-dialog').close();$('archives-dialog').addEventListener('close',()=>$('video').pause());
 $('login').onsubmit=async e=>{e.preventDefault();const erreur=$('login-erreur'),bouton=$('login').querySelector('button[type=submit]');erreur.textContent='';bouton.disabled=true;
  try{const r=await fetch(CONNEXION,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:$('id-regie').value.trim(),motdepasse:$('cle-admin').value}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});let t=null;try{t=await r.json();}catch(x){}

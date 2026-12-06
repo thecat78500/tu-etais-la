@@ -131,5 +131,7 @@ function retourAlerte(){
  history.replaceState(null,'',location.pathname+location.search);
  ouvrir(id);
 }
+const propose=new URLSearchParams(location.search).get('type');
+if(Object.hasOwn(types,propose))q('type').value=propose;
 window.addEventListener('hashchange',retourAlerte);retourAlerte();
 </script></body></html>
