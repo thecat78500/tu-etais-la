@@ -9,7 +9,7 @@ function codePartie(v){
  const c=String(v||'').trim().toUpperCase().replace(/[\s-]+/g,'');
  return /^[A-Z0-9]{7}$/.test(c)?'M'+c:/^M[A-Z0-9]{7}$/.test(c)?c:'';
 }
-const jeton=hasard(memoire.jeton),alerte=hasard(memoire.alerte),urlEntree=new URL(location.href),lien=codePartie(urlEntree.searchParams.get('partie')),lus=new Set(Array.isArray(memoire.lus)?memoire.lus:[]);
+const jeton=hasard(memoire.jeton),alerte=hasard(memoire.alerte),urlEntree=new URL(location.href),lien=codePartie(urlEntree.searchParams.get('partie')),lus=new Set(Array.isArray(memoire.lus)?memoire.lus:[]),sonnes=new Set(Array.isArray(memoire.sonnes)?memoire.sonnes:[]);
 const enApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const partieGardee=codePartie(memoire.partie),ancienneAdresse=codePartie(memoire.lienDemarrage||memoire.lien);
 const lienDemarrage=ancienneAdresse||(enApp?lien:'');
@@ -23,7 +23,7 @@ if(urlEntree.searchParams.has('partie')){
  urlEntree.searchParams.delete('partie');
  try{history.replaceState(null,'',urlEntree.pathname+urlEntree.search+urlEntree.hash);}catch{}
 }
-const garder=()=>{try{localStorage.setItem(STOCK,JSON.stringify({jeton,partie,alerte,lienDemarrage,prenom:memoire.prenom||'',sons:$('sons').checked,lus:[...lus].slice(-200)}));}catch{}};
+const garder=()=>{try{localStorage.setItem(STOCK,JSON.stringify({jeton,partie,alerte,lienDemarrage,prenom:memoire.prenom||'',sons:$('sons').checked,lus:[...lus].slice(-200),sonnes:[...sonnes].slice(-100)}));}catch{}};
 const el=(tag,texte,classe)=>{const n=document.createElement(tag);if(texte!=null)n.textContent=texte;if(classe)n.className=classe;return n;};
 const avis=t=>{($('menu-actions').open?$('avis-actions'):$('avis')).textContent=t||'';};
 let voteLocal=null;
@@ -59,7 +59,7 @@ function appliquer(b){if(b.partie!==partie||etat?.inscrit&&(!b.inscrit||b.revisi
 async function relire(){
  if(!partie)return rendre();if(lecture){aRelire=true;return;}lecture=true;
  const demandee=partie;
- try{const resultat=await appel('etat');if(partie===demandee){appliquer(resultat);$('lien').textContent='';}}
+ try{const resultat=await appel('etat',Number.isSafeInteger(reveil?.date)?{reprise_appel:reveil.date}:{});if(partie===demandee){appliquer(resultat);$('lien').textContent='';}}
  catch(e){if(partie===demandee){
   $('lien').textContent=e.message;
   if(/Partie inconnue/.test(e.message)&&!etat?.inscrit){
@@ -81,6 +81,39 @@ async function agir(action,plus){
 
 // Ce que le pouce découvre se lit au-dessus de lui, depuis le début, même sur un petit écran.
 function loupe(b,texte){const l=$('loupe');l.hidden=!texte;l.textContent=texte||'';if(texte)l.style.minHeight=Math.max(0,b.getBoundingClientRect().top-24)+'px';}
+
+/* Réveil depuis une notification : seul le vocal privé indiqué peut sonner. */
+let reveil=null;
+function noterReveil(a){
+ if(a&&Number.isFinite(a.fin)&&a.fin>Date.now()&&((typeof a.partie==='string'&&typeof a.message==='string')||Number.isSafeInteger(a.date)))reveil=a;
+}
+const marque=new URLSearchParams(location.hash.slice(1));
+if(marque.has('appel')||marque.has('sally')){
+ noterReveil(marque.has('sally')?{date:Number(marque.get('sally')),fin:Number(marque.get('jusque'))}:{partie:marque.get('session'),message:marque.get('appel'),fin:Number(marque.get('jusque'))});
+ history.replaceState(history.state,'',location.pathname+location.search);
+}
+navigator.serviceWorker?.addEventListener('message',e=>{
+ if(e.data?.type==='appel-notification'){noterReveil(e.data.appel);relire();}
+});
+const estVocal=m=>m.media?.type==='audio'&&m.genre==='histoire';
+const actif=m=>!!(etat?.inscrit&&m.acte===etat.jeu.acte&&!etat.jeu.fin&&['discussion','choix'].includes(etat.jeu.phase));
+const cleAppel=m=>partie+':'+m.id;
+function sonnerUneFois(m){
+ if(!document.hidden&&!sonnes.has(cleAppel(m))){
+  sonnes.add(cleAppel(m));garder();sonner(m);
+ }
+}
+function appelRepris(){
+ if(!reveil||document.hidden)return null;
+ if(reveil.fin<=Date.now()){reveil=null;return null;}
+ const a=Number.isSafeInteger(reveil.date)?etat?.moi?.appelNotification:reveil;
+ if(!a)return null;
+ if(a.partie!==partie||a.fin<=Date.now()){reveil=null;return null;}
+ const m=etat.moi.messages.find(m=>m.id===a.message);
+ if(!m)return null; // La première lecture peut précéder la synchronisation du message.
+ reveil=null;
+ return estVocal(m)&&actif(m)&&!sonnes.has(cleAppel(m))?{message:m,fin:a.fin}:null;
+}
 
 /* messages */
 function marquerLu(id){if(lus.has(id))return;lus.add(id);garder();const x=$('m-'+id)?.querySelector('.suite');if(x)x.hidden=false;majSecret();}
@@ -106,14 +139,19 @@ function fil(){
   if(/^Fiche privée/.test(m.texte)&&!lus.has(m.id)){$('t-secret').classList.add('nouveau');$('t-secret').dataset.fiche=m.id;}
   if(premier)continue;
   if(m.indice&&!lus.has(m.id))nouveaux.push(m);
-  if(m.media?.type==='audio'&&m.genre==='histoire')appelant=m;
+  if(estVocal(m)&&!document.hidden)appelant=m;
  }
  // L’événement en cours reste sur « La nuit » ; le reste part au journal.
  for(const li of [...$('fil').children])if(Number(li.dataset.acte)<etat.jeu.acte)$('journal').append(li);
  $('journal-vide').hidden=$('journal').children.length>0;
  if(ajoute)requestAnimationFrame(()=>{$('fil').scrollTop=$('fil').scrollHeight;});
  premier=false;
- if(nouveaux.length)ouvrirLampe(nouveaux,appelant);else if(appelant)sonner(appelant);
+ const repris=appelRepris();
+ if(repris){
+  if($('lampe-ecran').open)aSonner=repris;
+  else{montrerOnglet(0);sonnerUneFois(repris.message);}
+ }
+ else if(nouveaux.length)ouvrirLampe(nouveaux,appelant);else if(appelant)sonnerUneFois(appelant);
 }
 
 /* secret */
@@ -134,7 +172,7 @@ function reveler(v){
 const L=$('lampe');let guette=0;
 function ouvrirLampe(messages,appelant){
  raccrocher();fermerPanneaux();montrerOnglet(0);
- aLire=[...aLire,...messages];aSonner=appelant;
+ aLire=[...aLire,...messages];aSonner=appelant?{message:appelant}:null;
  $('encre').textContent=aLire.map(m=>sansLien(m.texte)).join('\n\n');L.classList.remove('vu','plein');L.removeAttribute('style');$('ombre').classList.remove('partie');
  $('lampe-etat').textContent='La pièce est noire. Ton doigt est la seule lampe.';$('plein').textContent='Allumer toute la pièce';$('plein').setAttribute('aria-pressed','false');
  if(!$('lampe-ecran').open)$('lampe-ecran').showModal();
@@ -148,7 +186,7 @@ L.addEventListener('pointerdown',e=>{if(L.classList.contains('plein'))return;try
 L.addEventListener('pointermove',e=>{if(!L.classList.contains('plein')&&(e.pointerType==='mouse'||e.buttons))eclairer(e);});
 $('plein').onclick=()=>{const v=L.classList.toggle('plein');L.classList.add('vu');$('plein').setAttribute('aria-pressed',v);$('plein').textContent=v?'Revenir à la lampe':'Allumer toute la pièce';};
 $('lampe-fin').onclick=()=>$('lampe-ecran').close();
-$('lampe-ecran').addEventListener('close',()=>{const faits=aLire,suite=aSonner;aLire=[];aSonner=null;for(const m of faits)marquerLu(m.id);if(suite&&etat?.inscrit)sonner(suite);});
+$('lampe-ecran').addEventListener('close',()=>{const faits=aLire,suite=aSonner;aLire=[];aSonner=null;for(const m of faits)marquerLu(m.id);if(suite&&etat?.inscrit&&(!suite.fin||suite.fin>Date.now()&&actif(suite.message)))sonnerUneFois(suite.message);});
 
 /* appel pour toi seul */
 function raccrocher(){clearInterval(sonnerie);clearInterval(chrono);sonnerie=chrono=0;if(appele&&enLigne)$('m-'+appele.id)?.querySelector('audio')?.pause();appele=null;enLigne=false;if($('appel').open)$('appel').close();}
