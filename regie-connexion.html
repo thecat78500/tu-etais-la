@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#130e0d">
+<title>Connexion régie · Tu étais là</title>
+<style>
+:root{color-scheme:dark;font:17px/1.45 system-ui,sans-serif;background:#130e0d;color:#fff1dd}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;align-items:start;justify-items:center;padding:clamp(22px,7vh,60px) 18px 24px;background:radial-gradient(ellipse at 20% 0,#503629,#130e0d 65%)}
+main{width:min(100%,30rem);padding:clamp(20px,5vw,36px);background:#211815;border:1px solid #8a654e;border-radius:22px;box-shadow:0 20px 80px #0005}
+h1{font:2.1rem/1.15 Georgia,serif;margin:6px 0 12px}.etiquette{color:#ffd694;letter-spacing:.1em;font-size:.75rem;text-transform:uppercase}
+label,input,button{display:block;width:100%}label{margin-top:14px}input,button{font:inherit;min-height:46px;border-radius:9px;padding:8px 12px;margin-top:4px;border:1px solid #b38a63}input{background:#150f0d;color:#fff}button{margin-top:22px;background:#ffd69a;color:#201309;font-weight:650}button:disabled{opacity:.7}#etat{min-height:1.5em;margin:10px 0 0;color:#ffdaa7}
+</style>
+</head>
+<body>
+<main aria-labelledby="titre">
+ <div class="etiquette">Tu étais là · iPad</div>
+ <h1 id="titre">Connexion à la régie</h1>
+ <p>Retrouve la partie en cours, sans en créer une nouvelle.</p>
+ <form method="post" id="login">
+  <label>Identifiant<input id="identifiant" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+  <label>Mot de passe<input id="mot-de-passe" name="password" type="password" autocomplete="current-password" required></label>
+  <button type="submit" disabled>Ouvrir la régie</button>
+  <p id="etat" role="status" aria-live="polite"></p>
+ </form>
+ <noscript>Active JavaScript dans Safari pour ouvrir la régie.</noscript>
+</main>
+<script>
+'use strict';
+(()=>{
+ const form=document.getElementById('login'),etat=document.getElementById('etat'),bouton=form.querySelector('button'),mot=document.getElementById('mot-de-passe');
+ const retour='ecran.html?vue=regie';
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(bouton.disabled)return;
+  etat.textContent='Connexion à la régie…';bouton.disabled=true;
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);let redirection=false;
+  try{
+   const r=await fetch('https://serteksa.ddns.net/webhook/tu-etais-la/connexion',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',body:JSON.stringify({login:document.getElementById('identifiant').value.trim(),motdepasse:mot.value}),signal:c.signal});
+   let b=null;try{b=await r.json();}catch{}
+   if(!r.ok||b?.ok!==true||typeof b.jeton!=='string'){etat.textContent=b?.erreur||'Le serveur n’a pas confirmé la connexion.';return;}
+   try{localStorage.setItem('tu-etais-la-organisateur-v1',JSON.stringify({version:2,jeton:b.jeton}));}
+   catch{etat.textContent='Safari bloque l’enregistrement de la session. Ouvre ce lien dans Safari, hors navigation privée.';return;}
+   mot.value='';etat.textContent='Connexion acceptée. Retour à la partie…';redirection=true;location.replace(retour);
+  }catch(e){etat.textContent=c.signal.aborted||e?.name==='AbortError'?'La régie n’a pas répondu à temps.':'Impossible de joindre le serveur de la régie depuis cet appareil.';}
+  finally{clearTimeout(t);if(!redirection)bouton.disabled=false;}
+ });
+ bouton.disabled=false;
+})();
+</script>
+</body>
+</html>
