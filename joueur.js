@@ -1,7 +1,7 @@
 'use strict';
 // Téléphone d’un joueur : ses messages et ses boutons, rien de ceux des autres.
 (()=>{
-const $=id=>document.getElementById(id),API='https://serteksa.ddns.net/webhook/tu-etais-la/joueur',DIRECT='https://serteksa.ddns.net/jeu-direct/events/',CAMERAS='https://srv1396197.hstgr.cloud/prototypes/maquette-joueur.html#releve=',ALERTES='https://srv1396197.hstgr.cloud/api/jeu/',STOCK='tu-etais-la-joueur-v1';
+const $=id=>document.getElementById(id),API='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/joueur',DIRECT='https://srv1396197.hstgr.cloud/jeu-direct/events/',CAMERAS='https://srv1396197.hstgr.cloud/prototypes/maquette-joueur.html#releve=',ALERTES='https://srv1396197.hstgr.cloud/api/jeu/',STOCK='tu-etais-la-joueur-v1';
 let memoire={};try{memoire=JSON.parse(localStorage.getItem(STOCK))||{};}catch{}
 const hasard=v=>/^[a-f0-9]{32}$/.test(v)?v:[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
 // shortcut: un téléphone qui perd sa mémoire ne retrouve pas sa place en cours de partie ; prévoir « libérer la place » en régie si cela arrive.

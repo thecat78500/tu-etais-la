@@ -38,7 +38,7 @@ label,input,button{display:block;width:100%}label{margin-top:14px}input,button{f
   etat.textContent='Connexion à la régie…';bouton.disabled=true;
   const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);let redirection=false;
   try{
-   const r=await fetch('https://serteksa.ddns.net/webhook/tu-etais-la/connexion',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',body:JSON.stringify({login:document.getElementById('identifiant').value.trim(),motdepasse:mot.value}),signal:c.signal});
+   const r=await fetch('https://srv1396197.hstgr.cloud/webhook/tu-etais-la/connexion',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',body:JSON.stringify({login:document.getElementById('identifiant').value.trim(),motdepasse:mot.value}),signal:c.signal});
    let b=null;try{b=await r.json();}catch{}
    if(!r.ok||b?.ok!==true||typeof b.jeton!=='string'){etat.textContent=b?.erreur||'Le serveur n’a pas confirmé la connexion.';return;}
    try{localStorage.setItem('tu-etais-la-organisateur-v1',JSON.stringify({version:2,jeton:b.jeton}));}
