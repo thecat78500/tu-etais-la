@@ -24,7 +24,7 @@ hr{border:0;border-top:1px solid var(--bord);margin:18px 0}small,.aide{color:var
 @media(prefers-reduced-motion:reduce){.notification{animation:none}}@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.notification,.exemple{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:#2d2225}}
 </style></head>
 <body><main>
-<header class="head"><div><div class="tag">Tu étais là · Hors partie</div><h1>Simulateur de notifications</h1></div><a href="joueur.html">Retour au jeu</a></header>
+<header class="head"><div><div class="tag">Tu étais là · Hors partie</div><h1>Simulateur de notifications</h1></div><nav id="retour-simulateur" aria-label="Retour au jeu"><a href="joueur.html">Écran joueur</a> · <a href="ecran.html">Régie iPad</a></nav></header>
 <div class="grille">
 <section class="carte" aria-label="Contrôles du test">
 <h2>Choisis une alerte</h2>
@@ -60,6 +60,15 @@ hr{border:0;border-top:1px solid var(--bord);margin:18px 0}small,.aide{color:var
 <script>
 'use strict';
 const q=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search),regie=params.get('regie')==='1',canal=params.get('canal')||'';
+const integre=regie&&window.parent!==window&&/^[a-f0-9-]{36}$/i.test(canal);
+if(integre)q('retour-simulateur').hidden=true;
+window.addEventListener('message',e=>{
+ if(integre&&e.origin===location.origin&&e.source===window.parent&&e.data?.type==='ouvrir-notification-test')ouvrir(e.data.id);
+});
+navigator.serviceWorker?.addEventListener('message',e=>{
+ if(integre&&e.data?.type==='ouvrir-notification-test-direct'&&e.data.canal===canal)ouvrir(e.data.id);
+});
 const types={appel:{titre:'Sally',texte:'Appel entrant',destination:'Sally'},vocal:{titre:'Tu étais là',texte:'Nouveau message vocal',destination:'Message vocal privé'},vote:{titre:'Tu étais là',texte:'Le vote est ouvert',destination:'À toi de choisir'}};
 const cle='tu-etais-la-simulateur-notifications-v1',tag='tu-etais-la-simulateur-local';
 let enCours=null,minuteur=0,localeOccupee=false;
@@ -120,7 +129,7 @@ q('locale').onclick=async()=>{
   if(a!==enCours){statut('Un autre essai a commencé. Relance le test système si besoin.');return;}
   const n=types[a.type];
   a.fin=Date.now()+60000;sauver();
-  await sw.showNotification(n.titre+' · TEST',{body:n.texte,tag,icon:'icone-192.png',data:{id:a.id}});
+  await sw.showNotification(n.titre+' · TEST',{body:n.texte,tag,icon:'icone-192.png',data:{id:a.id,...(integre?{canal}:{})}});
   q('attente').textContent='Ouvre la notification de test sur cet appareil.';statut('Notification remise au système. Aucun Web Push envoyé.');
  }catch{statut('Impossible d’afficher une notification système ici. Le test visuel reste disponible.');}
  finally{localeOccupee=false;q('locale').disabled=false;}

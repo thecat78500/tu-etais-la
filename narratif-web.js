@@ -120,6 +120,27 @@ $('notifs-envoi').onsubmit=async e=>{
  }finally{interfaceNotif.enCours=false;rendreNotifications();}
 };
 $('deconnexion').addEventListener('click',()=>{$('notifications-regie').open=false;rendreNotifications();});
+// La régie reste ouverte derrière le simulateur : aucune navigation et aucun changement de partie.
+const simulateur=$('simulateur-regie'),cadreSimulateur=$('simulateur-cadre');
+let canalSimulateur=null,declencheurSimulateur=null;
+for(const bouton of document.querySelectorAll('[data-simulateur]')){
+ bouton.addEventListener('click',()=>{
+  if(!cle||simulateur.open)return;
+  canalSimulateur=crypto.randomUUID();declencheurSimulateur=bouton;
+  cadreSimulateur.src='simulateur-notifications.html?v=3&regie=1&type='+bouton.dataset.simulateur+'&canal='+canalSimulateur;
+  simulateur.showModal();
+ });
+}
+$('simulateur-quitter').onclick=()=>simulateur.close();
+simulateur.addEventListener('close',()=>{
+ canalSimulateur=null;cadreSimulateur.removeAttribute('src');
+ declencheurSimulateur?.focus({preventScroll:true});declencheurSimulateur=null;
+});
+navigator.serviceWorker?.addEventListener('message',e=>{
+ if(!simulateur.open||!canalSimulateur||e.data?.type!=='notification-test-regie'||e.data.canal!==canalSimulateur)return;
+ cadreSimulateur.contentWindow?.postMessage({type:'ouvrir-notification-test',id:e.data.id},location.origin);
+});
+
 
 let dernierSalon='';
 function rendreSalon(partie,p){
