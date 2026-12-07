@@ -1,11 +1,6 @@
 'use strict';
 (()=>{const $=id=>document.getElementById(id),ADMIN='https://serteksa.ddns.net/webhook/tu-etais-la/organisateur',REGIE='https://serteksa.ddns.net/webhook/tu-etais-la/regie',CONNEXION='https://serteksa.ddns.net/webhook/tu-etais-la/connexion',ECRAN='https://serteksa.ddns.net/webhook/tu-etais-la/ecran',stock='tu-etais-la-organisateur-v1';let cle='',modeCode=false,association=null,data=null,busy=false,timer,ctx,bus,busEffets,effets=true,bruitTimer,filtreFond,ambiance=false,ring,queue=[],joue=false,nonce=0,sonScene='',videosEtat={},archiveChoisie=null,archiveScene='',regieOuverte=false,commandeEnAttente=null;const phases={accueil:'Inscription des joueurs',discussion:'Écoutez, recevez vos indices et discutez',choix:'Décisions secrètes',resultat:'La maison réagit',fin:'Dénouement'};
 const media=u=>{u=u?.replace(/\/(reserve-porte-video-v2|fin-0[345]-[a-z]+-v2)\.png$/,'/$1.webp').replace('/boitier-retour-photo-v1.png','/boitier-retour-photo-v1.jpg').replace('/audio/fin-porte-2.mp3','/audio/fin-porte-2.MP3');return u?.startsWith('/')?new URL('.'+u,document.baseURI).href:u;};
-const delaiAbort=ms=>{
- const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;
-};
-const delaiConnexion=45000;
-const interrompu=(err,signal)=>signal.aborted||err?.name==='AbortError'||err?.name==='TimeoutError';
 const hex=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('');
 const node=(t,tag='p')=>{const n=document.createElement(tag);n.textContent=t;return n;};
 function texteBouton(id,t){const n=$(id).querySelector('.dock-titre');if(n)n.textContent=t;else $(id).textContent=t;}
@@ -17,7 +12,7 @@ function synchroniserDirect(){const p=data?.partie,cleDirecte=data?.ipad?.cle||a
 function jetonValide(j){try{const p=String(j).split('.')[0].replace(/-/g,'+').replace(/_/g,'/'),c=JSON.parse(decodeURIComponent(escape(atob(p+'='.repeat((4-p.length%4)%4)))));return typeof c.e==='number'&&c.e>Date.now();}catch(e){return false;}}
 function fermerSession(){liaison.arreter();cle='';modeCode=false;data=null;try{localStorage.removeItem(stock);}catch(e){}document.body.classList.remove('partie-ouverte','regie-affichee');$('regie').hidden=true;$('plateau-narratif').hidden=true;$('acces').hidden=false;clearTimeout(timer);$('notifications-regie').open=false;rendreNotifications();}
  function memoriser(){try{if($('memoriser').checked&&cle)localStorage.setItem(stock,JSON.stringify(modeCode?{version:1,cle}:{version:2,jeton:cle}));else localStorage.removeItem(stock);}catch{}}
-async function requete(action='etat',extra={}){if(busy){if(action!=='etat'){commandeEnAttente={action,extra};signal('Demande en attente de synchronisation…');}return;}busy=true;if(action!=='etat')desactiver(true);clearTimeout(timer);const limite=delaiAbort(action==='etat'&&!data?delaiConnexion:20000);try{const b=cle?{action,...(data?.partie?{partie:data.partie.code}:{}),...(action==='etat'?{}:{requete_id:crypto.randomUUID(),revision:data?.jeu?.revision,acte:data?.jeu?.acte,phase:data?.jeu?.phase}),...extra}:association;if(!b)throw Error('Connecte la régie ou associe un écran.');const r=await fetch(cle?(modeCode?ADMIN:REGIE):ECRAN,{method:'POST',headers:{'Content-Type':'application/json',...(cle?{Authorization:'Bearer '+cle}:{})},body:JSON.stringify(b),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:limite});if(r.status===401||r.status===403){if(cle){const code=modeCode;fermerSession();const m=code?'Code d’accès refusé. Utilise ton identifiant et ton mot de passe.':'Session expirée. Reconnecte-toi avec ton identifiant et ton mot de passe.';$('login-erreur').textContent=m;throw Error(m);}throw Error('Accès refusé.');}const t=await r.text();let retour;try{retour=JSON.parse(t);}catch{throw Error('Le serveur n’a pas renvoyé l’état attendu.');}if(!r.ok||!retour.ok)throw Error(retour.erreur||'Accès refusé ou serveur indisponible.');data=retour;if(['demarrer','ouvrir','clore','suivant','creer'].includes(action))regieOuverte=false;if(action==='fin')regieOuverte=true;if(action!=='etat')$('retour').textContent=action==='creer'?'Partie créée. Le lien d’inscription est prêt.':'';rendre();signal('Partie synchronisée');}catch(e){const m=interrompu(e,limite)?'Le serveur de la partie n’a pas répondu à temps. Réessaie.':e.message;$('retour').textContent=m;if(cle&&!data&&$('regie').hidden)$('login-erreur').textContent='Connexion acceptée. Impossible de charger la partie : '+m;signal('Synchronisation interrompue');}finally{busy=false;desactiver(false);if(commandeEnAttente){const suivante=commandeEnAttente;commandeEnAttente=null;requete(suivante.action,suivante.extra);return;}if(actualisationDemandee){actualisationDemandee=false;requete();}}}
+async function requete(action='etat',extra={}){if(busy){if(action!=='etat'){commandeEnAttente={action,extra};signal('Demande en attente de synchronisation…');}return;}busy=true;if(action!=='etat')desactiver(true);clearTimeout(timer);try{const b=cle?{action,...(data?.partie?{partie:data.partie.code}:{}),...(action==='etat'?{}:{requete_id:crypto.randomUUID(),revision:data?.jeu?.revision,acte:data?.jeu?.acte,phase:data?.jeu?.phase}),...extra}:association;if(!b)throw Error('Connecte la régie ou associe un écran.');const r=await fetch(cle?(modeCode?ADMIN:REGIE):ECRAN,{method:'POST',headers:{'Content-Type':'application/json',...(cle?{Authorization:'Bearer '+cle}:{})},body:JSON.stringify(b),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});if(r.status===401||r.status===403){if(cle){const code=modeCode;fermerSession();const m=code?'Code d’accès refusé. Utilise ton identifiant et ton mot de passe.':'Session expirée. Reconnecte-toi avec ton identifiant et ton mot de passe.';$('login-erreur').textContent=m;throw Error(m);}throw Error('Accès refusé.');}const t=await r.text();let retour;try{retour=JSON.parse(t);}catch{throw Error('Le serveur n’a pas renvoyé l’état attendu.');}if(!r.ok||!retour.ok)throw Error(retour.erreur||'Accès refusé ou serveur indisponible.');data=retour;if(['demarrer','ouvrir','clore','suivant','creer'].includes(action))regieOuverte=false;if(action==='fin')regieOuverte=true;if(action!=='etat')$('retour').textContent=action==='creer'?'Partie créée. Le lien d’inscription est prêt.':'';rendre();signal('Partie synchronisée');}catch(e){$('retour').textContent=e.name==='TimeoutError'?'Le serveur tarde à répondre. Réessaie dans un instant.':e.message;signal('Synchronisation interrompue');}finally{busy=false;desactiver(false);if(commandeEnAttente){const suivante=commandeEnAttente;commandeEnAttente=null;requete(suivante.action,suivante.extra);return;}if(actualisationDemandee){actualisationDemandee=false;requete();}}}
 function desactiver(v){for(const id of ['creer','commencer','ouvrir','clore','suivant','pause','terminer','fictifs','retirer-fictifs'])$(id).disabled=v;if(v)return;if(!data?.jeu){for(const id of ['commencer','ouvrir','clore','suivant','pause','terminer','fictifs','retirer-fictifs'])$(id).disabled=true;return;}const p=data.jeu,complet=data.partie.inscrits===data.partie.nombre_joueurs;$('creer').disabled=p.phase!=='fin';$('commencer').disabled=p.phase!=='accueil'||!complet;$('ouvrir').disabled=p.phase!=='discussion';$('clore').disabled=p.phase!=='choix'||(p.recus<data.partie.nombre_joueurs&&!$('forcer').checked);$('suivant').disabled=p.phase!=='resultat';$('pause').disabled=['accueil','fin'].includes(p.phase);$('fictifs').disabled=p.phase!=='accueil'||complet;$('retirer-fictifs').disabled=p.phase!=='accueil'||!(data.partie.fictifs>0);$('terminer').disabled=p.phase==='fin';}
 let coupureCle=null;
 function atmosphere(p){
@@ -61,8 +56,8 @@ function boutonsNotif(){
 }
 function rendreNotifications(){
  const contexte=contexteNotif(),select=$('notifs-type'),optionTest=$('notifs-option-test');
- const testDispo=!!optionTest&&data?.notifications?.test===true;
- if(optionTest)optionTest.hidden=optionTest.disabled=!testDispo;
+ const testDispo=data?.notifications?.test===true;
+ optionTest.hidden=optionTest.disabled=!testDispo;
  if((!interfaceNotif.testDispo&&testDispo)||(!testDispo&&select.value==='test'))select.value=testDispo?'test':'appel';
  interfaceNotif.testDispo=testDispo;
  const type=select.value,liste=optionsNotif();
@@ -107,7 +102,7 @@ $('notifs-envoi').onsubmit=async e=>{
  interfaceNotif.incertain={signature,id:demande};interfaceNotif.enCours=true;rendreNotifications();
  $('notifs-resultat').textContent='Demande en cours…';
  try{
-  const r=await fetch(modeCode?ADMIN:REGIE,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session},body:JSON.stringify({action:'notifier',partie:data.partie.code,acte:jeu.acte,phase:jeu.phase,requete_id:demande,type,destinataires:ids}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:delaiAbort(20000)});
+  const r=await fetch(modeCode?ADMIN:REGIE,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session},body:JSON.stringify({action:'notifier',partie:data.partie.code,acte:jeu.acte,phase:jeu.phase,requete_id:demande,type,destinataires:ids}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
   if(cle!==session||contexteNotif()!==contexte)return;
   if(r.status===401||r.status===403){fermerSession();$('login-erreur').textContent='Reconnecte-toi pour envoyer une notification.';return;}
   const t=await r.json();if(cle!==session||contexteNotif()!==contexte)return;
@@ -125,30 +120,6 @@ $('notifs-envoi').onsubmit=async e=>{
  }finally{interfaceNotif.enCours=false;rendreNotifications();}
 };
 $('deconnexion').addEventListener('click',()=>{$('notifications-regie').open=false;rendreNotifications();});
-// La régie reste ouverte derrière le simulateur : aucune navigation et aucun changement de partie.
-function installerSimulateur(){
- const simulateur=$('simulateur-regie'),cadreSimulateur=$('simulateur-cadre'),quitter=$('simulateur-quitter');
- if(!simulateur||!cadreSimulateur||!quitter)return;
-let canalSimulateur=null,declencheurSimulateur=null;
-for(const bouton of document.querySelectorAll('[data-simulateur]')){
- bouton.addEventListener('click',()=>{
-  if(!cle||simulateur.open||typeof simulateur.showModal!=='function')return;
-  canalSimulateur=crypto.randomUUID();declencheurSimulateur=bouton;
-  cadreSimulateur.src='simulateur-notifications.html?v=3&regie=1&type='+bouton.dataset.simulateur+'&canal='+canalSimulateur;
-  simulateur.showModal();
- });
-}
-quitter.onclick=()=>simulateur.close();
-simulateur.addEventListener('close',()=>{
- canalSimulateur=null;cadreSimulateur.removeAttribute('src');
- declencheurSimulateur?.focus({preventScroll:true});declencheurSimulateur=null;
-});
-try{navigator.serviceWorker?.addEventListener('message',e=>{
- if(!simulateur.open||!canalSimulateur||e.data?.type!=='notification-test-regie'||e.data.canal!==canalSimulateur)return;
- cadreSimulateur.contentWindow?.postMessage({type:'ouvrir-notification-test',id:e.data.id},location.origin);
-});}catch{/* Le simulateur visuel et la connexion restent disponibles. */}
-}
-
 
 let dernierSalon='';
 function rendreSalon(partie,p){
@@ -168,12 +139,11 @@ $('copier-code').onclick=async()=>{
  catch{$('retour').textContent='Code de la partie : '+code;}
 };
 function revenirAuPlateau(){regieOuverte=false;if(data)rendre();}function ouvrirRegie(){regieOuverte=true;if(document.fullscreenElement)document.exitFullscreen();if(data)rendre();$('regie').scrollIntoView({block:'start'});}$('ouvrir-regie').onclick=ouvrirRegie;$('retour-plateau').onclick=revenirAuPlateau;$('bibliotheque').onclick=()=>{$('archives-dialog').showModal();$('dossier-archives').open=true;};$('fermer-archives').onclick=()=>{$('video').pause();$('archives-dialog').close();};$('examiner-photo').onclick=()=>{$('photo-grande').src=$('scene-photo').src;$('photo-dialog').showModal();};$('fermer-photo').onclick=()=>$('photo-dialog').close();$('archives-dialog').addEventListener('close',()=>$('video').pause());
-$('login').onsubmit=async e=>{e.preventDefault();const erreur=$('login-erreur'),bouton=$('login').querySelector('button[type=submit]');erreur.textContent='Connexion à la régie…';bouton.disabled=true;const limite=delaiAbort(delaiConnexion);
- try{const r=await fetch(CONNEXION,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:$('id-regie').value.trim(),motdepasse:$('cle-admin').value}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:limite});let t=null;try{t=await r.json();}catch(x){}
+$('login').onsubmit=async e=>{e.preventDefault();const erreur=$('login-erreur'),bouton=$('login').querySelector('button[type=submit]');erreur.textContent='';bouton.disabled=true;
+ try{const r=await fetch(CONNEXION,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:$('id-regie').value.trim(),motdepasse:$('cle-admin').value}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});let t=null;try{t=await r.json();}catch(x){}
   if(!r.ok||!t||!t.ok||typeof t.jeton!=='string'){erreur.textContent=(t&&t.erreur)||'Connexion impossible. Réessaie dans un instant.';return;}
-  erreur.textContent='Connexion acceptée. Chargement de la partie…';cle=t.jeton;modeCode=false;$('cle-admin').value='';memoriser();try{if($('memoriser').checked)navigator.storage?.persist?.();}catch(x){}requete();
- }catch(err){erreur.textContent=interrompu(err,limite)?'Le serveur de la régie n’a pas répondu à temps. Réessaie.':'La requête n’a pas atteint la régie. Réessaie depuis Safari ou sur un autre réseau.';}finally{bouton.disabled=false;}};
-$('login').querySelector('button[type=submit]').disabled=false;
+  cle=t.jeton;modeCode=false;$('cle-admin').value='';memoriser();try{if($('memoriser').checked)navigator.storage?.persist?.();}catch(x){}requete();
+ }catch(err){erreur.textContent=err.name==='TimeoutError'?'Le serveur tarde à répondre. Réessaie.':'Connexion impossible. Vérifie ta connexion Internet.';}finally{bouton.disabled=false;}};
 $('connexion-secours').onclick=()=>{const code=$('code-secours').value.trim();if(!code){$('login-erreur').textContent='Saisis l’ancien code d’accès.';return;}$('login-erreur').textContent='';cle=code;modeCode=true;$('code-secours').value='';memoriser();requete();};$('associer').onsubmit=e=>{e.preventDefault();cle='';association={partie:$('code-ecran').value.trim().toUpperCase(),cle:$('cle-ecran').value.trim()};sessionStorage.setItem('sally-ecran-narratif',JSON.stringify(association));requete();};$('creer').onclick=()=>requete('creer',{nombre_joueurs:Number($('nombre').value),scenario_id:1,cle_ecran:hex(),graine_privee:hex()});for(const [id,action]of [['commencer','demarrer'],['ouvrir','ouvrir'],['clore','clore'],['suivant','suivant']])$(id).onclick=()=>{fermerAppel();$('video').pause();requete(action,{forcer:$('forcer').checked});};$('fictifs').onclick=()=>requete('joueurs_test');$('retirer-fictifs').onclick=()=>requete('retirer_joueurs_test');let reglesAudio=null;
 $('ecouter-regles').onclick=async()=>{const bouton=$('ecouter-regles'),note=$('regles-note');
  if(reglesAudio&&!reglesAudio.paused){reglesAudio.pause();bouton.textContent='Écouter les règles';return;}
@@ -274,13 +244,12 @@ function pulse(freq,debut,duree,niveau,appel=false){const c=contexte(),o=c.creat
 $('coups').onclick=async()=>{await contexte().resume();for(let i=0;i<data.jeu.scene.coups;i++)coup(ctx.currentTime+i*.55,85,.5,.28);};
 function fermerAppel(){nonce++;clearInterval(ring);queue=[];joue=false;$('voix').pause();if($('appel-dialog').open)$('appel-dialog').close();niveaux();}
 $('appel').onclick=async()=>{if(!data?.jeu)return;await contexte().resume();$('video').pause();nonce++;$('voix').pause();$('voix').hidden=true;$('appel-phase').textContent='Appel entrant';$('appel-etat').textContent='La ligne sonne…';$('decrocher').disabled=false;$('appel-dialog').showModal();const sonner=()=>{pulse(440,ctx.currentTime,.2,.025,true);pulse(440,ctx.currentTime+.35,.2,.025,true);};clearInterval(ring);sonner();ring=setInterval(sonner,2300);niveaux();};
-async function disponible(url){try{const r=await fetch(media(url),{method:'HEAD',cache:'no-store',signal:delaiAbort(6000)});return r.ok;}catch{return false;}}
+async function disponible(url){try{const r=await fetch(media(url),{method:'HEAD',cache:'no-store',signal:AbortSignal.timeout(6000)});return r.ok;}catch{return false;}}
 async function lireSuite(){if(!queue.length){joue=false;$('appel-phase').textContent='Liaison terminée';$('appel-etat').textContent='Raccrochez puis consultez vos téléphones.';niveaux();return;}const url=queue.shift();$('voix').src=media(url);$('voix').hidden=false;joue=true;$('appel-phase').textContent='Liaison en cours';niveaux();await $('voix').play().catch(()=>{$('appel-etat').textContent='Appuie sur Lecture pour continuer la liaison.';});}
 $('decrocher').onclick=async()=>{clearInterval(ring);const courant=nonce,p=data.jeu;$('decrocher').disabled=true;$('appel-etat').textContent='Connexion à la liaison…';queue=[];const principal=p.fin?.audio||p.appel?.url;if(principal&&await disponible(principal))queue.push(principal);else $('note-son').textContent='L’enregistrement de cet appel est encore à créer ou publier. Le déroulement reste indiqué à l’écran.';if(p.interruption?.url&&await disponible(p.interruption.url))queue.push(p.interruption.url);if(courant!==nonce)return;if(queue.length)await lireSuite();else{$('appel-phase').textContent='Enregistrement en préparation';$('appel-etat').textContent=p.fin?.texte||p.scene.texte;}};
 $('voix').addEventListener('ended',lireSuite);$('voix').addEventListener('error',()=>{$('appel-etat').textContent='La liaison est interrompue. Tu peux réessayer ou continuer avec les indications à l’écran.';joue=false;niveaux();});$('raccrocher').onclick=fermerAppel;$('appel-dialog').addEventListener('cancel',e=>{e.preventDefault();fermerAppel();});$('video').addEventListener('play',()=>{joue=true;niveaux();});$('video').addEventListener('pause',()=>{joue=false;niveaux();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)liaison.arreter();else if(cle||association)requete();});window.addEventListener('pagehide',()=>{liaison.arreter();clearTimeout(timer);clearTimeout(bruitTimer);fermerAppel();musiqueOriginale?.pause();ctx?.close();});
 try{const h=new URLSearchParams(location.hash.slice(1));if(h.has('partie')&&h.has('cle')){association={partie:h.get('partie'),cle:h.get('cle')};sessionStorage.setItem('sally-ecran-narratif',JSON.stringify(association));history.replaceState(null,'',location.pathname);requete();}else{const a=JSON.parse(sessionStorage.getItem('sally-ecran-narratif')||'null'),c=JSON.parse(localStorage.getItem(stock)||'null');if(c?.version===2&&typeof c.jeton==='string'&&jetonValide(c.jeton)){cle=c.jeton;modeCode=false;$('memoriser').checked=true;requete();}else if(c?.version===1&&typeof c.cle==='string'){cle=c.cle;modeCode=true;$('memoriser').checked=true;requete();}else if(c){try{localStorage.removeItem(stock);}catch(x){}}else if(a){association=a;requete();}}}catch{}
-try{installerSimulateur();}catch{/* Le parcours de connexion ne dépend pas du simulateur. */}
 })();
 
 
