@@ -471,7 +471,7 @@ body[data-phase=resultat] #resultat{border-top:1px solid var(--trait-liaison);pa
 .notifs-selection{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:4px 8px}
 .notifs-selection label{display:flex;gap:8px;align-items:center;min-height:44px;overflow-wrap:anywhere;letter-spacing:normal;text-transform:none}
 .notifs-selection label:has(input:disabled){opacity:.65}
-.notifs-selection input{min-height:0;width:19px;height:19px;margin:0;accent-color:#e4b782}
+.notifs-selection input{min-height:0;min-width:0;width:19px;height:19px;margin:0;accent-color:#e4b782}
 .notifs-actions,.notifs-tests{display:flex;flex-wrap:wrap;gap:8px}
 .notifs-tests{margin:0 0 10px;padding:0;list-style:none}
 .notifs-tests a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid #e6be8f55;border-radius:999px;background:#50372775;color:#ffe3c3;text-decoration:none}
