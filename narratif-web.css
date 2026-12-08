@@ -495,3 +495,5 @@ body[data-phase=resultat] #resultat{border-top:1px solid var(--trait-liaison);pa
 #salon-joueurs li{border:1px solid #e6be8f45;border-radius:999px;padding:2px 9px;color:#ffe2c3;font:14px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
 .salon-liens button{font-size:.86rem}
 @media(max-width:570px){.salon-grille{grid-template-columns:minmax(0,1fr)}}
+/* La régie surligne le seul bouton utile à l'étape en cours (les autres sont désactivés par le script). */
+#commencer:not(:disabled),#ouvrir:not(:disabled),#clore:not(:disabled),#suivant:not(:disabled){box-shadow:0 0 0 2px #e4b782,0 0 18px rgba(228,183,130,.55)}
