@@ -169,7 +169,7 @@ body[data-peur=extreme] #verrou-label{color:#f2b6ab}
 #pastilles i.allumee::after{opacity:1}
 
 /* Barre de jeu */
-.dock-original{position:relative;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr) minmax(116px,.5fr);gap:10px;padding:10px clamp(18px,2.6vw,34px) 12px;background:rgba(7,9,10,.82);border-top:1px solid var(--trait);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dock-original{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;padding:10px clamp(18px,2.6vw,34px) 12px;background:rgba(7,9,10,.82);border-top:1px solid var(--trait);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .dock-original>button,.dock-ambiance{border:1px solid var(--trait);border-radius:2px;background:rgba(241,232,214,.035)}
 .dock-original>button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;min-height:70px;padding:9px 18px;text-align:left}
 .dock-titre{font:clamp(18px,1.7vw,23px)/1.1 var(--titre)}
@@ -277,9 +277,8 @@ body[data-fin="2"] .scene h2,body[data-fin="4"] .scene h2{color:#f0c3ba}
  body[data-phase=accueil] .roster{bottom:auto}
  body[data-phase=accueil] .scene article{justify-content:flex-start}
  #pastilles{left:0;top:clamp(110px,18dvh,250px);bottom:auto;width:100%}
- .dock-original{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 14px 10px}
+ .dock-original{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 14px 10px}
  .dock-volume{bottom:calc(150px + env(safe-area-inset-bottom))}
- .dock-original>#appel{grid-column:1/-1}
  .dock-original>button{min-height:58px}
 }
 @media(max-width:600px){
@@ -507,3 +506,8 @@ body:not([data-phase=choix]) #clore,body:not([data-phase=choix]) .regle-forcer{d
 body[data-phase=accueil] #regie:not([hidden])~#plateau-narratif{display:none}
 .salon-presents{margin-top:6px}
 #invitation #regles-audio{margin:4px 0 14px}
+/* Son et ambiance regroupés (9 déc.) : un seul bouton dans le bas de l'écran, le reste dans sa fenêtre. */
+.dock-volume{width:min(400px,calc(100vw - 32px))}
+.dock-volume .son-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.dock-volume .son-actions button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;min-height:64px;padding:8px 12px;border:1px solid var(--trait);border-radius:2px;background:rgba(241,232,214,.035);text-align:left}
+.dock-volume .son-actions small{font:11px/1.3 var(--etiquette);letter-spacing:.1em;text-transform:uppercase;color:var(--papier-doux)}
