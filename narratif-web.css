@@ -515,3 +515,22 @@ body[data-phase=accueil] #regie:not([hidden])~#plateau-narratif{display:none}
 .dock-volume .son-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .dock-volume .son-actions button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;min-height:64px;padding:8px 12px;border:1px solid var(--trait);border-radius:2px;background:rgba(241,232,214,.035);text-align:left}
 .dock-volume .son-actions small{font:11px/1.3 var(--etiquette);letter-spacing:.1em;text-transform:uppercase;color:var(--papier-doux)}
+/* Toucher (9 déc.) : .visuel est peint sous la scène (z-index:-1), donc .scene interceptait les touchers destinés au bouton « Examiner l'image ». La scène laisse passer, ses enfants directs restent cliquables. */
+.scene{pointer-events:none}
+.scene>*{pointer-events:auto}
+
+/* Choix (9 déc.) : ce sont des informations, pas des boutons (le vote se fait sur les téléphones). À plat, sans carte ni relief, avec une légende. */
+body[data-phase=choix] #options p{border:0;border-left:3px solid var(--braise);border-radius:0;background:none;box-shadow:none;min-height:0;padding:10px 0 10px 4px;cursor:default;-webkit-user-select:none;user-select:none}
+body[data-phase=choix] #options::before{content:"Chacun choisit en secret sur son téléphone";font:12px/1.3 var(--etiquette);letter-spacing:.14em;text-transform:uppercase;color:var(--papier-doux)}
+
+/* Faux boutons (9 déc.) : ces éléments n'ont AUCUNE action mais avaient le style vitré des boutons. À plat : étiquette d'état, bilan du vote, noms autour de la table, bougies. */
+#plateau-narratif #phase{border:0;background:none;box-shadow:none;border-radius:0;padding:7px 0}
+#plateau-narratif #pastilles{border:0;background:none;box-shadow:none;border-radius:0}
+#plateau-narratif #resultat small{border:0;background:none;box-shadow:none;border-radius:0;padding:0}
+#plateau-narratif #joueurs span{background:none}
+
+/* Cibles tactiles (9 déc.) : au moins 44 px de haut pour un doigt (case « Forcer » : 26 px, lien « ancien plateau » : 13 px). */
+.case{min-height:44px}
+.bas a[href]{display:inline-flex;align-items:center;min-height:44px}
+/* Appui (9 déc.) : effet posé par JS (classe .appui) car :active est peu fiable sur iPad. */
+button.appui,summary.appui,a.appui,[role=tab].appui{transform:scale(.93)!important;filter:brightness(1.5)!important;box-shadow:0 0 0 2px rgba(255,232,190,.75)!important;transition:transform .06s,filter .06s,box-shadow .06s!important}

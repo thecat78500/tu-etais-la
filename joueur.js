@@ -447,3 +447,9 @@ garder();rendre();relire();
 if(android&&!installee&&'serviceWorker' in navigator)navigator.serviceWorker.register('joueur-sw.js',{scope:'./joueur'}).catch(()=>{});
 if(possible&&Notification.permission==='granted')abonner().then(()=>{majAlertes();vu();}).catch(()=>{});
 })();
+
+// Animation d'appui fiable (9 déc.) : sur iPad, :active n'est pas garanti. La classe « appui » est posée dès le toucher (pointerdown) et gardée 150 ms au moins, pour qu'un tap rapide se voie.
+(()=>{const T=new WeakMap(),cible=e=>e.target.closest?.('button,summary,a[href],[role=tab]');
+ document.addEventListener('pointerdown',e=>{const b=cible(e);if(!b||b.disabled)return;clearTimeout(T.get(b));b.classList.add('appui');b._t0=performance.now();},{passive:true});
+ const fin=()=>document.querySelectorAll('.appui').forEach(b=>{clearTimeout(T.get(b));T.set(b,setTimeout(()=>b.classList.remove('appui'),Math.max(0,150-(performance.now()-(b._t0||0)))));});
+ document.addEventListener('pointerup',fin,{passive:true});document.addEventListener('pointercancel',fin,{passive:true});})();
