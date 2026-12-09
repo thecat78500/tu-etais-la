@@ -497,9 +497,13 @@ body[data-phase=resultat] #resultat{border-top:1px solid var(--trait-liaison);pa
 /* La régie surligne le seul bouton utile à l'étape en cours (les autres sont désactivés par le script). */
 #commencer:not(:disabled),#ouvrir:not(:disabled),#clore:not(:disabled),#suivant:not(:disabled){box-shadow:0 0 0 2px #e4b782,0 0 18px rgba(228,183,130,.55)}
 /* Régie simplifiée (9 déc.) : une seule étape visible à la fois, le reste sous « Plus d'options ». */
-.commandes #creer:disabled,.commandes #ouvrir:disabled,.commandes #suivant:disabled{display:none}
+/* On masque selon la PHASE, pas selon :disabled : pendant l'envoi tout est désactivé et le bouton pressé ne doit pas disparaître. */
+body:not([data-phase=fin]):not([data-phase=hors-partie]) .commandes #creer,body:not([data-phase=discussion]) .commandes #ouvrir,body:not([data-phase=resultat]) .commandes #suivant{display:none}
 body:not([data-phase=choix]) #clore,body:not([data-phase=choix]) .regle-forcer{display:none}
-.commandes:has(#creer:disabled)>label{display:none}
+body:not([data-phase=fin]):not([data-phase=hors-partie]) .commandes>label{display:none}
+@keyframes attente{from{filter:brightness(1)}to{filter:brightness(1.4)}}
+body.en-cours .commandes button:disabled{opacity:.75;animation:attente .8s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){body.en-cours .commandes button:disabled{animation:none}}
 .plus-options{margin-top:18px;border-top:1px solid rgba(241,232,214,.14);padding-top:6px}
 .plus-options>summary{min-height:48px}
 .plus-options .commandes.secondaires{margin:6px 0 4px}
