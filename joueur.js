@@ -118,7 +118,7 @@ function appelRepris(){
 /* messages */
 function marquerLu(id){if(lus.has(id))return;lus.add(id);garder();const x=$('m-'+id)?.querySelector('.suite');if(x)x.hidden=false;majSecret();}
 function carte(m){
- const li=el('li',null,m.genre==='histoire'?'histoire':'regle');li.id='m-'+m.id;li.dataset.acte=m.acte;
+ const li=el('li',null,m.genre==='histoire'?'histoire':'regle');li.id='m-'+m.id;li.dataset.acte=m.acte;if(/un murmure passe sur la liaison/.test(m.texte))li.dataset.murmure='1';
  if(/^Fiche privée/.test(m.texte)){li.append(el('p','Ton secret est arrivé. Ouvre l’onglet Secret et garde le pouce.'));return li;}
  const url=m.texte.split(/\s+/).find(x=>x.startsWith(CAMERAS)),suite=el('div',null,'suite');suite.style.display='contents';
  if(m.media){const type={audio:'audio',video:'video',photo:'img'}[m.media.type];if(type){const n=el(type);n.src=new URL('.'+m.media.url,document.baseURI).href;if(type==='img')n.alt='Photo reçue';else{n.controls=true;n.preload=type==='video'?'metadata':'none';if(type==='video')n.playsInline=true;}suite.append(n);}}
@@ -144,6 +144,8 @@ function fil(){
  }
  // L’événement en cours reste sur « La nuit » ; le reste part au journal.
  for(const li of [...$('fil').children])if(Number(li.dataset.acte)<etat.jeu.acte)$('journal').append(li);
+  // Les murmures s’empilent : seul le dernier reste sur « La nuit », les précédents vont au journal.
+ for(const li of [...$('fil').querySelectorAll('[data-murmure]')].slice(0,-1))$('journal').append(li);
  $('journal-vide').hidden=$('journal').children.length>0;
  if(ajoute)requestAnimationFrame(()=>{$('fil').scrollTop=$('fil').scrollHeight;});
  premier=false;
