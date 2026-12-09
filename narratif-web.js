@@ -266,3 +266,11 @@ document.addEventListener('touchstart',()=>{},{passive:true});
  document.addEventListener('pointerdown',e=>{const b=cible(e);if(!b||b.disabled)return;clearTimeout(T.get(b));b.classList.add('appui');b._t0=performance.now();},{passive:true});
  const fin=()=>document.querySelectorAll('.appui').forEach(b=>{clearTimeout(T.get(b));T.set(b,setTimeout(()=>b.classList.remove('appui'),Math.max(0,150-(performance.now()-(b._t0||0)))));});
  document.addEventListener('pointerup',fin,{passive:true});document.addEventListener('pointercancel',fin,{passive:true});})();
+
+// Mise à jour automatique (9 déc.) : une app installée sur l'écran d'accueil garde l'ancienne page. À chaque retour au premier plan, on relit ecran.html sans cache ; si les versions du CSS/JS ont changé, la page se recharge (une seule tentative par version, pas de boucle).
+(()=>{const lire=t=>(t.match(/narratif-web\.(?:css|js)\?v=[\w-]+/g)||[]).sort().join(),
+ moi=lire([...document.querySelectorAll('link[href*="narratif-web.css"],script[src*="narratif-web.js"]')].map(e=>e.getAttribute('href')||e.getAttribute('src')).join(' '));
+ async function verifier(){if(document.hidden||!moi)return;try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;const neuve=lire(await r.text());
+  if(!neuve||neuve===moi||sessionStorage.getItem('maj-tentee')===neuve)return;sessionStorage.setItem('maj-tentee',neuve);
+  const u=new URL(location.href);u.searchParams.set('maj',Date.now());location.replace(u.href);}catch{}}
+ document.addEventListener('visibilitychange',verifier);setTimeout(verifier,4000);})();
