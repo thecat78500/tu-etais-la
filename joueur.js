@@ -135,7 +135,8 @@ function fil(){
  if(filDe!==partie){filDe=partie;vus=new Set();premier=true;$('fil').replaceChildren();$('journal').replaceChildren();}
  let appelant=null,ajoute=false;const nouveaux=[];
  for(const m of etat.moi.messages)if(!vus.has(m.id)){
-  vus.add(m.id);$('fil').append(carte(m));ajoute=true;
+  vus.add(m.id);if(/^Un nouvel événement commence\./.test(m.texte))continue; // même consigne que le titre : on ne la répète pas
+  $('fil').append(carte(m));ajoute=true;
   if(/^Fiche privée/.test(m.texte)&&!lus.has(m.id)){$('t-secret').classList.add('nouveau');$('t-secret').dataset.fiche=m.id;}
   if(premier)continue;
   if(m.indice&&!lus.has(m.id))nouveaux.push(m);
@@ -353,8 +354,6 @@ boutonActions.onclick=()=>{
 $('fermer-actions').onclick=()=>fermerActions();
 panneauActions.addEventListener('cancel',e=>{e.preventDefault();fermerActions();});
 panneauActions.addEventListener('click',e=>{if(e.target!==panneauActions)return;const b=panneauActions.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)fermerActions();});
-$('vers-secret').onclick=()=>{fermerActions(true);montrerOnglet(1);$('t-secret').focus({preventScroll:true});};
-$('vers-tablee').onclick=()=>{fermerActions(true);$('tablee').showModal();};
 
 /* réglages et tablée : on les repousse au doigt */
 const fermerPanneaux=()=>{loupe();fermerActions(true);for(const id of ['reglages','tablee'])if($(id).open)$(id).close();};
