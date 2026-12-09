@@ -156,7 +156,6 @@ $('terminer').onclick=()=>{if(confirm('Terminer cette partie ? Les camps ne sero
 {const b=$('plein-ecran'),el=$('plateau-narratif'),actuel=()=>document.fullscreenElement||document.webkitFullscreenElement,libelle=b.textContent,
  refus=()=>{b.textContent='Indisponible ici';setTimeout(()=>{b.textContent=libelle;},3500);},
  maj=()=>{b.textContent=actuel()?'Quitter le plein écran':libelle;};
- if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)b.hidden=true;
  b.onclick=()=>{const demander=el.requestFullscreen||el.webkitRequestFullscreen,sortir=document.exitFullscreen||document.webkitExitFullscreen;if(actuel()){sortir?.call(document);return;}if(!demander){refus();return;}try{Promise.resolve(demander.call(el)).catch(refus);}catch{refus();}};
  document.addEventListener('fullscreenchange',maj);document.addEventListener('webkitfullscreenchange',maj);}
 // Réemploi des sons du plateau.js existant : même drone et mêmes huit bruitages.
