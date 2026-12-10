@@ -98,7 +98,7 @@ main{padding:0 42px}
 .plateau-commandes{display:flex;align-items:center;gap:10px}
 #phase{margin-right:8px;font:13px/1.35 var(--etiquette);font-weight:400;letter-spacing:.14em;text-transform:uppercase;text-align:right;color:var(--papier);max-width:40vw}
 #phase::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--braise-vive);box-shadow:0 0 12px 2px rgba(246,205,140,.7)}
-#ouvrir-regie,#plein-ecran{font:12px var(--etiquette);letter-spacing:.16em;text-transform:uppercase}
+#ouvrir-regie,#plein-ecran,#ouvrir-regles{font:12px var(--etiquette);letter-spacing:.16em;text-transform:uppercase}
 #plein-ecran{border-color:transparent;color:var(--papier-doux)}
 
 /* Colonne du récit */
@@ -541,3 +541,10 @@ button.appui,summary.appui,a.appui,[role=tab].appui{transform:scale(.93)!importa
 #photo-dialog>header h2{font-size:20px}
 #photo-dialog>header button{pointer-events:auto;min-height:44px;padding:0 18px;background:rgba(20,22,22,.85)}
 #photo-dialog img{display:block;width:100%;height:100%;max-height:none;object-fit:contain}
+#regles-dialog{width:min(660px,92vw);padding:28px max(24px,4vw)}
+#regles-dialog h2{font-size:34px;line-height:1.15;margin:0 0 10px}
+#regles-dialog h3{margin:18px 0 6px;font:22px var(--titre)}
+#regles-dialog p,#regles-dialog li{font-size:19px;line-height:1.45;color:var(--papier);margin:8px 0}
+#regles-dialog ol{margin:0;padding-left:1.4em}
+#regles-dialog li{margin:4px 0}
+#regles-compris{width:100%;min-height:52px;margin-top:18px;font-size:19px}
