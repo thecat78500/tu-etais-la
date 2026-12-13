@@ -135,7 +135,7 @@ function fil(){
  if(filDe!==partie){filDe=partie;vus=new Set();premier=true;$('fil').replaceChildren();$('journal').replaceChildren();}
  let appelant=null,ajoute=false;const nouveaux=[];
  for(const m of etat.moi.messages)if(!vus.has(m.id)){
-  vus.add(m.id);if(/^Un nouvel événement commence\./.test(m.texte))continue; // même consigne que le titre : on ne la répète pas
+  vus.add(m.id);if(/^(Un nouvel événement|Une nouvelle manche) commence\./.test(m.texte))continue; // même consigne que le titre : on ne la répète pas
   $('fil').append(carte(m));ajoute=true;
   if(/^Fiche privée/.test(m.texte)&&!lus.has(m.id)){$('t-secret').classList.add('nouveau');$('t-secret').dataset.fiche=m.id;}
   if(premier)continue;
@@ -276,7 +276,7 @@ function rendre(){
  $('autre-partie-fin').classList.toggle('ambre',!!terminee);
  majAlertes();
  $('pas').replaceChildren(...[0,1,2,3,4].map(i=>el('li','',!accueil&&i<=jeu.acte?'fait':'')));
- $('acte').textContent=terminee?'La liaison se referme':accueil?'Avant le premier appel':'Événement '+(jeu.acte+1)+' sur 5';
+ $('acte').textContent=terminee?'La liaison se referme':accueil?'Avant le premier appel':'Manche '+(jeu.acte+1)+' sur 5';
  $('titre').textContent=terminee?'Cette partie est terminée.':accueil?'La maison vous attend.':jeu.titre;
  const attend=jeu.phase==='choix'&&!!moi.choix&&!terminee;
  $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table : raconte, cache ou mens.':'Écoute l’iPad, puis reçois ton indice.',choix:moi.choix?'Choix scellé. Tu peux encore changer.':moi.indiceRecu?'Vote en secret.':'Reçois ton indice pour voter.',resultat:'La maison réagit. Regardez ensemble l’iPad.'}[jeu.phase]||'';
