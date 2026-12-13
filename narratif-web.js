@@ -283,7 +283,7 @@ document.getElementById('regles-dialog')?.addEventListener('close',()=>{try{loca
 const intro=document.getElementById('intro-dialog'),film=document.getElementById('intro-video'),lancer=document.getElementById('intro-lancer');
 if(intro){
   const appel=document.getElementById('intro-appel'),voix=document.getElementById('intro-voix'),etat=document.getElementById('ia-etat'),texte=document.getElementById('ia-texte'),question=document.getElementById('ia-question'),repondre=document.getElementById('ia-repondre');
-  const PARTIES=['assets/intro-1.mp4','assets/intro-2.mp4'];
+  const PARTIES=['assets/intro-1.mp4?v=2','assets/intro-2.mp4?v=2'];
   // Voix d'essai : (début, fin, phrase) en secondes du fichier, qui commence par 0,4 s de silence. À refaire avec la vraie voix.
   const SOUS_TITRES=[[.7,2.8,'C’est Sally… Vous m’entendez ?'],[3.3,4.9,'Je suis de l’autre côté.']];
   let partie=0,ctx=null,sonnerie=null;
