@@ -282,7 +282,7 @@ document.getElementById('regles-dialog')?.addEventListener('close',()=>{try{loca
 /* Introduction : vidéo en deux parties, avec au milieu un vrai appel de Sally à décrocher. L'iPad exige un appui pour jouer avec le son. */
 const intro=document.getElementById('intro-dialog'),film=document.getElementById('intro-video'),lancer=document.getElementById('intro-lancer');
 if(intro){
-  const appel=document.getElementById('intro-appel'),voix=document.getElementById('intro-voix'),etat=document.getElementById('ia-etat'),texte=document.getElementById('ia-texte'),question=document.getElementById('ia-question'),repondre=document.getElementById('ia-repondre');
+  const appel=document.getElementById('intro-appel'),voix=document.getElementById('intro-voix'),etat=document.getElementById('ia-etat'),texte=document.getElementById('ia-texte'),repondre=document.getElementById('ia-repondre');
   const PARTIES=['assets/intro-1.mp4?v=3','assets/intro-2.mp4?v=3'];
   // Voix d'essai : (début, fin, phrase) en secondes du fichier, qui commence par 0,4 s de silence. À refaire avec la vraie voix.
   const SOUS_TITRES=[[.7,2.8,'C’est Sally… Vous m’entendez ?'],[3.3,4.9,'Je suis de l’autre côté.']];
@@ -290,7 +290,7 @@ if(intro){
   const sonner=()=>{const t=ctx.currentTime;[0,.55].forEach(d=>[440,480].forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.08,t+d+.03);g.gain.setValueAtTime(.08,t+d+.4);g.gain.linearRampToValueAtTime(0,t+d+.45);o.connect(g);g.connect(ctx.destination);o.start(t+d);o.stop(t+d+.5);}));};
   const arreterSonnerie=()=>{clearInterval(sonnerie);sonnerie=null;};
   function appeler(){
-    appel.hidden=false;appel.dataset.phase='sonne';etat.textContent='Appel entrant';texte.textContent='';question.hidden=true;
+    appel.hidden=false;appel.dataset.phase='sonne';etat.textContent='Appel entrant';texte.textContent='';
     ctx?.resume();sonner();sonnerie=setInterval(sonner,2600);try{navigator.vibrate?.([300,150,300]);}catch{}
   }
   function suite(){
@@ -303,7 +303,7 @@ if(intro){
   film.addEventListener('ended',()=>{if(partie===0)appeler();else intro.close();});
   repondre.addEventListener('click',()=>{arreterSonnerie();appel.dataset.phase='en-ligne';etat.textContent='En ligne';voix.play().catch(()=>{});});
   voix.addEventListener('timeupdate',()=>{const c=SOUS_TITRES.find(([a,b])=>voix.currentTime>=a&&voix.currentTime<=b);texte.textContent=c?c[2]:'';});
-  voix.addEventListener('ended',()=>{appel.dataset.phase='termine';etat.textContent='Appel terminé';texte.textContent='';question.hidden=false;setTimeout(suite,4200);});
+  voix.addEventListener('ended',()=>{appel.dataset.phase='termine';etat.textContent='Appel terminé';texte.textContent='';setTimeout(suite,2800);});
   intro.addEventListener('close',()=>{
     arreterSonnerie();voix.pause();voix.currentTime=0;appel.hidden=true;appel.dataset.phase='';partie=0;
     film.pause();film.src=PARTIES[0];lancer.textContent='Lancer l’introduction';lancer.hidden=false;
