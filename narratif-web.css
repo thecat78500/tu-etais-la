@@ -533,7 +533,8 @@ body[data-phase=choix] #options::before{content:"Chacun choisit en secret sur so
 .case{min-height:44px}
 .bas a[href]{display:inline-flex;align-items:center;min-height:44px}
 /* Appui (9 déc.) : effet posé par JS (classe .appui) car :active est peu fiable sur iPad. */
-button.appui,summary.appui,a.appui,[role=tab].appui{transform:scale(.93)!important;filter:brightness(1.5)!important;box-shadow:0 0 0 2px rgba(255,232,190,.75)!important;transition:transform .06s,filter .06s,box-shadow .06s!important}
+/* Jamais de transform ici : ce qui rétrécit sous le doigt peut perdre le clic (« Plus d'options », « Passer »). */
+button.appui,summary.appui,a.appui,[role=tab].appui{filter:brightness(1.5)!important;box-shadow:0 0 0 2px rgba(255,232,190,.75)!important;transition:transform .06s,filter .06s,box-shadow .06s!important}
 /* Photo en plein cadre (9 déc.) : « Examiner l'image » occupait une boîte de 900 px ; elle remplit maintenant tout l'écran, le bouton Fermer flotte en haut à droite. */
 #photo-dialog{position:fixed;inset:0;width:100vw;width:100dvw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;overflow:hidden}
 #photo-dialog[open]{display:block}

@@ -265,7 +265,8 @@ button .ico{flex-shrink:0}
 #aide-installation{padding:0 0 11px;color:#eddbca;font-size:.94rem}
 #aide-installation p{margin:4px 0 9px}
 #autre-partie-fin{margin:8px 0}
-button.appui,summary.appui,a.appui,[role=tab].appui{transform:scale(.93)!important;filter:brightness(1.5)!important;box-shadow:0 0 0 2px rgba(255,232,190,.75)!important;transition:transform .06s,filter .06s,box-shadow .06s!important}
+/* Jamais de transform ici : ce qui rétrécit sous le doigt peut perdre le clic (« Plus d'options », « Passer »). */
+button.appui,summary.appui,a.appui,[role=tab].appui{filter:brightness(1.5)!important;box-shadow:0 0 0 2px rgba(255,232,190,.75)!important;transition:transform .06s,filter .06s,box-shadow .06s!important}
 /* La maison, visible et centrée, tant que la porte est inconnue. */
 body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 /* Verre liquide : un seul matériau pour les surfaces du téléphone. */
