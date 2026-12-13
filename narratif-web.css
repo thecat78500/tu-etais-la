@@ -548,3 +548,30 @@ button.appui,summary.appui,a.appui,[role=tab].appui{transform:scale(.93)!importa
 #regles-dialog ol{margin:0;padding-left:1.4em}
 #regles-dialog li{margin:4px 0}
 #regles-compris{width:100%;min-height:52px;margin-top:18px;font-size:19px}
+
+/* Introduction vidéo */
+#intro-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:#000;overflow:hidden}
+#intro-dialog[open]{display:flex;flex-direction:column}
+#intro-video{flex:1;min-height:0;width:100%;object-fit:contain}
+.intro-boutons{position:relative;z-index:2;display:flex;justify-content:center;gap:16px;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+#intro-dialog button{min-height:52px;padding:0 28px;font-size:19px}
+#intro-dialog [hidden]{display:none}
+#intro-appel{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 24px 110px;background:radial-gradient(70% 60% at 50% 38%,rgba(217,163,91,.16),#050607 72%);text-align:center;color:var(--papier)}
+#intro-appel[hidden]{display:none}
+.ia-visage{display:block;width:clamp(120px,22vmin,200px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid var(--braise)}
+.ia-visage img{display:block;width:100%;height:100%;object-fit:cover}
+#intro-appel h2{margin:6px 0 0;font:400 clamp(44px,8vmin,72px)/1 var(--titre)}
+#ia-etat{margin:0;font:400 15px/1 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--braise)}
+#ia-texte{min-height:1.6em;margin:8px 0 0;font:italic 400 clamp(20px,3.2vmin,30px)/1.4 var(--titre)}
+#ia-question{margin:18px 0 0;font:italic 400 clamp(26px,4.4vmin,40px)/1.3 var(--titre)}
+#ia-repondre{min-height:68px;min-width:min(300px,70vw);margin-top:26px;border-radius:999px;border:2px solid rgba(170,230,175,.5);background:rgba(72,140,82,.55);color:var(--papier);font:400 26px var(--titre)}
+#intro-appel[data-phase="termine"] #ia-repondre,#intro-appel[data-phase="en-ligne"] #ia-repondre{display:none}
+@media (prefers-reduced-motion:no-preference){
+ @keyframes iaOnde{0%{box-shadow:0 0 0 0 rgba(217,163,91,.5)}100%{box-shadow:0 0 0 46px rgba(217,163,91,0)}}
+ @keyframes iaApparait{from{opacity:0}to{opacity:1}}
+ @keyframes iaSouffle{50%{transform:scale(1.04)}}
+ #intro-appel[data-phase="sonne"] .ia-visage{animation:iaOnde 1.3s ease-out infinite}
+ #intro-appel[data-phase="en-ligne"] .ia-visage{animation:iaOnde 3s ease-out infinite}
+ #ia-question{animation:iaApparait 1.4s ease both}
+ #ia-repondre{animation:iaSouffle 1.5s ease-in-out infinite}
+}

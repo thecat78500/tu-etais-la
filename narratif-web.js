@@ -274,7 +274,39 @@ document.addEventListener('touchstart',()=>{},{passive:true});
   const u=new URL(location.href);u.searchParams.set('maj',Date.now());location.replace(u.href);}catch{}}
  document.addEventListener('visibilitychange',verifier);setTimeout(verifier,4000);})();
 /* Accueil : principe et but, montrés une fois par partie ; le bouton Règles les rouvre. */
-function montrerRegles(code){const d=document.getElementById('regles-dialog');if(!d||d.open||d.dataset.code===code)return;let vu='';try{vu=localStorage.getItem('regles-vues');}catch{}d.dataset.code=code;if(vu!==code)d.showModal();}
+function montrerRegles(code){const d=document.getElementById('regles-dialog');if(!d||d.open||d.dataset.code===code)return;let vu='';try{vu=localStorage.getItem('regles-vues');}catch{}d.dataset.code=code;if(vu!==code)document.getElementById('intro-dialog').showModal();}
 document.getElementById('ouvrir-regles')?.addEventListener('click',()=>document.getElementById('regles-dialog').showModal());
 document.getElementById('regles-compris')?.addEventListener('click',()=>document.getElementById('regles-dialog').close());
 document.getElementById('regles-dialog')?.addEventListener('close',()=>{try{localStorage.setItem('regles-vues',document.getElementById('regles-dialog').dataset.code||'');}catch{}});
+
+/* Introduction : vidéo en deux parties, avec au milieu un vrai appel de Sally à décrocher. L'iPad exige un appui pour jouer avec le son. */
+const intro=document.getElementById('intro-dialog'),film=document.getElementById('intro-video'),lancer=document.getElementById('intro-lancer');
+if(intro){
+  const appel=document.getElementById('intro-appel'),voix=document.getElementById('intro-voix'),etat=document.getElementById('ia-etat'),texte=document.getElementById('ia-texte'),question=document.getElementById('ia-question'),repondre=document.getElementById('ia-repondre');
+  const PARTIES=['assets/intro-1.mp4','assets/intro-2.mp4'];
+  // Voix d'essai : (début, fin, phrase) en secondes du fichier, qui commence par 0,4 s de silence. À refaire avec la vraie voix.
+  const SOUS_TITRES=[[.7,2.8,'C’est Sally… Vous m’entendez ?'],[3.3,4.9,'Je suis de l’autre côté.']];
+  let partie=0,ctx=null,sonnerie=null;
+  const sonner=()=>{const t=ctx.currentTime;[0,.55].forEach(d=>[440,480].forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.08,t+d+.03);g.gain.setValueAtTime(.08,t+d+.4);g.gain.linearRampToValueAtTime(0,t+d+.45);o.connect(g);g.connect(ctx.destination);o.start(t+d);o.stop(t+d+.5);}));};
+  const arreterSonnerie=()=>{clearInterval(sonnerie);sonnerie=null;};
+  function appeler(){
+    appel.hidden=false;appel.dataset.phase='sonne';etat.textContent='Appel entrant';texte.textContent='';question.hidden=true;
+    ctx?.resume();sonner();sonnerie=setInterval(sonner,2600);try{navigator.vibrate?.([300,150,300]);}catch{}
+  }
+  function suite(){
+    if(!intro.open||appel.dataset.phase!=='termine')return;
+    appel.hidden=true;partie=1;film.src=PARTIES[1];
+    film.play().catch(()=>{lancer.textContent='Continuer';lancer.hidden=false;});
+  }
+  lancer.addEventListener('click',()=>{lancer.hidden=true;ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();film.play().catch(()=>{lancer.hidden=false;});});
+  document.getElementById('intro-passer').addEventListener('click',()=>intro.close());
+  film.addEventListener('ended',()=>{if(partie===0)appeler();else intro.close();});
+  repondre.addEventListener('click',()=>{arreterSonnerie();appel.dataset.phase='en-ligne';etat.textContent='En ligne';voix.play().catch(()=>{});});
+  voix.addEventListener('timeupdate',()=>{const c=SOUS_TITRES.find(([a,b])=>voix.currentTime>=a&&voix.currentTime<=b);texte.textContent=c?c[2]:'';});
+  voix.addEventListener('ended',()=>{appel.dataset.phase='termine';etat.textContent='Appel terminé';texte.textContent='';question.hidden=false;setTimeout(suite,4200);});
+  intro.addEventListener('close',()=>{
+    arreterSonnerie();voix.pause();voix.currentTime=0;appel.hidden=true;appel.dataset.phase='';partie=0;
+    film.pause();film.src=PARTIES[0];lancer.textContent='Lancer l’introduction';lancer.hidden=false;
+    document.getElementById('regles-dialog').showModal();
+  });
+}
