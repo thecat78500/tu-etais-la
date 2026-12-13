@@ -19,14 +19,36 @@ function decorer(p,code){
   4:[[T+'manche-5-'+(danger?'danger':'calme')+'.mp4',porte],danger?'La protection cède. Qui est derrière la porte ?':'Une voix demande à entrer.']}[p.acte];
  if(plan)jouerTransition(...plan);
 }
+window.regleManche=f=>regleManche(f); // appelée aussi par le code des règles, hors de ce bloc
+let transitionPrevue=false; // la carte de règle attend que la vidéo soit passée
 async function jouerTransition(chemins,legende){
+ transitionPrevue=true;
  let src='';for(const c of chemins)if(c&&await disponible(c)){src=media(c);break;}
- if(!src)return;$('transition')?.remove();
+ if(!src){transitionPrevue=false;regleManche();return;}$('transition')?.remove();
  const d=document.createElement('dialog'),v=document.createElement('video'),b=node('Passer','button');d.id='transition';d.setAttribute('aria-label',legende);
- const fermer=()=>{v.pause();d.remove();};
+ const fermer=()=>{v.pause();d.remove();transitionPrevue=false;regleManche();};
  v.src=src;v.playsInline=true;v.onended=()=>setTimeout(fermer,1200);v.onerror=fermer;b.type='button';b.onclick=fermer;d.addEventListener('cancel',e=>{e.preventDefault();fermer();});
  d.append(v,node(legende),b);document.body.append(d);d.showModal();
  v.play().catch(()=>{v.muted=true;v.play().catch(fermer);});
+}
+/* La règle de chaque manche : la question à se poser et ce que fait chaque choix (ordre : agir, protéger, attendre). */
+const REGLES_MANCHES=[
+ ['Est-ce bien Sally qui vous parle ?','Si c’est elle, elle se rapproche. Sinon, quelque chose en profite.','Si c’était une imitation, elle s’éloigne. Si c’était Sally, elle vous perd.','Vous saurez si c’était elle, mais vous n’avancez pas.'],
+ ['Sally peut-elle s’approcher sans danger ?','Elle se rapproche. Si quelqu’un rôde, il se rapproche aussi.','Elle évite le danger. S’il n’y en avait pas, elle s’éloigne pour rien.','Vous vérifiez que c’est la bonne porte, sans avancer.'],
+ ['Les coups viennent-ils vraiment de Sally ?','Si c’est elle, elle vous repère. Sinon, vous aidez ce qui frappe.','Si ce n’est pas elle, la chose s’éloigne. Si c’est elle, Sally recule.','Vous saurez d’où ils viennent, mais elle n’avance pas.'],
+ ['Faut-il desserrer le verrou ?','Sally se rapproche. S’il y a quelqu’un près de la porte, il pousse aussi.','La porte résiste. S’il n’y avait personne, Sally s’éloigne pour rien.','Rien ne change : vous regardez seulement le verrou.'],
+ ['Qui est derrière la porte ?','Sally revient… ou autre chose entre à sa place.','Plus rien ne passe, Sally non plus. Trop tard si le verrou a déjà cédé.','Vous demandez qui est là, sans ouvrir. La liaison peut s’éteindre.']
+];
+function regleManche(forcer){
+ const j=data?.jeu,code=data?.partie?.code;if(transitionPrevue||!j||!code||j.arretee||j.phase!=='discussion'||vueRegie||regieOuverte||document.querySelector('dialog[open]'))return;
+ const cle=code+':'+j.acte;let vu='';try{vu=sessionStorage.getItem('manche-vue');}catch{}
+ if(!forcer&&vu===cle)return;try{sessionStorage.setItem('manche-vue',cle);}catch{}
+ const [question,...effets]=REGLES_MANCHES[j.acte],d=document.createElement('dialog'),liste=document.createElement('dl'),ok=node('J’ai compris','button'),jeu=node('Règles du jeu','button');
+ d.id='manche-dialog';d.className='dossier-dialog';d.setAttribute('aria-label','Règle de la manche');
+ Object.values(j.scene.actions).forEach((nom,i)=>liste.append(node(nom,'dt'),node(effets[i],'dd')));
+ ok.type=jeu.type='button';ok.onclick=()=>d.close();jeu.onclick=()=>{d.close();$('regles-dialog').showModal();};d.onclose=()=>d.remove();
+ d.append(node('MANCHE '+(j.acte+1)+' SUR 5'),node(question,'h2'),liste,node('Lisez votre indice sur le téléphone et discutez. Ensuite, touchez « Régie » en haut à droite, puis « Ouvrir les choix secrets ».'),ok,jeu);
+ document.body.append(d);d.showModal();
 }
 const hex=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('');
 const node=(t,tag='p')=>{const n=document.createElement(tag);n.textContent=t;return n;};
@@ -52,7 +74,7 @@ function atmosphere(p){
  const zone=$('pastilles'),n=p.joueurs.length;zone.hidden=p.phase!=='choix';
  if(!zone.hidden){if(zone.children.length!==n)zone.replaceChildren(...p.joueurs.map(()=>document.createElement('i')));[...zone.children].forEach((e,i)=>e.classList.toggle('allumee',i<p.recus));zone.setAttribute('role','img');zone.setAttribute('aria-label',p.recus+' réponse'+(p.recus>1?'s':'')+' sur '+n);}
 }
-function rendre(){synchroniserDirect();const p=data.jeu,partie=data.partie;const enJeu=!!p&&p.phase!=='accueil'&&!p.arretee;document.body.classList.toggle('partie-ouverte',enJeu&&!regieOuverte);document.body.classList.toggle('regie-affichee',!!p&&regieOuverte&&!!cle);document.body.dataset.phase=p?.phase||'hors-partie';$('retour-plateau').hidden=!enJeu;$('ouvrir-regie').hidden=!cle;$('acces').hidden=!!(cle||association);$('regie').hidden=!cle;$('plateau-narratif').hidden=!p;rendreNotifications();if(!p){$('invitation').hidden=true;$('aide-regie').textContent='Choisis le nombre de joueurs et crée une partie.';return;}if(!p.arretee)montrerRegles(partie.code);
+function rendre(){synchroniserDirect();const p=data.jeu,partie=data.partie;const enJeu=!!p&&p.phase!=='accueil'&&!p.arretee;document.body.classList.toggle('partie-ouverte',enJeu&&!regieOuverte);document.body.classList.toggle('regie-affichee',!!p&&regieOuverte&&!!cle);document.body.dataset.phase=p?.phase||'hors-partie';$('retour-plateau').hidden=!enJeu;$('ouvrir-regie').hidden=!cle;$('acces').hidden=!!(cle||association);$('regie').hidden=!cle;$('plateau-narratif').hidden=!p;rendreNotifications();if(!p){$('invitation').hidden=true;$('aide-regie').textContent='Choisis le nombre de joueurs et crée une partie.';return;}if(!p.arretee)montrerRegles(partie.code);setTimeout(regleManche,0);
  $('code-partie').textContent='PARTIE '+partie.code;$('phase').textContent=(p.arretee?'Partie arrêtée':phases[p.phase])+(p.phase==='choix'?' · '+p.recus+'/'+partie.nombre_joueurs+' réponses':'');$('numero').textContent=p.phase==='accueil'?'AVANT LE PREMIER APPEL':p.phase==='fin'?'LA LIAISON SE REFERME':'MANCHE '+(p.acte+1)+' / 5';$('titre').textContent=p.arretee?'La partie est arrêtée.':p.fin?.titre|| (p.phase==='accueil'?'La maison vous attend.':p.scene.titre);$('situation').textContent=p.arretee?'Tu peux préparer une nouvelle partie avec les mêmes personnes.':p.fin?.texte||(p.phase==='accueil'?'Chaque invité entre avec son téléphone grâce au lien ou au QR code. L’organisateur lance la première manche lorsque tout le monde est inscrit.':p.scene.texte);$('risque').textContent=p.phase==='accueil'||p.phase==='fin'?'':p.scene.enjeu;
  decorer(p,partie.code);document.body.classList.toggle('porte-connue',p.phase!=='accueil'&&p.acte>0);const image=media(p.fin?.image||(p.phase==='accueil'?'/assets/decor-maison.webp':DECORS[p.acte]));if($('scene-photo').getAttribute('src')!==image)$('scene-photo').src=image;$('scene-photo').alt='Illustration : '+(p.fin?.titre||p.scene.titre);const stamp=partie.code+':'+p.acte+':'+p.phase;const video=p.fin?.video||videosEtat[stamp];$('archive').hidden=$('bibliotheque').hidden=!video;if(video&&$('video').getAttribute('src')!==media(video)){$('video').pause();$('video').src=media(video);$('archive').open=false;}$('video-titre').textContent=p.fin?'Voir la conclusion':'La porte maintenant';
  $('progression-evenements').replaceChildren(...['I','II','III','IV','V'].map((t,i)=>{const li=node(t,'li');li.className=p.phase==='accueil'?'':p.phase==='fin'||i<p.acte?'termine':i===p.acte?'courant':'';li.setAttribute('aria-label','Manche '+(i+1)+(li.className==='termine'?' terminée':li.className==='courant'?' en cours':' à venir'));return li;}));$('trace-photo').textContent=p.fin?.texte||(p.acte===0?'Une trace de cette nuit. Elle ne dit pas encore où est Sally.':p.acte<3?'La porte derrière le panneau.':'La porte derrière le panneau. Vos décisions peuvent ramener Sally… ou ouvrir le passage à une autre présence.');
@@ -302,9 +324,9 @@ document.addEventListener('touchstart',()=>{},{passive:true});
  document.addEventListener('visibilitychange',verifier);setTimeout(verifier,4000);})();
 /* Accueil : principe et but, montrés une fois par partie ; le bouton Règles les rouvre. */
 function montrerRegles(code){const d=document.getElementById('regles-dialog');if(!d||d.open||d.dataset.code===code)return;let vu='';try{vu=localStorage.getItem('regles-vues');}catch{}d.dataset.code=code;if(vu!==code)document.getElementById('intro-dialog').showModal();}
-document.getElementById('ouvrir-regles')?.addEventListener('click',()=>document.getElementById('regles-dialog').showModal());
+document.getElementById('ouvrir-regles')?.addEventListener('click',()=>{window.regleManche?.(true);if(!document.querySelector('dialog[open]'))document.getElementById('regles-dialog').showModal();});
 document.getElementById('regles-compris')?.addEventListener('click',()=>document.getElementById('regles-dialog').close());
-document.getElementById('regles-dialog')?.addEventListener('close',()=>{try{localStorage.setItem('regles-vues',document.getElementById('regles-dialog').dataset.code||'');}catch{}});
+document.getElementById('regles-dialog')?.addEventListener('close',()=>{setTimeout(()=>window.regleManche?.(),0);try{localStorage.setItem('regles-vues',document.getElementById('regles-dialog').dataset.code||'');}catch{}});
 
 /* Introduction : vidéo en deux parties, avec au milieu un vrai appel de Sally à décrocher. L'iPad exige un appui pour jouer avec le son. */
 const intro=document.getElementById('intro-dialog'),film=document.getElementById('intro-video'),lancer=document.getElementById('intro-lancer');
