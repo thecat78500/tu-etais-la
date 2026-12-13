@@ -1,5 +1,5 @@
 /* Tu étais là — « La porte ». La pièce occupe tout l'écran, la lampe tremble, le texte sort du noir à droite. */
-:root{color-scheme:dark;--nuit:#07090a;--encre:#0a0c0d;--papier:#f1e8d6;--papier-doux:#b7af9e;--braise:#d9a35b;--braise-vive:#f6cd8c;--rouille:#cc8a76;--froid:#bfe6dc;--sang:#a8362a;--trait:rgba(241,232,214,.15);--titre:'IM Fell English','Iowan Old Style','Palatino Linotype',Georgia,serif;--texte:'Spectral','Iowan Old Style',Georgia,serif;--etiquette:'Courier Prime','Courier New',monospace;--peur:0;--proche:0;--porte:url(assets/preuves/affaire-01/reserve-porte-video-v2.webp)}
+:root{color-scheme:dark;--nuit:#07090a;--encre:#0a0c0d;--papier:#f1e8d6;--papier-doux:#b7af9e;--braise:#d9a35b;--braise-vive:#f6cd8c;--rouille:#cc8a76;--froid:#bfe6dc;--sang:#a8362a;--trait:rgba(241,232,214,.15);--titre:'IM Fell English','Iowan Old Style','Palatino Linotype',Georgia,serif;--texte:'Spectral','Iowan Old Style',Georgia,serif;--etiquette:'Courier Prime','Courier New',monospace;--peur:0;--proche:0;--porte:url(assets/decor-maison.webp)}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--nuit)}
@@ -573,3 +573,6 @@ button.appui,summary.appui,a.appui,[role=tab].appui{transform:scale(.93)!importa
  #intro-appel[data-phase="en-ligne"] .ia-visage{animation:iaOnde 3s ease-out infinite}
  #ia-repondre{animation:iaSouffle 1.5s ease-in-out infinite}
 }
+
+body.porte-connue{--porte:url(assets/preuves/affaire-01/reserve-porte-video-v2.webp)}
+body:not(.porte-connue) #scene-photo{object-position:100% 50%}

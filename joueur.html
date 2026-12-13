@@ -16,7 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
-:root{color-scheme:dark;--nuit:#000;--surface:rgba(10,13,14,.72);--verre:rgba(16,21,22,.36);--trait:rgba(255,255,255,.16);--plein:#0e1213;--papier:#f1e8d6;--doux:#c3b9a5;--braise:#d9a35b;--froid:#a9ded4;--titre:"IM Fell English",Georgia,serif;--texte:Spectral,Georgia,serif;--machine:"Courier Prime",monospace;--porte:url(assets/preuves/affaire-01/reserve-porte-video-v2.webp);--flou:blur(16px) saturate(170%);--reflet:radial-gradient(120% 90% at 18% -20%,rgba(255,255,255,.26),transparent 52%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.025) 48%,rgba(255,255,255,.07));--relief:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 28px -8px rgba(0,0,0,.7)}
+:root{color-scheme:dark;--nuit:#000;--surface:rgba(10,13,14,.72);--verre:rgba(16,21,22,.36);--trait:rgba(255,255,255,.16);--plein:#0e1213;--papier:#f1e8d6;--doux:#c3b9a5;--braise:#d9a35b;--froid:#a9ded4;--titre:"IM Fell English",Georgia,serif;--texte:Spectral,Georgia,serif;--machine:"Courier Prime",monospace;--porte:url(assets/decor-maison.webp);--flou:blur(16px) saturate(170%);--reflet:radial-gradient(120% 90% at 18% -20%,rgba(255,255,255,.26),transparent 52%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.025) 48%,rgba(255,255,255,.07));--relief:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 28px -8px rgba(0,0,0,.7)}
+body.porte-connue{--porte:url(assets/preuves/affaire-01/reserve-porte-video-v2.webp)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:var(--nuit);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
@@ -24,7 +25,7 @@ body{margin:0;height:100dvh;overflow:hidden;color:var(--papier);font:17px/1.5 va
 /* le décor : la même pièce, recadrée selon le moment. Identique pour tous les camps. */
 #decor{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 #decor::before{content:"";position:absolute;inset:-6%;background:var(--porte) 45% 20%/cover;transition:transform 1.6s cubic-bezier(.2,.7,.2,1),opacity 1.2s;opacity:.7}
-#decor::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 12%,transparent,rgba(7,9,10,.75) 75%),linear-gradient(180deg,rgba(0,0,0,.35),#000 66%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+#decor::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 12%,transparent,rgba(7,9,10,.75) 75%),linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.74) 72%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 body[data-moment=choix] #decor::before{transform:scale(1.4);opacity:.4}
 body[data-moment=discussion] #decor::before{transform:scale(1.25) translateX(8%);opacity:.5}
 body[data-moment=resultat] #decor::before,body[data-moment=fin] #decor::before{transform:scale(1.08) translateX(-4%)}
@@ -265,9 +266,17 @@ button .ico{flex-shrink:0}
 #aide-installation p{margin:4px 0 9px}
 #autre-partie-fin{margin:8px 0}
 button.appui,summary.appui,a.appui,[role=tab].appui{transform:scale(.93)!important;filter:brightness(1.5)!important;box-shadow:0 0 0 2px rgba(255,232,190,.75)!important;transition:transform .06s,filter .06s,box-shadow .06s!important}
+/* La maison, visible et centrée, tant que la porte est inconnue. */
+body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
+/* Verre liquide : un seul matériau pour les surfaces du téléphone. */
+:root{--verre-liquide:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 38%,rgba(255,255,255,.02) 64%,rgba(255,255,255,.11));--flou-liquide:blur(18px) saturate(185%) brightness(1.08);--bord-liquide:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.14),inset 1px 0 0 rgba(255,255,255,.1),inset 0 -12px 22px -16px rgba(255,255,255,.34),0 14px 32px -12px rgba(0,0,0,.6)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ header,.carte,.fil li,.fil li.histoire,.verrou,#onglets,#menu-actions,#avis:not(:empty),#invite-lien,#installer-joueur{background:var(--verre-liquide),rgba(30,21,32,.36);border-color:rgba(255,255,255,.22);box-shadow:var(--bord-liquide);-webkit-backdrop-filter:var(--flou-liquide);backdrop-filter:var(--flou-liquide)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){header,.carte,.fil li,.fil li.histoire,.verrou,#onglets,#menu-actions,#avis:not(:empty),#invite-lien,#installer-joueur{background:#292126;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <script src="direct-web.js?v=1" defer></script>
-<script src="joueur.js?v=13-manches" defer></script>
+<script src="joueur.js?v=14-verre" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
@@ -331,7 +340,7 @@ button.appui,summary.appui,a.appui,[role=tab].appui{transform:scale(.93)!importa
   <h1 tabindex="-1">Ton secret</h1>
   <p>Cache ton écran. Tout disparaît dès que tu lâches.</p>
   <div id="coffre" class="carte"><p class="voile">Personne d’autre ne doit voir ceci.</p></div>
-  <button type="button" id="tenir"><span id="tenir-texte">Garde le pouce</span></button>
+  <button type="button" id="tenir"><span id="tenir-texte">Appuie et reste</span></button>
   <details class="carte"><summary class="etiquette">Les règles</summary><p id="regles-texte"></p></details>
 </div>
 

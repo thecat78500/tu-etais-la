@@ -119,14 +119,13 @@ function appelRepris(){
 function marquerLu(id){if(lus.has(id))return;lus.add(id);garder();const x=$('m-'+id)?.querySelector('.suite');if(x)x.hidden=false;majSecret();}
 function carte(m){
  const li=el('li',null,m.genre==='histoire'?'histoire':'regle');li.id='m-'+m.id;li.dataset.acte=m.acte;if(/un murmure passe sur la liaison/.test(m.texte))li.dataset.murmure='1';
- if(/^Fiche privée/.test(m.texte)){li.append(el('p','Ton secret est arrivé. Ouvre l’onglet Secret et garde le pouce.'));return li;}
  const url=m.texte.split(/\s+/).find(x=>x.startsWith(CAMERAS)),suite=el('div',null,'suite');suite.style.display='contents';
  if(m.media){const type={audio:'audio',video:'video',photo:'img'}[m.media.type];if(type){const n=el(type);n.src=new URL('.'+m.media.url,document.baseURI).href;if(type==='img')n.alt='Photo reçue';else{n.controls=true;n.preload=type==='video'?'metadata':'none';if(type==='video')n.playsInline=true;}suite.append(n);}}
  if(url){const a=el('a','Voir mes caméras','bouton ambre');a.href=url;a.target='_blank';a.rel='noopener noreferrer';suite.append(a);}
  if(!m.indice){li.append(el('p',sansLien(m.texte)),suite);return li;}
  li.classList.add('scelle');
- const b=el('button','Garde le pouce pour lire','lire');b.type='button';
- maintenir(b,v=>{loupe(b,v?sansLien(m.texte):'');b.classList.toggle('tenu',v);b.textContent=v?'Lâche pour cacher':'Garde le pouce pour lire';if(v){vibrer(15);marquerLu(m.id);}});
+ const b=el('button','Appuie et reste pour lire','lire');b.type='button';
+ maintenir(b,v=>{loupe(b,v?sansLien(m.texte):'');b.classList.toggle('tenu',v);b.textContent=v?'Lâche pour cacher':'Appuie et reste pour lire';if(v){vibrer(15);marquerLu(m.id);}});
  // L’image et le son de l’indice ne se montrent qu’après une première lecture.
  const reste=el('div',null,'suite');reste.style.display='grid';reste.style.gap='10px';reste.append(...suite.childNodes);reste.hidden=!lus.has(m.id);
  li.append(el('p','Indice caché.','voile'),b,reste);return li;
@@ -135,12 +134,12 @@ function fil(){
  if(filDe!==partie){filDe=partie;vus=new Set();premier=true;$('fil').replaceChildren();$('journal').replaceChildren();}
  let appelant=null,ajoute=false;const nouveaux=[];
  for(const m of etat.moi.messages)if(!vus.has(m.id)){
-  vus.add(m.id);if(/^(Un nouvel événement|Une nouvelle manche) commence\./.test(m.texte))continue; // même consigne que le titre : on ne la répète pas
+  vus.add(m.id);if(/^(Un nouvel événement|Une nouvelle manche) commence\./.test(m.texte)||/^Choix enregistré/.test(m.texte))continue; // déjà dit par le titre ou le bandeau
+  if(/^Fiche privée/.test(m.texte)){if(!lus.has(m.id)){$('t-secret').classList.add('nouveau');$('t-secret').dataset.fiche=m.id;}continue;} // le rôle vit dans l’onglet Secret
   $('fil').append(carte(m));ajoute=true;
-  if(/^Fiche privée/.test(m.texte)&&!lus.has(m.id)){$('t-secret').classList.add('nouveau');$('t-secret').dataset.fiche=m.id;}
   if(premier)continue;
   if(m.indice&&!lus.has(m.id))nouveaux.push(m);
-  if(estVocal(m)&&!document.hidden)appelant=m;
+  if(estVocal(m)&&m.acte===0&&!document.hidden)appelant=m; // un seul appel en plein écran : le premier
  }
  // L’événement en cours reste sur « La nuit » ; le reste part au journal.
  for(const li of [...$('fil').children])if(Number(li.dataset.acte)<etat.jeu.acte)$('journal').append(li);
@@ -165,9 +164,9 @@ function majSecret(){
 }
 let charge=0,secret='';
 function reveler(v){
- const b=$('tenir');clearInterval(charge);b.classList.toggle('tenu',v);loupe(b,v?secret:'');$('tenir-texte').textContent=v?'Lâche pour cacher':'Garde le pouce';
+ const b=$('tenir');clearInterval(charge);b.classList.toggle('tenu',v);loupe(b,v?secret:'');$('tenir-texte').textContent=v?'Lâche pour cacher':'Appuie et reste';
  if(!v){b.style.setProperty('--charge','0deg');return;}
- const id=$('t-secret').dataset.fiche;if(id){lus.add(id);delete $('t-secret').dataset.fiche;garder();}$('t-secret').classList.remove('nouveau');
+ const id=$('t-secret').dataset.fiche;if(id){lus.add(id);delete $('t-secret').dataset.fiche;garder();rendre();}$('t-secret').classList.remove('nouveau');
  const debut=Date.now();vibrer(15);charge=setInterval(()=>{const t=Math.min(1,(Date.now()-debut)/1200);b.style.setProperty('--charge',t*360+'deg');if(t===1)clearInterval(charge);},40);
 }
 
@@ -244,11 +243,12 @@ function touches(){
  $('reessayer-vote').hidden=voteLocal?.etat!=='erreur';
  $('chuchoter').hidden=!(ouvert&&moi.attente);if($('chuchoter').hidden)$('mot').value='';
  const liste=!ouvert||moi.attente?[]:(menu?.liste||etat.boutons).filter(b=>{const t=b.data.split(':')[3];return !(t==='indice'&&moi.indiceRecu)&&!(t==='parler'&&jeu.phase==='choix');});
- const cle=JSON.stringify([liste,moi.choix,!!menu,!!jeu.fin,voteLocal?.data,voteLocal?.etat]);if($('boutons').dataset.cle===cle)return;$('boutons').dataset.cle=cle;
+ const cle=JSON.stringify([liste,moi.choix,!!menu,!!jeu.fin,voteLocal?.data,voteLocal?.etat,!!$('t-secret').dataset.fiche]);if($('boutons').dataset.cle===cle)return;$('boutons').dataset.cle=cle;
  const votes=[],autres=[],indices=[];
  for(const b of liste){const t=b.data.split(':');if(t[3]==='vote'){votes.push(verrou(b));continue;}const n=el('button',b.texte,t[3]==='indice'?'ambre':'');n.type='button';n.dataset.data=b.data;n.onclick=()=>agir('bouton',{data:b.data});if(t[3]==='indice')indices.push(n);else autres.push(n);}
  if(menu&&!liste.some(b=>b.data.endsWith(':chuno'))){const n=el('button','Retour');n.type='button';n.onclick=()=>{menu=null;avis('');delete $('boutons').dataset.cle;rendre();};autres.push(n);}
 
+ if($('t-secret').dataset.fiche&&indices.length){const n=el('button','Découvrir mon rôle','ambre');n.type='button';n.onclick=()=>montrerOnglet(1);indices.splice(0,indices.length,n);} // une consigne à la fois
  $('vote').replaceChildren(...votes);$('boutons').replaceChildren(...autres);$('action-indice').replaceChildren(...indices);
 }
 function rendre(){
@@ -263,7 +263,7 @@ function rendre(){
   $('aide-rejoindre').textContent=fermee?'Les inscriptions sont fermées. Demande à la régie un nouveau code.':codeAffiche?'Le code est rempli. Il ne manque que ton prénom.':'Entre le code affiché sur l’iPad, ou scanne son QR.';
   $('entrer-partie').disabled=entreeOccupee||fermee;$('entrer-partie').textContent=entreeOccupee?'Inscription…':'Rejoindre';
   $('vote').replaceChildren();$('boutons').replaceChildren();delete $('boutons').dataset.cle;$('chuchoter').hidden=true;
-  document.body.dataset.moment='entree';mettreInstallation();majAlertes();return;
+  document.body.dataset.moment='entree';document.body.classList.remove('porte-connue');mettreInstallation();majAlertes();return;
  }
  const {jeu,moi}=etat,accueil=jeu.phase==='accueil',terminee=jeu.phase==='fin'||!!jeu.fin;
  document.body.dataset.moment=terminee?'fin':jeu.phase;
@@ -285,6 +285,8 @@ function rendre(){
  $('tb-liste').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
  $('regles-texte').textContent=moi.regles;
  fil();majSecret();touches();
+ if($('t-secret').dataset.fiche&&['discussion','choix'].includes(jeu.phase))$('consigne').textContent='Découvre d’abord ton rôle.';
+ document.body.classList.toggle('porte-connue',!accueil&&jeu.acte>0); // la porte n’apparaît qu’à la manche 2
  if(terminee||document.hidden)liaison.arreter();else liaison.abonner(DIRECT+partie,etat.direct.cle);
 }
 function changerPartie(){
