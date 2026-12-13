@@ -263,7 +263,7 @@ function rendre(){
   $('aide-rejoindre').textContent=fermee?'Les inscriptions sont fermées. Demande à la régie un nouveau code.':codeAffiche?'Le code est rempli. Il ne manque que ton prénom.':'Entre le code affiché sur l’iPad, ou scanne son QR.';
   $('entrer-partie').disabled=entreeOccupee||fermee;$('entrer-partie').textContent=entreeOccupee?'Inscription…':'Rejoindre';
   $('vote').replaceChildren();$('boutons').replaceChildren();delete $('boutons').dataset.cle;$('chuchoter').hidden=true;
-  document.body.dataset.moment='entree';document.body.classList.remove('porte-connue');mettreInstallation();majAlertes();return;
+  document.body.dataset.moment='entree';document.body.classList.remove('porte-connue');document.body.style.removeProperty('--porte');mettreInstallation();majAlertes();return;
  }
  const {jeu,moi}=etat,accueil=jeu.phase==='accueil',terminee=jeu.phase==='fin'||!!jeu.fin;
  document.body.dataset.moment=terminee?'fin':jeu.phase;
@@ -287,6 +287,7 @@ function rendre(){
  fil();majSecret();touches();
  if($('t-secret').dataset.fiche&&['discussion','choix'].includes(jeu.phase))$('consigne').textContent='Découvre d’abord ton rôle.';
  document.body.classList.toggle('porte-connue',!accueil&&jeu.acte>0); // la porte n’apparaît qu’à la manche 2
+ const decor=!accueil&&!terminee&&[1,0,3,4,5][jeu.acte];if(decor)document.body.style.setProperty('--porte','url("'+new URL('assets/decors/manche-'+decor+'.webp',document.baseURI).href+'")');else document.body.style.removeProperty('--porte');
  if(terminee||document.hidden)liaison.arreter();else liaison.abonner(DIRECT+partie,etat.direct.cle);
 }
 function changerPartie(){
