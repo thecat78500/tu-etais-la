@@ -31,13 +31,13 @@ async function jouerTransition(chemins,legende){
  d.append(v,node(legende),b);document.body.append(d);d.showModal();
  v.play().catch(()=>{v.muted=true;v.play().catch(fermer);});
 }
-/* La règle de chaque manche : la question à se poser et ce que fait chaque choix (ordre : agir, protéger, attendre). */
+/* La règle de chaque manche : ce qu'on fait à chaque choix (ordre : agir, protéger, attendre). Jamais d'indice sur la voix. */
 const REGLES_MANCHES=[
- ['Est-ce bien Sally qui vous parle ?','Si c’est elle, elle se rapproche. Sinon, quelque chose en profite.','Si c’était une imitation, elle s’éloigne. Si c’était Sally, elle vous perd.','Vous écoutez comment elle répond. Personne n’avance.'],
- ['Sally peut-elle s’approcher sans danger ?','Elle se rapproche. Si quelqu’un rôde, il se rapproche aussi.','Elle évite le danger. S’il n’y en avait pas, elle s’éloigne pour rien.','Vous vérifiez que c’est la bonne porte, sans avancer.'],
- ['Les coups viennent-ils vraiment de Sally ?','Si c’est elle, elle vous repère. Sinon, vous aidez ce qui frappe.','Si ce n’est pas elle, la chose s’éloigne. Si c’est elle, Sally recule.','La voix s’explique : à vous de la croire ou non. Elle n’avance pas.'],
- ['Faut-il desserrer le verrou ?','Sally se rapproche. S’il y a quelqu’un près de la porte, il pousse aussi.','La porte résiste. S’il n’y avait personne, Sally s’éloigne pour rien.','Rien ne change : vous regardez seulement le verrou.'],
- ['Qui est derrière la porte ?','Sally revient… ou autre chose entre à sa place.','Plus rien ne passe, Sally non plus. Trop tard si le verrou a déjà cédé.','Vous demandez qui est là, sans ouvrir. La liaison peut s’éteindre.']
+ ['Sally vous appelle. Que faites-vous ?','Elle peut vous trouver grâce à votre voix. Mais elle n’est peut-être pas la seule à écouter.','Personne ne peut vous repérer. Sally non plus.','Vous l’écoutez répondre, sans la guider.'],
+ ['Sally est devant une porte. Que lui dites-vous ?','Elle vient vers la porte.','Elle attend plus loin.','Elle vous dit ce qu’elle voit autour d’elle.'],
+ ['On frappe. Que faites-vous ?','Vous répondez pour la guider.','Vous restez silencieux et elle recule.','Vous attendez qu’elle confirme avant de répondre.'],
+ ['Allez-vous desserrer le verrou ?','Son retour devient plus facile, mais votre pièce est moins protégée.','Votre pièce reste protégée, mais Sally reste loin.','Vous ne touchez à rien pour cette fois.'],
+ ['Ouvrez-vous la porte ?','Vous laissez passer celle qui demande à entrer.','Le passage est fermé pour de bon.','La porte reste fermée et vous attendez une réponse.']
 ];
 function regleManche(forcer){
  const j=data?.jeu,code=data?.partie?.code;if(transitionPrevue||!j||!code||j.arretee||j.phase!=='discussion'||vueRegie||regieOuverte||document.querySelector('dialog[open]'))return;
