@@ -33,9 +33,9 @@ async function jouerTransition(chemins,legende){
 }
 /* La règle de chaque manche : la question à se poser et ce que fait chaque choix (ordre : agir, protéger, attendre). */
 const REGLES_MANCHES=[
- ['Est-ce bien Sally qui vous parle ?','Si c’est elle, elle se rapproche. Sinon, quelque chose en profite.','Si c’était une imitation, elle s’éloigne. Si c’était Sally, elle vous perd.','Vous saurez si c’était elle, mais vous n’avancez pas.'],
+ ['Est-ce bien Sally qui vous parle ?','Si c’est elle, elle se rapproche. Sinon, quelque chose en profite.','Si c’était une imitation, elle s’éloigne. Si c’était Sally, elle vous perd.','Vous écoutez comment elle répond. Personne n’avance.'],
  ['Sally peut-elle s’approcher sans danger ?','Elle se rapproche. Si quelqu’un rôde, il se rapproche aussi.','Elle évite le danger. S’il n’y en avait pas, elle s’éloigne pour rien.','Vous vérifiez que c’est la bonne porte, sans avancer.'],
- ['Les coups viennent-ils vraiment de Sally ?','Si c’est elle, elle vous repère. Sinon, vous aidez ce qui frappe.','Si ce n’est pas elle, la chose s’éloigne. Si c’est elle, Sally recule.','Vous saurez d’où ils viennent, mais elle n’avance pas.'],
+ ['Les coups viennent-ils vraiment de Sally ?','Si c’est elle, elle vous repère. Sinon, vous aidez ce qui frappe.','Si ce n’est pas elle, la chose s’éloigne. Si c’est elle, Sally recule.','La voix s’explique : à vous de la croire ou non. Elle n’avance pas.'],
  ['Faut-il desserrer le verrou ?','Sally se rapproche. S’il y a quelqu’un près de la porte, il pousse aussi.','La porte résiste. S’il n’y avait personne, Sally s’éloigne pour rien.','Rien ne change : vous regardez seulement le verrou.'],
  ['Qui est derrière la porte ?','Sally revient… ou autre chose entre à sa place.','Plus rien ne passe, Sally non plus. Trop tard si le verrou a déjà cédé.','Vous demandez qui est là, sans ouvrir. La liaison peut s’éteindre.']
 ];
