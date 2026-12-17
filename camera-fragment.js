@@ -3,6 +3,7 @@
 (function(){
 const STYLE='.cam{position:relative;aspect-ratio:16/9;background:#0b0d0c;border-radius:14px;overflow:hidden;color:#cfe8d4;font:600 13px/1.3 ui-monospace,Menlo,Consolas,monospace}'
 +'.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.85) contrast(1.1) brightness(.8)}'
++'.cam::before{content:"";position:absolute;top:0;left:0;width:30%;height:16%;z-index:1;pointer-events:none;background:radial-gradient(ellipse 60% 100% at 0 0,#000 70%,transparent)}' // cache le logo « AI » de la vidéo (coin haut gauche)
 +'.cam .heure{position:absolute;top:10px;left:12px;text-shadow:0 1px 2px #000;letter-spacing:.04em;z-index:2}'
 +'.cam .heure::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#e5484d;animation:rec 1.4s steps(2,jump-none) infinite}'
 +'.cam .lieu{position:absolute;bottom:10px;left:12px;opacity:.75;text-shadow:0 1px 2px #000;z-index:2}'
