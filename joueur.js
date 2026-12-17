@@ -120,7 +120,7 @@ function marquerLu(id){if(lus.has(id))return;lus.add(id);garder();const x=$('m-'
 function carte(m){
  const li=el('li',null,m.genre==='histoire'?'histoire':'regle');li.id='m-'+m.id;li.dataset.acte=m.acte;if(/un murmure passe sur la liaison/.test(m.texte))li.dataset.murmure='1';
  const url=m.texte.split(/\s+/).find(x=>x.startsWith(CAMERAS)),suite=el('div',null,'suite');suite.style.display='contents';
- if(m.media){const type={audio:'audio',video:'video',photo:'img'}[m.media.type];if(type){const n=el(type);n.src=new URL('.'+m.media.url,document.baseURI).href;if(type==='img')n.alt='Photo reçue';else{n.controls=true;n.preload=type==='video'?'metadata':'none';if(type==='video')n.playsInline=true;}suite.append(n);}}
+ if(m.media?.type==='camera'&&window.CameraFragment)suite.append(CameraFragment.creer({video:new URL('.'+m.media.url,document.baseURI).href,momentAffiche:m.media.heure,piece:m.media.lieu,texte:m.texte}));else if(m.media){const type={audio:'audio',video:'video',photo:'img'}[m.media.type];if(type){const n=el(type);n.src=new URL('.'+m.media.url,document.baseURI).href;if(type==='img')n.alt='Photo reçue';else{n.controls=true;n.preload=type==='video'?'metadata':'none';if(type==='video')n.playsInline=true;}suite.append(n);}}
  if(url){const a=el('a','Voir mes caméras','bouton ambre');a.href=url;a.target='_blank';a.rel='noopener noreferrer';suite.append(a);}
  if(!m.indice){li.append(el('p',sansLien(m.texte)),suite);return li;}
  li.classList.add('scelle');
