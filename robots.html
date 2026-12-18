@@ -16,7 +16,8 @@
 <script>
 // Chaque robot est un vrai téléphone : il rejoint, reçoit son indice, vote au hasard et touche « Continuer ».
 // Aucun secret n'est affiché ici.
-const API='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/joueur',NOMS=['Alex','Sam','Noa','Lou','Charlie','Max','Eli','Zoé','Léo'];
+const API='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/joueur',// Les joueurs habituels qui ont un message vocal à leur prénom (assets/audio/personnalisation), sauf David : c'est toi. Tirés au sort.
+      NOMS=['Ariana','Flavio','Inès','Jennifer','Kevan','Lana','Mila','Nicolas','Rémi','Tara'].sort(()=>Math.random()-.5);
 const $=id=>document.getElementById(id),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
 let robots=[],partie='',tour=0,boucle=0;
 async function appel(r,action,plus={}){
