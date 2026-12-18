@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Joueurs robots — Tu étais là</title>
+<style>
+ body{margin:0 auto;max-width:420px;padding:20px;font:17px/1.4 system-ui,sans-serif;background:#1b151e;color:#f1e9e0}
+ input,button{font:inherit;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid #6b5a63;background:#2a222d;color:inherit}
+ input{text-transform:uppercase;width:11em}button{background:#d9a35b;color:#1b151e;font-weight:600}
+ li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #3a303d}ul{list-style:none;padding:0}
+</style>
+<h1>Joueurs robots</h1>
+<p>Des faux joueurs qui jouent avec toi. Entre le code de ta partie <b>avant</b> de la commencer, et laisse cette page ouverte.</p>
+<form id="f"><input id="code" required maxlength="8" placeholder="Code" aria-label="Code de la partie"> <button>Ajouter 5 robots</button></form>
+<p id="info" role="status"></p>
+<ul id="liste"></ul>
+<script>
+// Chaque robot est un vrai téléphone : il rejoint, reçoit son indice, vote au hasard et touche « Continuer ».
+// Aucun secret n'est affiché ici.
+const API='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/joueur',NOMS=['Alex','Sam','Noa','Lou','Charlie','Max','Eli','Zoé','Léo'];
+const $=id=>document.getElementById(id),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
+let robots=[],partie='',tour=0,boucle=0;
+async function appel(r,action,plus={}){
+ const corps={partie,jeton:r.jeton,action,...plus};if(action!=='etat')corps.requete_id=crypto.randomUUID();
+ const b=await(await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps),cache:'no-store'})).json();
+ if(!b.ok)throw Error(b.erreur);return b;
+}
+const afficher=()=>$('liste').replaceChildren(...robots.map(r=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=r.nom;b.textContent=r.etat;li.append(a,b);return li;}));
+const garder=()=>localStorage.setItem('robots-'+partie,JSON.stringify(robots));
+// Un seul robot agit à chaque tour : ils jouent à leur rythme, et le serveur n'est pas noyé.
+async function jouer(){
+ const r=robots[tour++%robots.length];
+ try{
+  const e=await appel(r,'etat'),phase=e.jeu.phase,bouton=t=>e.boutons.filter(b=>b.data.split(':')[3]===t);
+  if(phase==='fin'){$('info').textContent='Partie terminée.';robots.forEach(x=>x.etat='fini');afficher();return;}
+  const suite=bouton('suite')[0],indice=!e.moi.indiceRecu&&bouton('indice')[0],votes=e.moi.choix?[]:bouton('vote');
+  const choisi=suite||indice||votes[Math.floor(Math.random()*votes.length)];
+  if(choisi&&phase!=='accueil')await appel(r,'bouton',{data:choisi.data});
+  r.etat=phase==='accueil'?'attend le début':suite?'a touché « Continuer »':indice?'a reçu son indice':choisi||e.moi.choix?'a voté':phase==='resultat'?'attend la suite':'attend';
+  $('info').textContent=e.jeu.phase==='accueil'?'Robots inscrits. Rejoins avec ton téléphone, puis commence la partie.':'Manche '+(e.jeu.acte+1)+' sur 5.';
+ }catch(x){$('info').textContent=x.message;} // le tour suivant réessaie
+ afficher();boucle=setTimeout(jouer,1500);
+}
+$('f').onsubmit=async ev=>{
+ ev.preventDefault();clearTimeout(boucle);partie=$('code').value.trim().toUpperCase();
+ robots=JSON.parse(localStorage.getItem('robots-'+partie)||'[]');$('info').textContent='Les robots rejoignent…';
+ for(const nom of NOMS){
+  if(robots.length>=5)break;
+  if(robots.some(r=>r.nom===nom))continue;
+  const r={nom,jeton:hex(),etat:'attend le début'};
+  try{await appel(r,'rejoindre',{prenom:nom});robots.push(r);garder();afficher();}
+  catch(x){if(!/prénom est déjà pris/.test(x.message)){$('info').textContent=x.message;break;}}
+ }
+ if(robots.length){afficher();jouer();}
+};
+$('code').value=new URL(location.href).searchParams.get('partie')||'';
+</script>
+</html>
