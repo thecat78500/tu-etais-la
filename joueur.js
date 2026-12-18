@@ -14,7 +14,7 @@ const enApp=matchMedia('(display-mode: standalone)').matches||navigator.standalo
 const partieGardee=codePartie(memoire.partie),ancienneAdresse=codePartie(memoire.lienDemarrage||memoire.lien);
 const lienDemarrage=ancienneAdresse||(enApp?lien:'');
 const invitation=enApp&&partieGardee&&lien===ancienneAdresse?'':lien;
-let partie=invitation||partieGardee,etat=null,lecture=false,aRelire=false,agit=false,menu=null,prevu=0,filDe='',vus=new Set(),premier=true,moment='',son=null,sonnerie=0,appele=null,enLigne=false,chrono=0,aLire=[],aSonner=null,coupure=0,voteOuvert=false,onglet=0,alertes=false,travailleur=null;
+let partie=invitation||partieGardee,etat=null,lecture=false,aRelire=false,agit=false,menu=null,prevu=0,filDe='',vus=new Set(),premier=true,moment='',son=null,sonnerie=0,appele=null,enLigne=false,chrono=0,aLire=[],aSonner=null,coupure=0,aConfirmer='',voteOuvert=false,onglet=0,alertes=false,travailleur=null;
 let codeVerifie=!!invitation,entreeOccupee=false;
 $('sons').checked=memoire.sons!==false;
 if(typeof memoire.prenom==='string')$('prenom').value=memoire.prenom.slice(0,20);
@@ -118,7 +118,7 @@ function appelRepris(){
 /* messages */
 function marquerLu(id){if(lus.has(id))return;lus.add(id);garder();const x=$('m-'+id)?.querySelector('.suite');if(x)x.hidden=false;majSecret();}
 function carte(m){
- const li=el('li',null,m.genre==='histoire'?'histoire':'regle');li.id='m-'+m.id;li.dataset.acte=m.acte;if(/un murmure passe sur la liaison/.test(m.texte))li.dataset.murmure='1';
+ const li=el('li',null,m.genre==='histoire'?'histoire':'regle');li.id='m-'+m.id;li.dataset.acte=m.acte;
  const url=m.texte.split(/\s+/).find(x=>x.startsWith(CAMERAS)),suite=el('div',null,'suite');suite.style.display='contents';
  if(m.media?.type==='camera'&&window.CameraFragment)suite.append(CameraFragment.creer({video:new URL('.'+m.media.url,document.baseURI).href,momentAffiche:m.media.heure,piece:m.media.lieu,texte:m.texte}));else if(m.media){const type={audio:'audio',video:'video',photo:'img'}[m.media.type];if(type){const n=el(type);n.src=new URL('.'+m.media.url,document.baseURI).href;if(type==='img')n.alt='Photo reçue';else{n.controls=true;n.preload=type==='video'?'metadata':'none';if(type==='video')n.playsInline=true;}suite.append(n);}}
  if(url){const a=el('a','Voir mes caméras','bouton ambre');a.href=url;a.target='_blank';a.rel='noopener noreferrer';suite.append(a);}
@@ -137,10 +137,8 @@ function fil(){
   if(m.indice&&!lus.has(m.id))nouveaux.push(m);
   if(estVocal(m)&&m.acte===0&&!document.hidden)appelant=m; // un seul appel en plein écran : le premier
  }
- // L’événement en cours reste sur « La nuit » ; le reste part au journal.
- for(const li of [...$('fil').children])if(Number(li.dataset.acte)<etat.jeu.acte)$('journal').append(li);
-  // Les murmures s’empilent : seul le dernier reste sur « La nuit », les précédents vont au journal.
- for(const li of [...$('fil').querySelectorAll('[data-murmure]')].slice(0,-1))$('journal').append(li);
+ // « La nuit » ne garde que l’important : l’indice et le résultat de la manche. Les appels et le récit vont au journal.
+ for(const li of [...$('fil').children])if(Number(li.dataset.acte)<etat.jeu.acte||(etat.jeu.phase!=='fin'&&li.classList.contains('histoire')&&!li.classList.contains('scelle')))$('journal').append(li);
  $('journal-vide').hidden=$('journal').children.length>0;
  if(ajoute)requestAnimationFrame(()=>{const f=$('fil'),i=['resultat','fin'].includes(etat.jeu.phase)?null:[...f.querySelectorAll('.scelle')].at(-1);f.scrollTop=i?f.scrollTop+i.getBoundingClientRect().top-f.getBoundingClientRect().top:f.scrollHeight;}); // l’indice se lit depuis son début
  premier=false;
@@ -223,9 +221,9 @@ async function scellerVote(data,ancien){
  }finally{agit=false;document.body.classList.remove('envoi');if(etat){delete $('boutons').dataset.cle;rendre();}}
 }
 $('reessayer-vote').onclick=()=>{if(voteLocal?.etat==='erreur')scellerVote(voteLocal.data,voteLocal);};
-function verrou(b){ // un appui = un vote
- const choisi=etat.moi.choix===b.data.split(':')[4],local=voteLocal?.data===b.data,n=el('button',(choisi?'✓ ':'')+b.texte,choisi||local?'ambre':'');
- n.type='button';n.dataset.data=b.data;n.disabled=voteLocal?.etat==='envoi';n.setAttribute('aria-pressed',choisi);if(!choisi)n.onclick=()=>scellerVote(b.data,local?voteLocal:null);return n;
+function verrou(b){ // un appui choisit, le second envoie : une erreur se corrige avant que le vote parte
+ const choisi=etat.moi.choix===b.data.split(':')[4],local=voteLocal?.data===b.data,pret=!choisi&&aConfirmer===b.data,n=el('button',(choisi?'✓ ':pret?'Valider : ':'')+b.texte,choisi||local||pret?'ambre':'');
+ n.type='button';n.dataset.data=b.data;n.disabled=voteLocal?.etat==='envoi';n.setAttribute('aria-pressed',choisi);if(!choisi)n.onclick=()=>{if(!pret&&!local){aConfirmer=b.data;touches();return;}aConfirmer='';scellerVote(b.data,local?voteLocal:null);};return n;
 }
 function touches(){
  const {jeu,moi}=etat,ouvert=['discussion','choix'].includes(jeu.phase)&&!jeu.fin;
@@ -235,14 +233,14 @@ function touches(){
  $('reessayer-vote').hidden=voteLocal?.etat!=='erreur';
  $('chuchoter').hidden=!(ouvert&&moi.attente);if($('chuchoter').hidden)$('mot').value='';
  const suite=jeu.phase==='resultat'&&!jeu.fin,liste=suite?etat.boutons.filter(b=>b.data.split(':')[3]==='suite'):!ouvert||moi.attente?[]:(menu?.liste||etat.boutons).filter(b=>{const t=b.data.split(':')[3];return !(t==='indice'&&moi.indiceRecu);});
- const cle=JSON.stringify([liste,voteOuvert,moi.choix,!!menu,!!jeu.fin,voteLocal?.data,voteLocal?.etat,!!$('t-secret').dataset.fiche]);if($('boutons').dataset.cle===cle)return;$('boutons').dataset.cle=cle;
+ const cle=JSON.stringify([liste,aConfirmer,voteOuvert,moi.choix,!!menu,!!jeu.fin,voteLocal?.data,voteLocal?.etat,!!$('t-secret').dataset.fiche]);if($('boutons').dataset.cle===cle)return;$('boutons').dataset.cle=cle;
  const votes=[],autres=[],indices=[];
  for(const b of liste){const t=b.data.split(':');if(t[3]==='vote'){votes.push(verrou(b));continue;}const n=el('button',b.texte,t[3]==='indice'||t[3]==='suite'?'ambre':'');n.type='button';n.dataset.data=b.data;n.onclick=()=>agir('bouton',{data:b.data});if(t[3]==='indice'||t[3]==='suite')indices.push(n);else autres.push(n);}
  if(menu&&!liste.some(b=>b.data.endsWith(':chuno'))){const n=el('button','Retour');n.type='button';n.onclick=()=>{menu=null;avis('');delete $('boutons').dataset.cle;rendre();};autres.push(n);}
 
  if(!suite&&$('t-secret').dataset.fiche&&indices.length){const n=el('button','Découvrir mon rôle','ambre');n.type='button';n.onclick=()=>montrerOnglet(1);indices.splice(0,indices.length,n);} // une consigne à la fois
  // Un écran à la fois : d’abord l’indice en entier, puis les réponses.
- if(votes.length){const n=el('button',voteOuvert?'Revoir l’indice':moi.choix?'Changer ma réponse':'Voter',voteOuvert?'':'ambre');n.type='button';n.onclick=()=>{voteOuvert=!voteOuvert;rendre();};indices.push(n);if(!voteOuvert)votes.length=0;}
+ if(votes.length){const n=el('button',voteOuvert?'Revoir l’indice':moi.choix?'Changer ma réponse':'Voter',voteOuvert?'':'ambre');n.type='button';n.onclick=()=>{voteOuvert=!voteOuvert;aConfirmer='';rendre();};indices.push(n);if(!voteOuvert)votes.length=0;}
  $('vote').replaceChildren(...votes);$('boutons').replaceChildren(...autres);$('action-indice').replaceChildren(...indices);
 }
 function rendre(){
@@ -262,7 +260,7 @@ function rendre(){
  const {jeu,moi}=etat,accueil=jeu.phase==='accueil',terminee=jeu.phase==='fin'||!!jeu.fin;
  document.body.dataset.moment=terminee?'fin':jeu.phase;
  if(moment!==jeu.acte+jeu.phase){
-  moment=jeu.acte+jeu.phase;voteOuvert=false;retourVote('');$('avis-actions').textContent='';
+  moment=jeu.acte+jeu.phase;voteOuvert=false;aConfirmer='';retourVote('');$('avis-actions').textContent='';
   if(jeu.phase==='resultat'||terminee){fermerActions(true);montrerOnglet(0);retourVote('Vote clos. Regarde l’iPad.');}
  }
  $('qui').textContent=moi.prenom+' · '+partie;
@@ -273,7 +271,7 @@ function rendre(){
  $('acte').textContent=terminee?'La liaison se referme':accueil?'Avant le premier appel':'Manche '+(jeu.acte+1)+' sur 5';
  $('titre').textContent=terminee?'Cette partie est terminée.':accueil?'La maison vous attend.':jeu.titre;
  const attend=jeu.phase==='choix'&&!!moi.choix&&!terminee;
- $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table. Le vote s’ouvre quand tout le monde a son indice.':'Écoute l’iPad, puis reçois ton indice.',choix:voteOuvert?'Touche ta réponse.':moi.choix?'Réponse envoyée. On attend les autres.':moi.indiceRecu?'Lis ton indice, discutez, puis touche « Voter ».':'Reçois ton indice pour voter.',resultat:etat.boutons.some(b=>b.data.endsWith(':suite'))?'Regardez l’iPad, puis touche « Continuer ».':'On attend les autres.'}[jeu.phase]||'';
+ $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table. Le vote s’ouvre quand tout le monde a son indice.':'Écoute l’iPad, puis reçois ton indice.',choix:voteOuvert?(moi.choix?'Réponse envoyée. Tu peux encore la changer.':'Touche ta réponse, puis touche-la encore pour valider.'):moi.choix?'Réponse envoyée. On attend les autres.':moi.indiceRecu?'Lis ton indice, discutez, puis touche « Voter ».':'Reçois ton indice pour voter.',resultat:etat.boutons.some(b=>b.data.endsWith(':suite'))?'Regardez l’iPad, puis touche « Continuer ».':'On attend les autres.'}[jeu.phase]||'';
  $('presents').hidden=!accueil;if(accueil)$('presents').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
  $('bougies').hidden=!attend;if(attend){$('bougies').replaceChildren(...Array.from({length:jeu.total||0},(_,i)=>el('i','',i<jeu.recus?'allumee':'')));$('bougies').setAttribute('aria-label',jeu.recus+' réponses sur '+jeu.total);}
  $('tb-liste').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
