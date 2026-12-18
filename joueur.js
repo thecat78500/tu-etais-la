@@ -242,13 +242,13 @@ function touches(){
  if(voteLocal?.etat==='erreur'&&moi.choix===voteLocal.choix){voteLocal=null;retourVote('✓ Vote scellé','confirme');}
  $('reessayer-vote').hidden=voteLocal?.etat!=='erreur';
  $('chuchoter').hidden=!(ouvert&&moi.attente);if($('chuchoter').hidden)$('mot').value='';
- const liste=!ouvert||moi.attente?[]:(menu?.liste||etat.boutons).filter(b=>{const t=b.data.split(':')[3];return !(t==='indice'&&moi.indiceRecu)&&!(t==='parler'&&jeu.phase==='choix');});
+ const suite=jeu.phase==='resultat'&&!jeu.fin,liste=suite?etat.boutons.filter(b=>b.data.split(':')[3]==='suite'):!ouvert||moi.attente?[]:(menu?.liste||etat.boutons).filter(b=>{const t=b.data.split(':')[3];return !(t==='indice'&&moi.indiceRecu);});
  const cle=JSON.stringify([liste,moi.choix,!!menu,!!jeu.fin,voteLocal?.data,voteLocal?.etat,!!$('t-secret').dataset.fiche]);if($('boutons').dataset.cle===cle)return;$('boutons').dataset.cle=cle;
  const votes=[],autres=[],indices=[];
- for(const b of liste){const t=b.data.split(':');if(t[3]==='vote'){votes.push(verrou(b));continue;}const n=el('button',b.texte,t[3]==='indice'?'ambre':'');n.type='button';n.dataset.data=b.data;n.onclick=()=>agir('bouton',{data:b.data});if(t[3]==='indice')indices.push(n);else autres.push(n);}
+ for(const b of liste){const t=b.data.split(':');if(t[3]==='vote'){votes.push(verrou(b));continue;}const n=el('button',b.texte,t[3]==='indice'||t[3]==='suite'?'ambre':'');n.type='button';n.dataset.data=b.data;n.onclick=()=>agir('bouton',{data:b.data});if(t[3]==='indice'||t[3]==='suite')indices.push(n);else autres.push(n);}
  if(menu&&!liste.some(b=>b.data.endsWith(':chuno'))){const n=el('button','Retour');n.type='button';n.onclick=()=>{menu=null;avis('');delete $('boutons').dataset.cle;rendre();};autres.push(n);}
 
- if($('t-secret').dataset.fiche&&indices.length){const n=el('button','Découvrir mon rôle','ambre');n.type='button';n.onclick=()=>montrerOnglet(1);indices.splice(0,indices.length,n);} // une consigne à la fois
+ if(!suite&&$('t-secret').dataset.fiche&&indices.length){const n=el('button','Découvrir mon rôle','ambre');n.type='button';n.onclick=()=>montrerOnglet(1);indices.splice(0,indices.length,n);} // une consigne à la fois
  $('vote').replaceChildren(...votes);$('boutons').replaceChildren(...autres);$('action-indice').replaceChildren(...indices);
 }
 function rendre(){
@@ -279,7 +279,7 @@ function rendre(){
  $('acte').textContent=terminee?'La liaison se referme':accueil?'Avant le premier appel':'Manche '+(jeu.acte+1)+' sur 5';
  $('titre').textContent=terminee?'Cette partie est terminée.':accueil?'La maison vous attend.':jeu.titre;
  const attend=jeu.phase==='choix'&&!!moi.choix&&!terminee;
- $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table : raconte, cache ou mens.':'Écoute l’iPad, puis reçois ton indice.',choix:moi.choix?'Choix scellé. Tu peux encore changer.':moi.indiceRecu?'Vote en secret.':'Reçois ton indice pour voter.',resultat:'La maison réagit. Regardez ensemble l’iPad.'}[jeu.phase]||'';
+ $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table. Le vote s’ouvre quand tout le monde a son indice.':'Écoute l’iPad, puis reçois ton indice.',choix:moi.choix?'Choix scellé. Tu peux encore changer.':moi.indiceRecu?'Discutez, puis vote en secret.':'Reçois ton indice pour voter.',resultat:etat.boutons.some(b=>b.data.endsWith(':suite'))?'Regardez l’iPad, puis touche « Continuer ».':'On attend les autres.'}[jeu.phase]||'';
  $('presents').hidden=!accueil;if(accueil)$('presents').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
  $('bougies').hidden=!attend;if(attend){$('bougies').replaceChildren(...Array.from({length:jeu.total||0},(_,i)=>el('i','',i<jeu.recus?'allumee':'')));$('bougies').setAttribute('aria-label',jeu.recus+' réponses sur '+jeu.total);}
  $('tb-liste').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
