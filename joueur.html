@@ -85,6 +85,7 @@ section{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}
 #avis{color:var(--froid);font-size:15px;white-space:pre-line;text-align:center}
 #avis:empty,#lien:empty,#vote:empty,#boutons:empty{display:none}
 #vote{display:grid;gap:6px}
+body.vote-ouvert #fil{display:none}body.vote-ouvert #actions{max-height:none;flex:1 1 0}
 #vote:has(button:nth-of-type(6)){grid-template-columns:1fr 1fr}#vote::before{grid-column:1/-1}
 /* deux boutons par rangée : la place revient aux messages */
 #boutons{display:flex;flex-wrap:wrap;gap:6px}
@@ -279,7 +280,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=19-simple" defer></script>
+<script src="joueur.js?v=20-indice" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
@@ -349,7 +350,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 
 <div class="onglet" id="o-journal" role="tabpanel" aria-labelledby="t-journal" hidden>
   <h1 tabindex="-1">Le journal</h1>
-  <p class="carte vide" id="journal-vide">Rien encore. Ta nuit commence.</p>
+  <p class="carte vide" id="journal-vide">Rien encore. Après chaque manche, ton indice et ta réponse arrivent ici.</p>
   <ol id="journal" class="fil"></ol>
 </div>
 </main>
