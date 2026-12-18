@@ -85,11 +85,12 @@ section{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}
 #avis{color:var(--froid);font-size:15px;white-space:pre-line;text-align:center}
 #avis:empty,#lien:empty,#vote:empty,#boutons:empty{display:none}
 #vote{display:grid;gap:6px}
+#vote:has(button:nth-of-type(6)){grid-template-columns:1fr 1fr}#vote::before{grid-column:1/-1}
 /* deux boutons par rangée : la place revient aux messages */
 #boutons{display:flex;flex-wrap:wrap;gap:6px}
 #boutons button{flex:1 1 calc(50% - 3px);min-height:44px;padding:5px 10px;border-radius:14px;font-size:15px;line-height:1.2}
 #boutons .ambre{flex-basis:100%}
-#vote::before{content:"Glisse pour voter";font:12px var(--machine);letter-spacing:.12em;text-transform:uppercase;color:var(--braise);text-align:center}
+#vote::before{content:"Touche ta réponse";font:12px var(--machine);letter-spacing:.12em;text-transform:uppercase;color:var(--braise);text-align:center}
 .verrou{display:grid;padding:2px;border-radius:17px;border:1px solid var(--trait);background:rgba(0,0,0,.55);font:15px/1.15 var(--texte);letter-spacing:0;text-transform:none;color:var(--papier)}
 .verrou>*{grid-area:1/1}
 .verrou span{align-self:center;padding:0 6px 0 62px;text-align:center}
@@ -277,8 +278,8 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){header,.carte,.fil li,.fil li.histoire,.verrou,#onglets,#menu-actions,#avis:not(:empty),#invite-lien,#installer-joueur{background:#292126;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <script src="direct-web.js?v=1" defer></script>
-<script src="camera-fragment.js?v=2" defer></script>
-<script src="joueur.js?v=18-auto" defer></script>
+<script src="camera-fragment.js?v=3" defer></script>
+<script src="joueur.js?v=19-simple" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>

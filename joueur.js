@@ -14,7 +14,7 @@ const enApp=matchMedia('(display-mode: standalone)').matches||navigator.standalo
 const partieGardee=codePartie(memoire.partie),ancienneAdresse=codePartie(memoire.lienDemarrage||memoire.lien);
 const lienDemarrage=ancienneAdresse||(enApp?lien:'');
 const invitation=enApp&&partieGardee&&lien===ancienneAdresse?'':lien;
-let partie=invitation||partieGardee,etat=null,lecture=false,aRelire=false,agit=false,menu=null,prevu=0,filDe='',vus=new Set(),premier=true,moment='',son=null,sonnerie=0,appele=null,enLigne=false,chrono=0,aLire=[],aSonner=null,onglet=0,alertes=false,travailleur=null;
+let partie=invitation||partieGardee,etat=null,lecture=false,aRelire=false,agit=false,menu=null,prevu=0,filDe='',vus=new Set(),premier=true,moment='',son=null,sonnerie=0,appele=null,enLigne=false,chrono=0,aLire=[],aSonner=null,coupure=0,onglet=0,alertes=false,travailleur=null;
 let codeVerifie=!!invitation,entreeOccupee=false;
 $('sons').checked=memoire.sons!==false;
 if(typeof memoire.prenom==='string')$('prenom').value=memoire.prenom.slice(0,20);
@@ -123,12 +123,8 @@ function carte(m){
  if(m.media?.type==='camera'&&window.CameraFragment)suite.append(CameraFragment.creer({video:new URL('.'+m.media.url,document.baseURI).href,momentAffiche:m.media.heure,piece:m.media.lieu,texte:m.texte}));else if(m.media){const type={audio:'audio',video:'video',photo:'img'}[m.media.type];if(type){const n=el(type);n.src=new URL('.'+m.media.url,document.baseURI).href;if(type==='img')n.alt='Photo reçue';else{n.controls=true;n.preload=type==='video'?'metadata':'none';if(type==='video')n.playsInline=true;}suite.append(n);}}
  if(url){const a=el('a','Voir mes caméras','bouton ambre');a.href=url;a.target='_blank';a.rel='noopener noreferrer';suite.append(a);}
  if(!m.indice){li.append(el('p',sansLien(m.texte)),suite);return li;}
- li.classList.add('scelle');
- const b=el('button','Appuie et reste pour lire','lire');b.type='button';
- maintenir(b,v=>{loupe(b,v?sansLien(m.texte):'');b.classList.toggle('tenu',v);b.textContent=v?'Lâche pour cacher':'Appuie et reste pour lire';if(v){vibrer(15);marquerLu(m.id);}});
- // L’image et le son de l’indice ne se montrent qu’après une première lecture.
- const reste=el('div',null,'suite');reste.style.display='grid';reste.style.gap='10px';reste.append(...suite.childNodes);reste.hidden=!lus.has(m.id);
- li.append(el('p','Indice caché.','voile'),b,reste);return li;
+ // L’indice s’affiche directement : aucun geste à deviner.
+ const texte=el('p',sansLien(m.texte));li.classList.add('scelle');li.append(...(m.media?.type==='camera'?[suite,texte]:[texte,suite])); /* la vidéo d’abord */lus.add(m.id);garder();return li;
 }
 function fil(){
  if(filDe!==partie){filDe=partie;vus=new Set();premier=true;$('fil').replaceChildren();$('journal').replaceChildren();}
@@ -146,7 +142,7 @@ function fil(){
   // Les murmures s’empilent : seul le dernier reste sur « La nuit », les précédents vont au journal.
  for(const li of [...$('fil').querySelectorAll('[data-murmure]')].slice(0,-1))$('journal').append(li);
  $('journal-vide').hidden=$('journal').children.length>0;
- if(ajoute)requestAnimationFrame(()=>{$('fil').scrollTop=$('fil').scrollHeight;});
+ if(ajoute)requestAnimationFrame(()=>{const f=$('fil'),i=[...f.querySelectorAll('.scelle')].at(-1);f.scrollTop=i?f.scrollTop+i.getBoundingClientRect().top-f.getBoundingClientRect().top:f.scrollHeight;}); // l’indice se lit depuis son début
  premier=false;
  const repris=appelRepris();
  if(repris){
@@ -191,18 +187,19 @@ $('lampe-fin').onclick=()=>$('lampe-ecran').close();
 $('lampe-ecran').addEventListener('close',()=>{const faits=aLire,suite=aSonner;aLire=[];aSonner=null;for(const m of faits)marquerLu(m.id);if(suite&&etat?.inscrit&&(!suite.fin||suite.fin>Date.now()&&actif(suite.message)))sonnerUneFois(suite.message);});
 
 /* appel pour toi seul */
-function raccrocher(){clearInterval(sonnerie);clearInterval(chrono);sonnerie=chrono=0;if(appele&&enLigne)$('m-'+appele.id)?.querySelector('audio')?.pause();appele=null;enLigne=false;if($('appel').open)$('appel').close();}
+function raccrocher(){clearTimeout(coupure);clearInterval(sonnerie);clearInterval(chrono);sonnerie=chrono=0;if(appele&&enLigne)$('m-'+appele.id)?.querySelector('audio')?.pause();appele=null;enLigne=false;if($('appel').open)$('appel').close();}
 function tinter(){vibrer([400,200,400]);if(!$('sons').checked||son?.state!=='running')return;for(const [f,t] of [[392,0],[466,0],[392,.55],[466,.55]]){const o=son.createOscillator(),g=son.createGain(),d=son.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(0,d);g.gain.linearRampToValueAtTime(.09,d+.05);g.gain.linearRampToValueAtTime(0,d+.4);o.connect(g).connect(son.destination);o.start(d);o.stop(d+.42);}}
 function sonner(m){
  raccrocher();fermerPanneaux();appele=m;
  $('appel-etat').textContent='Appel entrant, pour toi seul';$('chrono').textContent='';$('paroles').textContent='';$('decrocher').hidden=false;$('refuser').querySelector('span').textContent='Refuser';
  $('appel').showModal();tinter();sonnerie=setInterval(tinter,2600);
+ coupure=setTimeout(()=>{vu();raccrocher();},15000); // personne ne répond : l’appel se coupe seul
 }
 $('decrocher').onclick=()=>{
- const m=appele;if(!m)return;clearInterval(sonnerie);enLigne=true;vu();
+ const m=appele;if(!m)return;clearTimeout(coupure);clearInterval(sonnerie);enLigne=true;vu();
  $('decrocher').hidden=true;$('refuser').querySelector('span').textContent='Raccrocher';$('appel-etat').textContent='En ligne';$('paroles').textContent=m.indice?'« Écoute bien. »':sansLien(m.texte);
  let s=0;const compter=()=>{$('chrono').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');s++;};compter();chrono=setInterval(compter,1000);
- const a=$('m-'+m.id)?.querySelector('audio');if(a){a.currentTime=0;a.onended=()=>{if(appele===m){clearInterval(chrono);$('appel-etat').textContent='Fin de l’appel';}};a.play().catch(()=>{$('appel-etat').textContent='Son indisponible. Relance-le dans tes messages.';});}
+ const a=$('m-'+m.id)?.querySelector('audio');if(a){a.currentTime=0;a.onended=()=>{if(appele===m){clearInterval(chrono);$('appel-etat').textContent='Fin de l’appel';coupure=setTimeout(raccrocher,1500);}};a.play().catch(()=>{$('appel-etat').textContent='Son indisponible. Relance-le dans tes messages.';coupure=setTimeout(raccrocher,4000);});}else coupure=setTimeout(raccrocher,6000);
 };
 $('refuser').onclick=()=>{vu();raccrocher();};
 $('appel').addEventListener('cancel',e=>{e.preventDefault();vu();raccrocher();});
@@ -226,14 +223,9 @@ async function scellerVote(data,ancien){
  }finally{agit=false;document.body.classList.remove('envoi');if(etat){delete $('boutons').dataset.cle;rendre();}}
 }
 $('reessayer-vote').onclick=()=>{if(voteLocal?.etat==='erreur')scellerVote(voteLocal.data,voteLocal);};
-function verrou(b){
- const l=el('label',null,'verrou'),i=el('input'),choisi=etat.moi.choix===b.data.split(':')[4],local=voteLocal?.data===b.data;
- i.type='range';i.min=0;i.max=100;i.value=choisi||local?100:0;i.disabled=!!voteLocal&&voteLocal.etat==='envoi';i.dataset.data=b.data;i.setAttribute('aria-label','Glisser pour choisir : '+b.texte);
- l.classList.toggle('tire',choisi);l.toggleAttribute('data-envoi',local&&!choisi);
- let loin=false;i.addEventListener('pointerdown',e=>{const r=i.getBoundingClientRect();const depart=r.left+27+(r.width-54)*Number(i.value)/100;loin=Math.abs(e.clientX-depart)>46;});
- i.addEventListener('keydown',()=>loin=false);
- i.onchange=()=>{if(+i.value>=90&&!choisi&&!loin)scellerVote(b.data,local?voteLocal:null);else i.value=choisi||local?100:0;loin=false;};
- l.append(el('span',b.texte),i);return l;
+function verrou(b){ // un appui = un vote
+ const choisi=etat.moi.choix===b.data.split(':')[4],local=voteLocal?.data===b.data,n=el('button',(choisi?'✓ ':'')+b.texte,choisi||local?'ambre':'');
+ n.type='button';n.dataset.data=b.data;n.disabled=voteLocal?.etat==='envoi';n.setAttribute('aria-pressed',choisi);if(!choisi)n.onclick=()=>scellerVote(b.data,local?voteLocal:null);return n;
 }
 function touches(){
  const {jeu,moi}=etat,ouvert=['discussion','choix'].includes(jeu.phase)&&!jeu.fin;
@@ -279,12 +271,13 @@ function rendre(){
  $('acte').textContent=terminee?'La liaison se referme':accueil?'Avant le premier appel':'Manche '+(jeu.acte+1)+' sur 5';
  $('titre').textContent=terminee?'Cette partie est terminée.':accueil?'La maison vous attend.':jeu.titre;
  const attend=jeu.phase==='choix'&&!!moi.choix&&!terminee;
- $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table. Le vote s’ouvre quand tout le monde a son indice.':'Écoute l’iPad, puis reçois ton indice.',choix:moi.choix?'Choix scellé. Tu peux encore changer.':moi.indiceRecu?'Discutez, puis vote en secret.':'Reçois ton indice pour voter.',resultat:etat.boutons.some(b=>b.data.endsWith(':suite'))?'Regardez l’iPad, puis touche « Continuer ».':'On attend les autres.'}[jeu.phase]||'';
+ $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table. Le vote s’ouvre quand tout le monde a son indice.':'Écoute l’iPad, puis reçois ton indice.',choix:moi.choix?'Réponse envoyée. Tu peux encore changer.':moi.indiceRecu?'Discutez, puis touchez votre réponse.':'Reçois ton indice pour voter.',resultat:etat.boutons.some(b=>b.data.endsWith(':suite'))?'Regardez l’iPad, puis touche « Continuer ».':'On attend les autres.'}[jeu.phase]||'';
  $('presents').hidden=!accueil;if(accueil)$('presents').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
  $('bougies').hidden=!attend;if(attend){$('bougies').replaceChildren(...Array.from({length:jeu.total||0},(_,i)=>el('i','',i<jeu.recus?'allumee':'')));$('bougies').setAttribute('aria-label',jeu.recus+' réponses sur '+jeu.total);}
  $('tb-liste').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
  $('regles-texte').textContent=moi.regles;
  fil();majSecret();touches();
+ $('ouvrir-actions').hidden=!$('boutons').children.length&&$('chuchoter').hidden; // menu vide : pas de bouton
  if($('t-secret').dataset.fiche&&['discussion','choix'].includes(jeu.phase))$('consigne').textContent='Découvre d’abord ton rôle.';
  document.body.classList.toggle('porte-connue',!accueil&&jeu.acte>0); // la porte n’apparaît qu’à la manche 2
  const decor=!accueil&&!terminee&&[1,0,3,4,5][jeu.acte];if(decor)document.body.style.setProperty('--porte','url("'+new URL('assets/decors/manche-'+decor+'.webp',document.baseURI).href+'")');else document.body.style.removeProperty('--porte');
