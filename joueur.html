@@ -267,6 +267,10 @@ button .ico{flex-shrink:0}
 #aide-installation{padding:0 0 11px;color:#eddbca;font-size:.94rem}
 #aide-installation p{margin:4px 0 9px}
 #autre-partie-fin{margin:8px 0}
+#sally-fil{max-height:46dvh;overflow-y:auto;margin:0;padding:0;display:grid;gap:8px}
+#sally-fil li.moi{justify-self:end;max-width:85%;background:#ffffff14}
+#sally-fil li.attente{opacity:.7;font-style:italic}
+#sally-form{display:grid;grid-template-columns:1fr auto;gap:8px}#sally-form label{grid-column:1/-1}#sally-mot{font-size:16px;min-height:48px}
 body[data-moment="accueil"] #autre-partie-fin{background:none;border:0;box-shadow:none;font-size:13px;text-decoration:underline;opacity:.7}
 /* Jamais de transform ici : ce qui rétrécit sous le doigt peut perdre le clic (« Plus d'options », « Passer »). */
 button.appui,summary.appui,a.appui,[role=tab].appui{filter:brightness(1.5)!important;box-shadow:0 0 0 2px rgba(255,232,190,.75)!important;transition:transform .06s,filter .06s,box-shadow .06s!important}
@@ -281,7 +285,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=22-tour" defer></script>
+<script src="joueur.js?v=23-sally" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
@@ -398,6 +402,14 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
   </div>
 </dialog>
 
+<dialog class="feuille" id="sally" aria-labelledby="s-titre"><div class="panneau">
+  <div class="tete"><h2 id="s-titre" tabindex="-1">Écrire à Sally</h2></div>
+  <p class="aide">Elle est de l’autre côté de la porte. Elle ne connaît pas les réponses.</p>
+  <ol id="sally-fil" class="fil" aria-live="polite"></ol>
+  <form id="sally-form"><label for="sally-mot">Ton message</label><input id="sally-mot" maxlength="200" enterkeyhint="send" autocomplete="off" required><button class="ambre">Envoyer</button></form>
+  <p class="aide" id="sally-reste" role="status"></p>
+  <button type="button" data-fermer>Fermer</button>
+</div></dialog>
 <dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau">
   <div class="tete"><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div>
   <label class="ligne"><input type="checkbox" id="sons" checked>Sonnerie et vibration</label>

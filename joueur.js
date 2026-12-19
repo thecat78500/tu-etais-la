@@ -1,7 +1,7 @@
 'use strict';
 // Téléphone d’un joueur : ses messages et ses boutons, rien de ceux des autres.
 (()=>{
-const $=id=>document.getElementById(id),API='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/joueur',DIRECT='https://srv1396197.hstgr.cloud/jeu-direct/events/',CAMERAS='https://srv1396197.hstgr.cloud/prototypes/maquette-joueur.html#releve=',ALERTES='https://srv1396197.hstgr.cloud/api/jeu/',STOCK='tu-etais-la-joueur-v1';
+const $=id=>document.getElementById(id),API='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/joueur',DIRECT='https://srv1396197.hstgr.cloud/jeu-direct/events/',CAMERAS='https://srv1396197.hstgr.cloud/prototypes/maquette-joueur.html#releve=',ALERTES='https://srv1396197.hstgr.cloud/api/jeu/',SALLY='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/sally',QUESTIONS=3,STOCK='tu-etais-la-joueur-v1';
 let memoire={};try{memoire=JSON.parse(localStorage.getItem(STOCK))||{};}catch{}
 const hasard=v=>/^[a-f0-9]{32}$/.test(v)?v:[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
 // shortcut: un téléphone qui perd sa mémoire ne retrouve pas sa place en cours de partie ; prévoir « libérer la place » en régie si cela arrive.
@@ -23,7 +23,7 @@ if(urlEntree.searchParams.has('partie')){
  urlEntree.searchParams.delete('partie');
  try{history.replaceState(null,'',urlEntree.pathname+urlEntree.search+urlEntree.hash);}catch{}
 }
-const garder=()=>{try{localStorage.setItem(STOCK,JSON.stringify({jeton,partie,alerte,lienDemarrage,prenom:memoire.prenom||'',sons:$('sons').checked,lus:[...lus].slice(-200),sonnes:[...sonnes].slice(-100)}));}catch{}};
+const garder=()=>{try{localStorage.setItem(STOCK,JSON.stringify({jeton,partie,alerte,lienDemarrage,prenom:memoire.prenom||'',sons:$('sons').checked,lus:[...lus].slice(-200),sonnes:[...sonnes].slice(-100),sally:memoire.sally||null}));}catch{}};
 const el=(tag,texte,classe)=>{const n=document.createElement(tag);if(texte!=null)n.textContent=texte;if(classe)n.className=classe;return n;};
 const avis=t=>{($('menu-actions').open?$('avis-actions'):$('avis')).textContent=t||'';};
 let voteLocal=null;
@@ -242,6 +242,7 @@ function touches(){
  if(!suite&&$('t-secret').dataset.fiche&&indices.length){const n=el('button','Découvrir mon rôle','ambre');n.type='button';n.onclick=()=>montrerOnglet(1);indices.splice(0,indices.length,n);} // une consigne à la fois
  // Un écran à la fois : d’abord l’indice en entier, puis les réponses.
  if(votes.length){const n=el('button',voteOuvert?'Revoir l’indice':moi.choix?'Changer ma réponse':'Voter',voteOuvert?'':'ambre');n.type='button';n.onclick=()=>{voteOuvert=!voteOuvert;aConfirmer='';rendre();};indices.push(n);if(!voteOuvert)votes.length=0;}
+ if(ouvert&&moi.indiceRecu&&!voteOuvert&&!suite){const n=el('button','Écrire à Sally');n.type='button';n.onclick=ouvrirSally;indices.push(n);}
  $('vote').replaceChildren(...votes);$('boutons').replaceChildren(...autres);$('action-indice').replaceChildren(...indices);
 }
 function rendre(){
@@ -355,6 +356,24 @@ $('fermer-actions').onclick=()=>fermerActions();
 panneauActions.addEventListener('cancel',e=>{e.preventDefault();fermerActions();});
 panneauActions.addEventListener('click',e=>{if(e.target!==panneauActions)return;const b=panneauActions.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)fermerActions();});
 
+/* « Écrire à Sally » : une IA répond dans son personnage. Elle ne sait que ce que ce joueur sait. */
+// shortcut: la limite de questions est tenue par le téléphone ; la tenir côté serveur si des joueurs la contournent.
+const echangesSally=()=>{const c=partie+':'+etat.jeu.acte;if(memoire.sally?.cle!==c)memoire.sally={cle:c,liste:[]};return memoire.sally.liste;};
+function rendreSally(attente){
+ const l=echangesSally(),reste=QUESTIONS-l.length;
+ $('sally-fil').replaceChildren(...l.flatMap(e=>[el('li',e.question,'moi'),el('li',e.reponse,'histoire')]),...(attente?[el('li',attente,'moi'),el('li','Sally écoute…','histoire attente')]:[]));
+ $('sally-form').hidden=reste<=0||!!attente;$('sally-reste').textContent=reste>0?(reste===1?'Encore 1 message pour cette manche.':'Encore '+reste+' messages pour cette manche.'):'La liaison est trop faible. Sally ne t’entend plus pour cette manche.';
+ requestAnimationFrame(()=>{const f=$('sally-fil');f.scrollTop=f.scrollHeight;});
+}
+function ouvrirSally(){rendreSally();$('sally').showModal();}
+$('sally-form').onsubmit=async e=>{
+ e.preventDefault();const texte=$('sally-mot').value.trim(),l=echangesSally();if(!texte||l.length>=QUESTIONS)return;
+ $('sally-mot').value='';rendreSally(texte);
+ let reponse;try{const r=await fetch(SALLY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({partie,jeton,texte,echanges:l}),cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(25000)});const b=await r.json();if(!b.ok)throw Error(b.erreur);reponse=b.texte;}
+ catch(x){$('sally-mot').value=texte;rendreSally();$('sally-reste').textContent=x.name==='TimeoutError'?'Sally ne répond pas. Réessaie.':x.message||'La liaison est coupée. Réessaie.';return;}
+ l.push({question:texte,reponse});garder();rendreSally();vibrer(25);
+};
+$('sally').addEventListener('click',e=>{if(e.target===$('sally')||e.target.closest('[data-fermer]'))$('sally').close();});
 /* réglages et tablée : on les repousse au doigt */
 const fermerPanneaux=()=>{loupe();fermerActions(true);for(const id of ['reglages','tablee'])if($(id).open)$(id).close();};
 for(const [id,axe] of [['reglages','y'],['tablee','x']]){
