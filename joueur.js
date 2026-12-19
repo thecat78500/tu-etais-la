@@ -240,7 +240,7 @@ function sceau(){
  if(aConfirmer){const a=el('button','Annuler'),s=el('button','Sceller mon vote','ambre');a.type=s.type='button';s.disabled=voteLocal?.etat==='envoi';
   a.onclick=()=>{aConfirmer='';touches();};s.onclick=()=>{const x=aConfirmer;aConfirmer='';scellerVote(x,voteLocal?.data===x?voteLocal:null);};d.append(a,s);}
  else if(etat.moi.choix)d.append(el('p','✓ Ton vote est scellé. Touche une autre réponse pour le changer.','aide'));
- else d.append(el('p','Choisis une réponse.','aide'));
+ else return null; // rien de choisi : la consigne du haut suffit, pas de bandeau sur les réponses
  return d;
 }
 // Navigation façon iPhone : l’écran de vote arrive par la droite et repart par la gauche.
@@ -271,7 +271,7 @@ function touches(){
 
  if(!suite&&$('t-secret').dataset.fiche&&indices.length){const n=el('button','Découvrir mon rôle','ambre');n.type='button';n.onclick=()=>montrerOnglet(1);indices.splice(0,indices.length,n);} // une consigne à la fois
  // Un écran à la fois : d’abord l’indice en entier, puis les réponses.
- if(votes.length&&voteOuvert){const nav=el('div',null,'nav-ios'),r=el('button','Retour','retour-ios');r.type='button';r.setAttribute('aria-label','Retour à l’indice');r.onclick=()=>naviguer(false);nav.append(r,el('span','Ta réponse'));votes.unshift(nav);votes.push(sceau());}
+ if(votes.length&&voteOuvert){const nav=el('div',null,'nav-ios'),r=el('button','Retour','retour-ios');r.type='button';r.setAttribute('aria-label','Retour à l’indice');r.onclick=()=>naviguer(false);nav.append(r,el('span','Ta réponse'));votes.unshift(nav);const sc=sceau();if(sc)votes.push(sc);}
  else if(votes.length){const n=el('button',moi.choix?'Changer ma réponse':'Voter','ambre');n.type='button';n.onclick=()=>naviguer(true);indices.push(n);votes.length=0;}
  if(ouvert&&moi.indiceRecu&&!voteOuvert&&!suite){const n=el('button',null,'entree-sally'),t=el('span','Écrire à Sally'),reste=QUESTIONS-echangesSally().length;n.type='button';n.onclick=ouvrirSally;
   t.append(el('small',reste>0?(reste===1?'1 message possible':reste+' messages possibles'):'Plus de message pour cette manche'));n.append(el('span','S','avatar'),t);n.firstChild.setAttribute('aria-hidden','true');indices.push(n);}
