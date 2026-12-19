@@ -225,9 +225,18 @@ async function scellerVote(data,ancien){
  }finally{agit=false;document.body.classList.remove('envoi');if(etat){delete $('boutons').dataset.cle;rendre();}}
 }
 $('reessayer-vote').onclick=()=>{if(voteLocal?.etat==='erreur')scellerVote(voteLocal.data,voteLocal);};
-function verrou(b){ // un appui choisit, le second envoie : une erreur se corrige avant que le vote parte
- const choisi=etat.moi.choix===b.data.split(':')[4],local=voteLocal?.data===b.data,pret=!choisi&&aConfirmer===b.data,n=el('button',(choisi?'✓ ':pret?'Valider : ':'')+b.texte,choisi||local||pret?'ambre':'');
- n.type='button';n.dataset.data=b.data;n.disabled=voteLocal?.etat==='envoi';n.setAttribute('aria-pressed',choisi);if(!choisi)n.onclick=()=>{if(!pret&&!local){aConfirmer=b.data;touches();return;}aConfirmer='';scellerVote(b.data,local?voteLocal:null);};return n;
+function verrou(b){ // toucher choisit ; rien ne part avant « Sceller mon vote » : une erreur se corrige
+ const choisi=etat.moi.choix===b.data.split(':')[4],pret=aConfirmer===b.data,marque=pret||choisi&&!aConfirmer,n=el('button',(choisi&&!aConfirmer?'✓ ':'')+b.texte,marque?'ambre':'');
+ n.type='button';n.dataset.data=b.data;n.disabled=voteLocal?.etat==='envoi';n.setAttribute('aria-pressed',marque);n.onclick=()=>{aConfirmer=choisi?'':b.data;touches();};return n;
+}
+// Sous les réponses : « Annuler » et « Sceller mon vote » quand un choix attend, sinon où en est le vote.
+function sceau(){
+ const d=el('div',null,'sceau');
+ if(aConfirmer){const a=el('button','Annuler'),s=el('button','Sceller mon vote','ambre');a.type=s.type='button';s.disabled=voteLocal?.etat==='envoi';
+  a.onclick=()=>{aConfirmer='';touches();};s.onclick=()=>{const x=aConfirmer;aConfirmer='';scellerVote(x,voteLocal?.data===x?voteLocal:null);};d.append(a,s);}
+ else if(etat.moi.choix)d.append(el('p','✓ Ton vote est scellé. Touche une autre réponse pour le changer.','aide'));
+ else d.append(el('p','Choisis une réponse.','aide'));
+ return d;
 }
 // Navigation façon iPhone : l’écran de vote arrive par la droite et repart par la gauche.
 // Le geste « retour » du téléphone (bord gauche, bouton Android) ferme le vote au lieu de quitter la page.
@@ -257,7 +266,7 @@ function touches(){
 
  if(!suite&&$('t-secret').dataset.fiche&&indices.length){const n=el('button','Découvrir mon rôle','ambre');n.type='button';n.onclick=()=>montrerOnglet(1);indices.splice(0,indices.length,n);} // une consigne à la fois
  // Un écran à la fois : d’abord l’indice en entier, puis les réponses.
- if(votes.length&&voteOuvert){const nav=el('div',null,'nav-ios'),r=el('button','Retour','retour-ios');r.type='button';r.setAttribute('aria-label','Retour à l’indice');r.onclick=()=>naviguer(false);nav.append(r,el('span','Touche ta réponse'));votes.unshift(nav);}
+ if(votes.length&&voteOuvert){const nav=el('div',null,'nav-ios'),r=el('button','Retour','retour-ios');r.type='button';r.setAttribute('aria-label','Retour à l’indice');r.onclick=()=>naviguer(false);nav.append(r,el('span','Ta réponse'));votes.unshift(nav);votes.push(sceau());}
  else if(votes.length){const n=el('button',moi.choix?'Changer ma réponse':'Voter','ambre');n.type='button';n.onclick=()=>naviguer(true);indices.push(n);votes.length=0;}
  if(ouvert&&moi.indiceRecu&&!voteOuvert&&!suite){const n=el('button',null,'entree-sally'),t=el('span','Écrire à Sally'),reste=QUESTIONS-echangesSally().length;n.type='button';n.onclick=ouvrirSally;
   t.append(el('small',reste>0?(reste===1?'1 message possible':reste+' messages possibles'):'Plus de message pour cette manche'));n.append(el('span','S','avatar'),t);n.firstChild.setAttribute('aria-hidden','true');indices.push(n);}
@@ -291,7 +300,7 @@ function rendre(){
  $('acte').textContent=terminee?'La liaison se referme':accueil?'Avant le premier appel':'Manche '+(jeu.acte+1)+' sur 5';
  $('titre').textContent=terminee?'Cette partie est terminée.':accueil?'La maison vous attend.':jeu.titre;
  const attend=jeu.phase==='choix'&&!!moi.choix&&!terminee;
- $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table. Le vote s’ouvre quand tout le monde a son indice.':'Écoute l’iPad, puis reçois ton indice.',choix:voteOuvert?(moi.choix?'Réponse envoyée. Tu peux encore la changer.':'Touche ta réponse, puis touche-la encore pour valider.'):moi.choix?'Réponse envoyée. On attend les autres.':moi.indiceRecu?'Lis ton indice, discutez, puis touche « Voter ».':'Reçois ton indice pour voter.',resultat:etat.boutons.some(b=>b.data.endsWith(':suite'))?'Regardez l’iPad, puis touche « Continuer ».':'On attend les autres.'}[jeu.phase]||'';
+ $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table. Le vote s’ouvre quand tout le monde a son indice.':'Écoute l’iPad, puis reçois ton indice.',choix:voteOuvert?(moi.choix?'Ton vote est scellé. Tu peux encore le changer.':'Choisis ta réponse, puis touche « Sceller mon vote ».'):moi.choix?'Réponse envoyée. On attend les autres.':moi.indiceRecu?'Lis ton indice, discutez, puis touche « Voter ».':'Reçois ton indice pour voter.',resultat:etat.boutons.some(b=>b.data.endsWith(':suite'))?'Regardez l’iPad, puis touche « Continuer ».':'On attend les autres.'}[jeu.phase]||'';
  $('presents').hidden=!accueil;if(accueil)$('presents').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
  $('bougies').hidden=!attend;if(attend){$('bougies').replaceChildren(...Array.from({length:jeu.total||0},(_,i)=>el('i','',i<jeu.recus?'allumee':'')));$('bougies').setAttribute('aria-label',jeu.recus+' réponses sur '+jeu.total);}
  $('tb-liste').replaceChildren(...etat.joueurs.map(p=>el('li',p)));

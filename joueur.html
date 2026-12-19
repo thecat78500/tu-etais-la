@@ -97,6 +97,8 @@ body.vote-ouvert #fil{display:none}body.vote-ouvert #actions{max-height:none;fle
 #vote .retour-ios{grid-column:1;justify-self:start;display:flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 2px;border:0;background:none;box-shadow:none;color:var(--braise);font:17px var(--texte);letter-spacing:0;text-transform:none}
 .retour-ios::before{content:"";width:11px;height:11px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;border-radius:1px;transform:rotate(45deg);margin:0 4px 0 6px}
 .retour-ios:active{opacity:.45}
+.sceau{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:4px;padding:10px 0 2px;position:sticky;bottom:0;z-index:1;background:linear-gradient(to bottom,transparent,rgba(16,11,14,.92) 14px)}
+.sceau p{grid-column:1/-1;margin:0;text-align:center}
 #actions,#jeu{overflow-x:clip}
 @keyframes pousse{from{transform:translateX(100%);opacity:.5}}
 @keyframes revient{from{transform:translateX(-30%);opacity:.3}}
@@ -320,7 +322,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=26-chat" defer></script>
+<script src="joueur.js?v=27-sceau" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
