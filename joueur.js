@@ -259,7 +259,8 @@ function touches(){
  // Un écran à la fois : d’abord l’indice en entier, puis les réponses.
  if(votes.length&&voteOuvert){const nav=el('div',null,'nav-ios'),r=el('button','Retour','retour-ios');r.type='button';r.setAttribute('aria-label','Retour à l’indice');r.onclick=()=>naviguer(false);nav.append(r,el('span','Touche ta réponse'));votes.unshift(nav);}
  else if(votes.length){const n=el('button',moi.choix?'Changer ma réponse':'Voter','ambre');n.type='button';n.onclick=()=>naviguer(true);indices.push(n);votes.length=0;}
- if(ouvert&&moi.indiceRecu&&!voteOuvert&&!suite){const n=el('button','Écrire à Sally');n.type='button';n.onclick=ouvrirSally;indices.push(n);}
+ if(ouvert&&moi.indiceRecu&&!voteOuvert&&!suite){const n=el('button',null,'entree-sally'),t=el('span','Écrire à Sally'),reste=QUESTIONS-echangesSally().length;n.type='button';n.onclick=ouvrirSally;
+  t.append(el('small',reste>0?(reste===1?'1 message possible':reste+' messages possibles'):'Plus de message pour cette manche'));n.append(el('span','S','avatar'),t);n.firstChild.setAttribute('aria-hidden','true');indices.push(n);}
  $('vote').replaceChildren(...votes);$('boutons').replaceChildren(...autres);$('action-indice').replaceChildren(...indices);
 }
 function rendre(){
@@ -378,27 +379,33 @@ panneauActions.addEventListener('click',e=>{if(e.target!==panneauActions)return;
 const echangesSally=()=>{const c=partie+':'+etat.jeu.acte;if(memoire.sally?.cle!==c)memoire.sally={cle:c,liste:[]};return memoire.sally.liste;};
 function rendreSally(attente){
  const l=echangesSally(),reste=QUESTIONS-l.length;
- $('sally-fil').replaceChildren(...l.flatMap(e=>[el('li',e.question,'moi'),el('li',e.reponse,'histoire')]),...(attente?[el('li',attente,'moi'),el('li','Sally écoute…','histoire attente')]:[]));
- $('sally-form').hidden=reste<=0||!!attente;$('sally-reste').textContent=reste>0?(reste===1?'Encore 1 message pour cette manche.':'Encore '+reste+' messages pour cette manche.'):'La liaison est trop faible. Sally ne t’entend plus pour cette manche.';
+ const points=()=>{const li=el('li',null,'elle points');li.setAttribute('aria-label','Sally écrit…');li.append(el('i'),el('i'),el('i'));return li;};
+ $('sally-fil').replaceChildren(el('li','Elle ne connaît pas les réponses.','note'),el('li',etat.moi.prenom+'… tu m’entends ? Je suis derrière la porte.','elle'),
+  ...l.flatMap(e=>[el('li',e.question,'moi'),el('li',e.reponse,'elle')]),...(attente?[el('li',attente,'moi'),points()]:[]));
+ $('sally-form').hidden=reste<=0||!!attente;$('sally-reste').textContent=attente?'':reste>0?(reste===1?'Encore 1 message pour cette manche.':'Encore '+reste+' messages pour cette manche.'):'La liaison est trop faible. Sally ne t’entend plus pour cette manche.';
  requestAnimationFrame(()=>{const f=$('sally-fil');f.scrollTop=f.scrollHeight;});
 }
 function ouvrirSally(){rendreSally();$('sally').showModal();}
 $('sally-form').onsubmit=async e=>{
  e.preventDefault();const texte=$('sally-mot').value.trim(),l=echangesSally();if(!texte||l.length>=QUESTIONS)return;
  $('sally-mot').value='';rendreSally(texte);
+ const pause=new Promise(r=>setTimeout(r,1200)); // « Sally écrit… » se voit, même si la réponse est instantanée
  let reponse;try{const r=await fetch(SALLY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({partie,jeton,texte,echanges:l}),cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(25000)});const b=await r.json();if(!b.ok)throw Error(b.erreur);reponse=b.texte;}
  catch(x){$('sally-mot').value=texte;rendreSally();$('sally-reste').textContent=x.name==='TimeoutError'?'Sally ne répond pas. Réessaie.':x.message||'La liaison est coupée. Réessaie.';return;}
- l.push({question:texte,reponse});garder();rendreSally();vibrer(25);
+ await pause;l.push({question:texte,reponse});garder();rendreSally();vibrer(25);delete $('boutons').dataset.cle;touches();
 };
-$('sally').addEventListener('click',e=>{if(e.target===$('sally')||e.target.closest('[data-fermer]'))$('sally').close();});
+$('sally').addEventListener('close',()=>{delete $('boutons').dataset.cle;if(etat)touches();});
 /* réglages et tablée : on les repousse au doigt */
-const fermerPanneaux=()=>{loupe();fermerActions(true);for(const id of ['reglages','tablee'])if($(id).open)$(id).close();};
-for(const [id,axe] of [['reglages','y'],['tablee','x']]){
+const fermerPanneaux=()=>{loupe();fermerActions(true);for(const id of ['reglages','tablee','sally'])if($(id).open)$(id).close();};
+for(const [id,axe] of [['reglages','y'],['tablee','x'],['sally','y']]){
  const d=$(id),p=d.querySelector('.panneau'),prise=axe==='y'?d.querySelector('.tete'):p;let s=null;
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-fermer]'))d.close();});
  prise.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))s={x:e.clientX,y:e.clientY,t:e.timeStamp,d:0};});
  prise.addEventListener('pointermove',e=>{if(!s||!e.buttons)return;const v=axe==='y'?e.clientY-s.y:s.x-e.clientX;if(v<8&&!s.d)return;try{prise.setPointerCapture(e.pointerId);}catch{}s.d=v;const m=v<0?v/6:v;p.style.transform=axe==='y'?'translateY('+m+'px)':'translateX('+-m+'px)';});
- const fin=e=>{const f=s;s=null;if(!f)return;p.style.transform='';const taille=axe==='y'?p.offsetHeight:p.offsetWidth;if(f.d>taille*.35||f.d>40&&e.timeStamp-f.t<250)d.close();};
+ // Lâché assez loin ou d'un coup sec : le panneau finit sa course puis se ferme ; sinon il revient en place.
+ const fin=e=>{const f=s;s=null;if(!f)return;const taille=axe==='y'?p.offsetHeight:p.offsetWidth,part=f.d>taille*.35||f.d>40&&e.timeStamp-f.t<250;
+  p.style.transition='transform .3s cubic-bezier(.32,.72,0,1)';p.style.transform=part?(axe==='y'?'translateY(105%)':'translateX(-105%)'):'';
+  setTimeout(()=>{p.style.transition='';if(part){d.close();p.style.transform='';}},part?280:300);};
  prise.addEventListener('pointerup',fin);prise.addEventListener('pointercancel',fin);
 }
 $('ouvrir-reglages').onclick=()=>{majAlertes();$('changer-partie').hidden=!partie;$('reglages').showModal();};

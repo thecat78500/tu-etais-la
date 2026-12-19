@@ -278,10 +278,34 @@ button .ico{flex-shrink:0}
 #aide-installation{padding:0 0 11px;color:#eddbca;font-size:.94rem}
 #aide-installation p{margin:4px 0 9px}
 #autre-partie-fin{margin:8px 0}
-#sally-fil{max-height:46dvh;overflow-y:auto;margin:0;padding:0;display:grid;gap:8px}
-#sally-fil li.moi{justify-self:end;max-width:85%;background:#ffffff14}
-#sally-fil li.attente{opacity:.7;font-style:italic}
-#sally-form{display:grid;grid-template-columns:1fr auto;gap:8px}#sally-form label{grid-column:1/-1}#sally-mot{font-size:16px;min-height:48px}
+/* Messagerie avec Sally, façon iMessage : elle à gauche, toi à droite. */
+#sally .panneau{display:flex;flex-direction:column;gap:8px;height:80dvh;overflow:hidden;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#sally .tete{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--trait)}
+#sally .tete::before{grid-column:1/-1}
+#sally .avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(246,205,140,.5);background:radial-gradient(circle at 35% 30%,#5a4636,#1d1510);font:22px var(--titre);color:#f6cd8c}
+#sally .qui{display:grid;line-height:1.15}#sally .qui h2{font-size:21px}#sally .qui small{font-size:13px;color:var(--doux)}
+#sally .reduire{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}
+#sally .reduire::before{content:"";width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-3px) rotate(45deg)}
+#sally-fil{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:6px 2px;list-style:none;display:flex;flex-direction:column;gap:6px}
+#sally-fil li{max-width:78%;padding:9px 14px;border-radius:20px;font:17px/1.35 var(--texte);white-space:pre-line;animation:bulle .28s cubic-bezier(.32,.72,0,1) both}
+#sally-fil .elle{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid var(--trait);border-bottom-left-radius:6px;color:var(--papier)}
+#sally-fil .moi{align-self:flex-end;background:linear-gradient(180deg,#f3d29a,#c8924c);color:#1d1307;border-bottom-right-radius:6px}
+#sally-fil .note{align-self:center;max-width:none;padding:2px 0;font-size:13px;color:var(--doux);animation:none}
+#sally-fil .points{display:flex;gap:5px;padding:14px 16px}
+#sally-fil .points i{width:8px;height:8px;border-radius:50%;background:var(--doux);animation:point 1.2s infinite}
+#sally-fil .points i:nth-child(2){animation-delay:.15s}#sally-fil .points i:nth-child(3){animation-delay:.3s}
+@keyframes point{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@keyframes bulle{from{opacity:0;transform:translateY(8px) scale(.96)}}
+#sally-reste{margin:0;text-align:center;font-size:13px}#sally-reste:empty{display:none}
+#sally-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+#sally-mot{font-size:16px;min-height:44px;border-radius:22px;padding:0 16px}
+#sally .envoyer{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:linear-gradient(180deg,#f3d29a,#c8924c);display:grid;place-items:center}
+#sally .envoyer::before{content:"";width:16px;height:16px;background:#1d1307;clip-path:polygon(50% 0,100% 50%,62% 50%,62% 100%,38% 100%,38% 50%,0 50%)}
+@media (prefers-reduced-motion:reduce){#sally-fil li,#sally-fil .points i{animation:none}}
+/* Le chat se tient à l’écart de « Voter » : une autre action, une autre forme. */
+#action-indice .entree-sally{margin-top:14px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;text-align:left;padding:8px 14px 8px 8px;border-radius:22px;background:rgba(255,255,255,.05)}
+.entree-sally .avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(246,205,140,.5);background:radial-gradient(circle at 35% 30%,#5a4636,#1d1510);font:18px var(--titre);color:#f6cd8c}
+.entree-sally small{display:block;font-size:13px;color:var(--doux);letter-spacing:0;text-transform:none}
 body[data-moment="accueil"] #autre-partie-fin{background:none;border:0;box-shadow:none;font-size:13px;text-decoration:underline;opacity:.7}
 /* Jamais de transform ici : ce qui rétrécit sous le doigt peut perdre le clic (« Plus d'options », « Passer »). */
 button.appui,summary.appui,a.appui,[role=tab].appui{filter:brightness(1.5)!important;box-shadow:0 0 0 2px rgba(255,232,190,.75)!important;transition:transform .06s,filter .06s,box-shadow .06s!important}
@@ -296,7 +320,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=25-nav" defer></script>
+<script src="joueur.js?v=26-chat" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
@@ -414,12 +438,10 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </dialog>
 
 <dialog class="feuille" id="sally" aria-labelledby="s-titre"><div class="panneau">
-  <div class="tete"><h2 id="s-titre" tabindex="-1">Écrire à Sally</h2></div>
-  <p class="aide">Elle est de l’autre côté de la porte. Elle ne connaît pas les réponses.</p>
-  <ol id="sally-fil" class="fil" aria-live="polite"></ol>
-  <form id="sally-form"><label for="sally-mot">Ton message</label><input id="sally-mot" maxlength="200" enterkeyhint="send" autocomplete="off" required><button class="ambre">Envoyer</button></form>
+  <div class="tete"><span class="avatar" aria-hidden="true">S</span><span class="qui"><h2 id="s-titre" tabindex="-1">Sally</h2><small>de l’autre côté de la porte</small></span><button type="button" class="reduire" data-fermer aria-label="Réduire la conversation"></button></div>
+  <ol id="sally-fil" aria-live="polite"></ol>
   <p class="aide" id="sally-reste" role="status"></p>
-  <button type="button" data-fermer>Fermer</button>
+  <form id="sally-form"><input id="sally-mot" maxlength="200" enterkeyhint="send" autocomplete="off" required placeholder="Écris à Sally…" aria-label="Ton message à Sally"><button class="envoyer" aria-label="Envoyer"></button></form>
 </div></dialog>
 <dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau">
   <div class="tete"><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div>
