@@ -400,7 +400,9 @@ function rendreSally(attente){
  $('sally-form').hidden=reste<=0||!!attente;$('sally-reste').textContent=attente?'':reste>0?(reste===1?'Encore 1 message pour cette manche.':'Encore '+reste+' messages pour cette manche.'):'La liaison est trop faible. Sally ne t’entend plus pour cette manche.';
  requestAnimationFrame(()=>{const f=$('sally-fil');f.scrollTop=f.scrollHeight;});
 }
-function ouvrirSally(){rendreSally();$('sally').showModal();}
+// Ouvre une feuille sans laisser le focus faire défiler son fond (vieux iPhone sans overflow:clip).
+const ouvrirFeuille=d=>{d.showModal();d.scrollTop=d.scrollLeft=0;const p=d.querySelector('.panneau');if(p)p.scrollTop=0;};
+function ouvrirSally(){rendreSally();ouvrirFeuille($('sally'));}
 $('sally-form').onsubmit=async e=>{
  e.preventDefault();const texte=$('sally-mot').value.trim(),l=echangesSally();if(!texte||l.length>=QUESTIONS)return;
  $('sally-mot').value='';rendreSally(texte);
@@ -412,7 +414,7 @@ $('sally-form').onsubmit=async e=>{
 $('sally').addEventListener('close',()=>{delete $('boutons').dataset.cle;if(etat)touches();});
 /* réglages et tablée : on les repousse au doigt */
 const fermerPanneaux=()=>{loupe();fermerActions(true);for(const id of ['reglages','tablee','sally','regles-feuille'])if($(id).open)$(id).close();};
-$('ouvrir-regles').onclick=()=>{const d=$('regles-feuille');d.showModal();d.querySelector('.panneau').scrollTop=0;};
+$('ouvrir-regles').onclick=()=>ouvrirFeuille($('regles-feuille'));
 for(const [id,axe] of [['reglages','y'],['tablee','x'],['sally','y'],['regles-feuille','y']]){
  const d=$(id),p=d.querySelector('.panneau'),prise=axe==='y'?d.querySelector('.tete'):p;let s=null;
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-fermer]'))d.close();});
@@ -424,8 +426,8 @@ for(const [id,axe] of [['reglages','y'],['tablee','x'],['sally','y'],['regles-fe
   setTimeout(()=>{p.style.transition='';if(part){d.close();p.style.transform='';}},part?280:300);};
  prise.addEventListener('pointerup',fin);prise.addEventListener('pointercancel',fin);
 }
-$('ouvrir-reglages').onclick=()=>{majAlertes();$('changer-partie').hidden=!partie;$('reglages').showModal();};
-$('ouvrir-table').onclick=()=>$('tablee').showModal();
+$('ouvrir-reglages').onclick=()=>{majAlertes();$('changer-partie').hidden=!partie;ouvrirFeuille($('reglages'));};
+$('ouvrir-table').onclick=()=>ouvrirFeuille($('tablee'));
 $('changer-partie').onclick=changerPartie;
 $('sons').onchange=garder;
 

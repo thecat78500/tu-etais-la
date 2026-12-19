@@ -198,6 +198,8 @@ dialog::backdrop{background:#000}
 /* feuille des réglages, tiroir de la tablée : on les repousse au doigt */
 dialog.feuille,dialog.tiroir{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent}
 dialog.feuille::backdrop,dialog.tiroir::backdrop{background:rgba(0,0,0,.6)}
+/* « clip » et non « hidden » : le focus d'ouverture ne peut plus faire défiler le fond pendant que le panneau monte (le saut « monte puis redescend » sur iPhone). */
+dialog.feuille,dialog.tiroir{overflow:clip}
 .panneau{position:absolute;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-auto-rows:max-content;gap:12px;border:1px solid var(--trait);background:var(--reflet),var(--plein);animation:sort .4s cubic-bezier(.32,.72,0,1)}
 .feuille .panneau{left:0;right:0;bottom:0;max-width:480px;max-height:88dvh;margin:0 auto;padding:12px 18px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;--depart:translateY(105%);touch-action:pan-y}
 .tiroir .panneau{top:0;bottom:0;left:0;width:min(82%,320px);padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));border-radius:0 26px 26px 0;--depart:translateX(-105%);touch-action:pan-y}
@@ -344,7 +346,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=31-saut" defer></script>
+<script src="joueur.js?v=32-clip" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
