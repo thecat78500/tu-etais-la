@@ -229,6 +229,19 @@ function verrou(b){ // un appui choisit, le second envoie : une erreur se corrig
  const choisi=etat.moi.choix===b.data.split(':')[4],local=voteLocal?.data===b.data,pret=!choisi&&aConfirmer===b.data,n=el('button',(choisi?'✓ ':pret?'Valider : ':'')+b.texte,choisi||local||pret?'ambre':'');
  n.type='button';n.dataset.data=b.data;n.disabled=voteLocal?.etat==='envoi';n.setAttribute('aria-pressed',choisi);if(!choisi)n.onclick=()=>{if(!pret&&!local){aConfirmer=b.data;touches();return;}aConfirmer='';scellerVote(b.data,local?voteLocal:null);};return n;
 }
+// Navigation façon iPhone : l’écran de vote arrive par la droite et repart par la gauche.
+// Le geste « retour » du téléphone (bord gauche, bouton Android) ferme le vote au lieu de quitter la page.
+function naviguer(ouvrir){
+ if(ouvrir===voteOuvert)return;
+ if(ouvrir)try{history.pushState({vote:1},'');}catch{}
+ else if(history.state?.vote){history.back();return;} // popstate refermera
+ voteOuvert=ouvrir;aConfirmer='';document.body.dataset.nav=ouvrir?'avant':'arriere';rendre();
+}
+addEventListener('popstate',()=>{if(voteOuvert){voteOuvert=false;aConfirmer='';document.body.dataset.nav='arriere';rendre();}});
+// App installée : pas de geste « retour » natif, on glisse depuis le bord gauche.
+let bord=null;
+addEventListener('touchstart',e=>{bord=enApp&&voteOuvert&&e.touches[0].clientX<28?e.touches[0].clientX:null;},{passive:true});
+addEventListener('touchend',e=>{if(bord!=null&&e.changedTouches[0].clientX-bord>70)naviguer(false);bord=null;},{passive:true});
 function touches(){
  const {jeu,moi}=etat,ouvert=['discussion','choix'].includes(jeu.phase)&&!jeu.fin;
  if(!ouvert||menu&&menu.acte!==jeu.acte)menu=null;
@@ -244,7 +257,8 @@ function touches(){
 
  if(!suite&&$('t-secret').dataset.fiche&&indices.length){const n=el('button','Découvrir mon rôle','ambre');n.type='button';n.onclick=()=>montrerOnglet(1);indices.splice(0,indices.length,n);} // une consigne à la fois
  // Un écran à la fois : d’abord l’indice en entier, puis les réponses.
- if(votes.length){const n=el('button',voteOuvert?'Revoir l’indice':moi.choix?'Changer ma réponse':'Voter',voteOuvert?'':'ambre');n.type='button';n.onclick=()=>{voteOuvert=!voteOuvert;aConfirmer='';rendre();};indices.push(n);if(!voteOuvert)votes.length=0;}
+ if(votes.length&&voteOuvert){const nav=el('div',null,'nav-ios'),r=el('button','Retour','retour-ios');r.type='button';r.setAttribute('aria-label','Retour à l’indice');r.onclick=()=>naviguer(false);nav.append(r,el('span','Touche ta réponse'));votes.unshift(nav);}
+ else if(votes.length){const n=el('button',moi.choix?'Changer ma réponse':'Voter','ambre');n.type='button';n.onclick=()=>naviguer(true);indices.push(n);votes.length=0;}
  if(ouvert&&moi.indiceRecu&&!voteOuvert&&!suite){const n=el('button','Écrire à Sally');n.type='button';n.onclick=ouvrirSally;indices.push(n);}
  $('vote').replaceChildren(...votes);$('boutons').replaceChildren(...autres);$('action-indice').replaceChildren(...indices);
 }

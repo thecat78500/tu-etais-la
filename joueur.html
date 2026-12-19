@@ -91,7 +91,18 @@ body.vote-ouvert #fil{display:none}body.vote-ouvert #actions{max-height:none;fle
 #boutons{display:flex;flex-wrap:wrap;gap:6px}
 #boutons button{flex:1 1 calc(50% - 3px);min-height:44px;padding:5px 10px;border-radius:14px;font-size:15px;line-height:1.2}
 #boutons .ambre{flex-basis:100%}
-#vote::before{content:"Touche ta réponse";font:12px var(--machine);letter-spacing:.12em;text-transform:uppercase;color:var(--braise);text-align:center}
+/* barre de navigation façon iPhone : ‹ Retour à gauche, titre au centre */
+.nav-ios{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px;margin-bottom:4px}
+.nav-ios span{grid-column:2;font:12px var(--machine);letter-spacing:.12em;text-transform:uppercase;color:var(--braise);text-align:center}
+#vote .retour-ios{grid-column:1;justify-self:start;display:flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 2px;border:0;background:none;box-shadow:none;color:var(--braise);font:17px var(--texte);letter-spacing:0;text-transform:none}
+.retour-ios::before{content:"";width:11px;height:11px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;border-radius:1px;transform:rotate(45deg);margin:0 4px 0 6px}
+.retour-ios:active{opacity:.45}
+#actions,#jeu{overflow-x:clip}
+@keyframes pousse{from{transform:translateX(100%);opacity:.5}}
+@keyframes revient{from{transform:translateX(-30%);opacity:.3}}
+body[data-nav=avant].vote-ouvert #vote{animation:pousse .45s cubic-bezier(.32,.72,0,1) both}
+body[data-nav=arriere]:not(.vote-ouvert) #fil{animation:revient .45s cubic-bezier(.32,.72,0,1) both}
+@media (prefers-reduced-motion:reduce){body[data-nav] #vote,body[data-nav] #fil{animation:none}}
 .verrou{display:grid;padding:2px;border-radius:17px;border:1px solid var(--trait);background:rgba(0,0,0,.55);font:15px/1.15 var(--texte);letter-spacing:0;text-transform:none;color:var(--papier)}
 .verrou>*{grid-area:1/1}
 .verrou span{align-self:center;padding:0 6px 0 62px;text-align:center}
@@ -285,7 +296,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=24-robots" defer></script>
+<script src="joueur.js?v=25-nav" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
