@@ -127,7 +127,9 @@ function carte(m){
  if(url){const a=el('a','Voir mes caméras','bouton ambre');a.href=url;a.target='_blank';a.rel='noopener noreferrer';suite.append(a);}
  if(!m.indice){li.append(el('p',sansLien(m.texte)),suite);return li;}
  // L’indice s’affiche directement : aucun geste à deviner.
- const texte=el('p',sansLien(m.texte));li.classList.add('scelle');li.append(...(m.media?.type==='camera'?[suite,texte]:[texte,suite])); /* la vidéo d’abord */lus.add(m.id);garder();return li;
+ // Vidéo de caméra : l’heure et la pièce sont incrustées dessus, la phrase qui les répète est retirée (le reste, souffles compris, reste).
+ const camera=m.media?.type==='camera',propre=camera?sansLien(m.texte).split('\n\n').filter(p=>!/^Une caméra de la maison a filmé/.test(p)).join('\n\n').trim():sansLien(m.texte);
+ const texte=el('p',propre);li.classList.add('scelle');li.append(...(camera?[suite,...(propre?[texte]:[])]:[texte,suite])); /* la vidéo d’abord */lus.add(m.id);garder();return li;
 }
 function fil(){
  if(filDe!==partie){filDe=partie;vus=new Set();premier=true;$('fil').replaceChildren();$('journal').replaceChildren();}
