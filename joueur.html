@@ -354,10 +354,15 @@ html[data-peur="2"]::after{opacity:.3}html[data-peur="3"]::after{opacity:.5}html
 html[data-peur="3"]::before{opacity:.06}html[data-peur="4"]::before{opacity:.1}html[data-peur="5"]::before{opacity:.14}
 @keyframes gresille{25%{background-position:-40px 30px}50%{background-position:60px -20px}75%{background-position:-10px -60px}}
 @media (prefers-reduced-motion:reduce){html::before{animation:none}}
+
+/* Le pouvoir : une carte dorée sous « Voter », bien visible. */
+.pouvoir{margin-top:10px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;text-align:left;padding:10px 14px 10px 10px;border-radius:22px;border:1px solid #f1c69c80;background:radial-gradient(ellipse at 0% 50%,#d1a26d40,transparent 70%),rgba(255,255,255,.05)}
+.pouvoir .etoile{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#d1a26d;color:#1a1418;font-size:18px}
+.pouvoir small{display:block;margin-top:2px;font-size:13px;opacity:.75;font-weight:400}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=34-peur" defer></script>
+<script src="joueur.js?v=35-pouvoir" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>

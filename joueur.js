@@ -266,13 +266,17 @@ function touches(){
  const suite=jeu.phase==='resultat'&&!jeu.fin,liste=suite?etat.boutons.filter(b=>b.data.split(':')[3]==='suite'):!ouvert||moi.attente?[]:(menu?.liste||etat.boutons).filter(b=>{const t=b.data.split(':')[3];return !(t==='indice'&&moi.indiceRecu);});
  const cle=JSON.stringify([liste,aConfirmer,voteOuvert,moi.choix,!!menu,!!jeu.fin,voteLocal?.data,voteLocal?.etat,!!$('t-secret').dataset.fiche]);if($('boutons').dataset.cle===cle)return;$('boutons').dataset.cle=cle;
  const votes=[],autres=[],indices=[];
- for(const b of liste){const t=b.data.split(':');if(t[3]==='vote'){votes.push(verrou(b));continue;}const n=el('button',b.texte,t[3]==='indice'||t[3]==='suite'?'ambre':'');n.type='button';n.dataset.data=b.data;n.onclick=()=>agir('bouton',{data:b.data});if(t[3]==='indice'||t[3]==='suite')indices.push(n);else autres.push(n);}
+ const pouvoirs=[];
+ for(const b of liste){const t=b.data.split(':');if(t[3]==='vote'){votes.push(verrou(b));continue;}
+  // Le pouvoir est visible sous « Voter », avec son effet en une ligne (lu dans la fiche).
+  if(t[3]==='power'){const f=/Pouvoir : (.+?) — (.+?) Une utilisation/.exec(moi.fiche||''),n=el('button',null,'pouvoir');n.type='button';n.append(el('span','✦','etoile'),el('span',f?'Utiliser mon pouvoir : '+f[1]:b.texte));if(f)n.lastChild.append(el('small',f[2]+' Une seule fois.'));n.onclick=()=>agir('bouton',{data:b.data});pouvoirs.push(n);continue;}const n=el('button',b.texte,t[3]==='indice'||t[3]==='suite'?'ambre':'');n.type='button';n.dataset.data=b.data;n.onclick=()=>agir('bouton',{data:b.data});if(t[3]==='indice'||t[3]==='suite')indices.push(n);else autres.push(n);}
  if(menu&&!liste.some(b=>b.data.endsWith(':chuno'))){const n=el('button','Retour');n.type='button';n.onclick=()=>{menu=null;avis('');delete $('boutons').dataset.cle;rendre();};autres.push(n);}
 
  if(!suite&&$('t-secret').dataset.fiche&&indices.length){const n=el('button','Découvrir mon rôle','ambre');n.type='button';n.onclick=()=>montrerOnglet(1);indices.splice(0,indices.length,n);} // une consigne à la fois
  // Un écran à la fois : d’abord l’indice en entier, puis les réponses.
  if(votes.length&&voteOuvert){const nav=el('div',null,'nav-ios'),r=el('button','Retour','retour-ios');r.type='button';r.setAttribute('aria-label','Retour à l’indice');r.onclick=()=>naviguer(false);nav.append(r,el('span','Ta réponse'));votes.unshift(nav);const sc=sceau();if(sc)votes.push(sc);}
  else if(votes.length){const n=el('button',moi.choix?'Changer ma réponse':'Voter','ambre');n.type='button';n.onclick=()=>naviguer(true);indices.push(n);votes.length=0;}
+ if(!voteOuvert&&!suite)indices.push(...pouvoirs);
  if(ouvert&&moi.indiceRecu&&!voteOuvert&&!suite){const n=el('button',null,'entree-sally'),t=el('span','Écrire à Sally'),reste=QUESTIONS-echangesSally().length;n.type='button';n.onclick=ouvrirSally;
   t.append(el('small',reste>0?(reste===1?'1 message possible':reste+' messages possibles'):'Plus de message pour cette manche'));n.append(el('span','S','avatar'),t);n.firstChild.setAttribute('aria-hidden','true');indices.push(n);}
  $('vote').replaceChildren(...votes);$('boutons').replaceChildren(...autres);$('action-indice').replaceChildren(...indices);
