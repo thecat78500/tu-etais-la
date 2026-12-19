@@ -137,8 +137,9 @@ function fil(){
   if(m.indice&&!lus.has(m.id))nouveaux.push(m);
   if(estVocal(m)&&m.acte===0&&!document.hidden)appelant=m; // un seul appel en plein écran : le premier
  }
- // « La nuit » ne garde que l’important : l’indice et le résultat de la manche. Les appels et le récit vont au journal.
- for(const li of [...$('fil').children])if(Number(li.dataset.acte)<etat.jeu.acte||(etat.jeu.phase!=='fin'&&li.classList.contains('histoire')&&!li.classList.contains('scelle')))$('journal').append(li);
+ // « La nuit » ne garde que l’important : l’indice et le résultat de la manche. À la fin : le résultat (et le dernier vocal).
+ const fini=etat.jeu.phase==='fin'||!!etat.jeu.fin;
+ for(const li of [...$('fil').children])if(Number(li.dataset.acte)<etat.jeu.acte||(li.classList.contains('histoire')&&!(fini?li.querySelector('audio'):li.classList.contains('scelle'))))$('journal').append(li);
  $('journal-vide').hidden=$('journal').children.length>0;
  if(ajoute)requestAnimationFrame(()=>{const f=$('fil'),i=['resultat','fin'].includes(etat.jeu.phase)?null:[...f.querySelectorAll('.scelle')].at(-1);f.scrollTop=i?f.scrollTop+i.getBoundingClientRect().top-f.getBoundingClientRect().top:f.scrollHeight;}); // l’indice se lit depuis son début
  premier=false;
@@ -210,8 +211,8 @@ async function scellerVote(data,ancien){
  try{
   const b=await appel('bouton',{data},demande.id);appliquer(b);
   if(partie!==demande.partie||etat?.jeu?.acte!==demande.acte)return;
-  if(etat.jeu.phase==='resultat'||etat.jeu.fin){retourVote('Vote clos. Regarde l’iPad.');}
-  else if(etat.moi.choix===demande.choix){retourVote('✓ Vote scellé','confirme');vibrer(35);}
+  if(etat.moi.choix===demande.choix){retourVote('✓ Vote scellé','confirme');vibrer(35);} // le dernier vote clôt la manche : il est bien compté
+  else if(etat.jeu.phase==='resultat'||etat.jeu.fin){retourVote('Vote clos. Regarde l’iPad.');}
   else throw Error('Aucune confirmation du vote.');
   if(voteLocal===demande)voteLocal=null;
  }catch(e){
@@ -261,7 +262,7 @@ function rendre(){
  document.body.dataset.moment=terminee?'fin':jeu.phase;
  if(moment!==jeu.acte+jeu.phase){
   moment=jeu.acte+jeu.phase;voteOuvert=false;aConfirmer='';retourVote('');$('avis-actions').textContent='';
-  if(jeu.phase==='resultat'||terminee){fermerActions(true);montrerOnglet(0);retourVote('Vote clos. Regarde l’iPad.');}
+  if(jeu.phase==='resultat'||terminee){fermerActions(true);montrerOnglet(0);}
  }
  $('qui').textContent=moi.prenom+' · '+partie;
  $('autre-partie-fin').hidden=!(terminee||accueil);

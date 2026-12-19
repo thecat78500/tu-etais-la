@@ -267,6 +267,7 @@ button .ico{flex-shrink:0}
 #aide-installation{padding:0 0 11px;color:#eddbca;font-size:.94rem}
 #aide-installation p{margin:4px 0 9px}
 #autre-partie-fin{margin:8px 0}
+body[data-moment="accueil"] #autre-partie-fin{background:none;border:0;box-shadow:none;font-size:13px;text-decoration:underline;opacity:.7}
 /* Jamais de transform ici : ce qui rétrécit sous le doigt peut perdre le clic (« Plus d'options », « Passer »). */
 button.appui,summary.appui,a.appui,[role=tab].appui{filter:brightness(1.5)!important;box-shadow:0 0 0 2px rgba(255,232,190,.75)!important;transition:transform .06s,filter .06s,box-shadow .06s!important}
 /* La maison, visible et centrée, tant que la porte est inconnue. */
@@ -280,7 +281,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=21-journal" defer></script>
+<script src="joueur.js?v=22-tour" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
