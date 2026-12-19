@@ -302,6 +302,7 @@ function rendre(){
  $('autre-partie-fin').classList.toggle('ambre',!!terminee);
  majAlertes();
  $('pas').replaceChildren(...[0,1,2,3,4].map(i=>el('li','',!accueil&&i<=jeu.acte?'fait':'')));
+ { const peur=terminee||accueil?0:jeu.acte+1,h=document.documentElement; if(h.dataset.peur!==String(peur)){ if(peur>=4&&h.dataset.peur)vibrer([90,120,90,500,90,120,90]); h.dataset.peur=peur; } } // la peur monte avec les manches
  $('acte').textContent=terminee?'La liaison se referme':accueil?'Avant le premier appel':'Manche '+(jeu.acte+1)+' sur 5';
  $('titre').textContent=terminee?'Cette partie est terminée.':accueil?'La maison vous attend.':jeu.titre;
  const attend=jeu.phase==='choix'&&!!moi.choix&&!terminee;

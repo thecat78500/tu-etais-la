@@ -39,6 +39,7 @@ function regleManche(forcer){
  const d=document.createElement('dialog'),ok=node('J’ai compris','button'),jeu=node('Règles du jeu','button');
  d.id='manche-dialog';d.className='dossier-dialog';d.setAttribute('aria-label','Règle de la manche');
  ok.type=jeu.type='button';ok.onclick=()=>d.close();jeu.onclick=()=>{d.close();$('regles-dialog').showModal();};d.onclose=()=>d.remove();
+ document.documentElement.dataset.peur=j.acte+1; // la peur monte avec les manches
  d.append(node('MANCHE '+(j.acte+1)+' SUR 5'),node(j.scene.texte,'h2'),node(j.scene.observation),node(j.scene.enjeu),node('Lisez votre indice sur le téléphone. Discutez, puis votez : le dernier vote dévoile le résultat.'),ok,jeu);
  document.body.append(d);d.showModal();
 }

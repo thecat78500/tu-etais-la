@@ -345,10 +345,19 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
  header,.carte,.fil li,.fil li.histoire,.verrou,#onglets,#menu-actions,#avis:not(:empty),#invite-lien,#installer-joueur{background:var(--verre-liquide),rgba(30,21,32,.36);border-color:rgba(255,255,255,.22);box-shadow:var(--bord-liquide);-webkit-backdrop-filter:var(--flou-liquide);backdrop-filter:var(--flou-liquide)}
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){header,.carte,.fil li,.fil li.histoire,.verrou,#onglets,#menu-actions,#avis:not(:empty),#invite-lien,#installer-joueur{background:#292126;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* La peur monte avec les manches : voile sombre sur les bords, puis grain à partir de la manche 3. */
+html::after,html::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity 4s ease}
+html::after{background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.7) 100%)}
+html::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");mix-blend-mode:overlay;animation:gresille .5s steps(4) infinite}
+html[data-peur="2"]::after{opacity:.3}html[data-peur="3"]::after{opacity:.5}html[data-peur="4"]::after{opacity:.75}html[data-peur="5"]::after{opacity:1}
+html[data-peur="3"]::before{opacity:.06}html[data-peur="4"]::before{opacity:.1}html[data-peur="5"]::before{opacity:.14}
+@keyframes gresille{25%{background-position:-40px 30px}50%{background-position:60px -20px}75%{background-position:-10px -60px}}
+@media (prefers-reduced-motion:reduce){html::before{animation:none}}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=33-place" defer></script>
+<script src="joueur.js?v=34-peur" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
