@@ -412,7 +412,7 @@ $('sally-form').onsubmit=async e=>{
 $('sally').addEventListener('close',()=>{delete $('boutons').dataset.cle;if(etat)touches();});
 /* réglages et tablée : on les repousse au doigt */
 const fermerPanneaux=()=>{loupe();fermerActions(true);for(const id of ['reglages','tablee','sally','regles-feuille'])if($(id).open)$(id).close();};
-$('ouvrir-regles').onclick=()=>$('regles-feuille').showModal();
+$('ouvrir-regles').onclick=()=>{const d=$('regles-feuille');d.showModal();d.querySelector('.panneau').scrollTop=0;};
 for(const [id,axe] of [['reglages','y'],['tablee','x'],['sally','y'],['regles-feuille','y']]){
  const d=$(id),p=d.querySelector('.panneau'),prise=axe==='y'?d.querySelector('.tete'):p;let s=null;
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-fermer]'))d.close();});

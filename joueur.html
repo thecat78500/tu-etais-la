@@ -143,6 +143,9 @@ body[data-nav=arriere]:not(.vote-ouvert) #fil{animation:revient .45s cubic-bezie
 .rangee::after{content:"";width:9px;height:9px;border-top:2.5px solid var(--doux);border-right:2.5px solid var(--doux);transform:rotate(45deg);margin-right:4px}
 .rangee .pastille{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(180deg,#f3d29a,#c8924c);color:#1d1307;font:600 18px var(--texte)}
 /* Les règles : une étape par carte, numérotée. */
+.tete h2:focus{outline:none}
+/* La fenêtre des règles s'ouvre en haut de sa liste, jamais au milieu. */
+#regles-feuille .panneau{scroll-behavior:auto}
 .etapes{list-style:none;counter-reset:e;display:grid;gap:10px;margin:0;padding:0}
 .etapes li{counter-increment:e;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--trait);border-radius:16px;background:var(--surface);font:16px/1.4 var(--texte)}
 .etapes li::before{content:counter(e);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f3d29a,#c8924c);color:#1d1307;font:600 15px var(--texte)}
@@ -341,7 +344,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=30-secret" defer></script>
+<script src="joueur.js?v=31-saut" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
@@ -463,13 +466,13 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </dialog>
 
 <dialog class="feuille" id="sally" aria-labelledby="s-titre"><div class="panneau">
-  <div class="tete"><span class="avatar" aria-hidden="true">S</span><span class="qui"><h2 id="s-titre" tabindex="-1">Sally</h2><small>de l’autre côté de la porte</small></span><button type="button" class="reduire" data-fermer aria-label="Réduire la conversation"></button></div>
+  <div class="tete"><span class="avatar" aria-hidden="true">S</span><span class="qui"><h2 id="s-titre" tabindex="-1" autofocus>Sally</h2><small>de l’autre côté de la porte</small></span><button type="button" class="reduire" data-fermer aria-label="Réduire la conversation"></button></div>
   <ol id="sally-fil" aria-live="polite"></ol>
   <p class="aide" id="sally-reste" role="status"></p>
   <form id="sally-form"><input id="sally-mot" maxlength="200" enterkeyhint="send" autocomplete="off" required placeholder="Écris à Sally…" aria-label="Ton message à Sally"><button class="envoyer" aria-label="Envoyer"></button></form>
 </div></dialog>
 <dialog class="feuille" id="regles-feuille" aria-labelledby="rg-titre"><div class="panneau">
-  <div class="tete"><h2 id="rg-titre" tabindex="-1">Les règles</h2></div>
+  <div class="tete"><h2 id="rg-titre" tabindex="-1" autofocus>Les règles</h2></div>
   <ol id="regles-liste" class="etapes"></ol>
   <button type="button" class="ambre" data-fermer>J’ai compris</button>
 </div></dialog>
