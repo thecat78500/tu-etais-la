@@ -125,6 +125,9 @@ function carte(m){
  const url=m.texte.split(/\s+/).find(x=>x.startsWith(CAMERAS)),suite=el('div',null,'suite');suite.style.display='contents';
  if(m.media?.type==='camera'&&window.CameraFragment)suite.append(CameraFragment.creer({video:new URL('.'+m.media.url,document.baseURI).href,momentAffiche:m.media.heure,piece:m.media.lieu,texte:m.texte}));else if(m.media){const type={audio:'audio',video:'video',photo:'img'}[m.media.type];if(type){const n=el(type);n.src=new URL('.'+m.media.url,document.baseURI).href;if(type==='img')n.alt='Photo reçue';else{n.controls=true;n.preload=type==='video'?'metadata':'none';if(type==='video')n.playsInline=true;}suite.append(n);}}
  if(url){const a=el('a','Voir mes caméras','bouton ambre');a.href=url;a.target='_blank';a.rel='noopener noreferrer';suite.append(a);}
+ // Résultat de la manche : seul et en grand pendant le résultat (sinon il se perd sous l’indice).
+ const verdict=/^Manche \d+ — Ta réponse/.exec(m.texte);
+ if(verdict){const [haut,...bas]=sansLien(m.texte).split('\n');li.classList.add('verdict');li.append(el('p',haut,'ta-reponse'),el('p',bas.join('\n'),'issue'),suite);return li;}
  if(!m.indice){li.append(el('p',sansLien(m.texte)),suite);return li;}
  // L’indice s’affiche directement : aucun geste à deviner.
  // Vidéo de caméra : l’heure et la pièce sont incrustées dessus, la phrase qui les répète est retirée (le reste, souffles compris, reste).

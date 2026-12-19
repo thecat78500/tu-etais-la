@@ -97,6 +97,11 @@ body.vote-ouvert #fil{display:none}body.vote-ouvert #actions{max-height:none;fle
 #vote .retour-ios{grid-column:1;justify-self:start;display:flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 2px;border:0;background:none;box-shadow:none;color:var(--braise);font:17px var(--texte);letter-spacing:0;text-transform:none}
 .retour-ios::before{content:"";width:11px;height:11px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;border-radius:1px;transform:rotate(45deg);margin:0 4px 0 6px}
 .retour-ios:active{opacity:.45}
+body[data-moment=resultat] #fil li:not(.verdict){display:none}
+body[data-moment=resultat] #fil{justify-content:center}
+.fil li.verdict{gap:6px;padding:18px;border-color:rgba(217,163,91,.6);text-align:center;box-shadow:0 0 40px -14px rgba(246,205,140,.6)}
+.verdict .ta-reponse{margin:0;font:12px var(--machine);letter-spacing:.12em;text-transform:uppercase;color:var(--braise)}
+.verdict .issue{margin:0;font:24px/1.25 var(--titre);color:var(--papier)}
 .sceau{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:4px;padding:10px 0 2px;position:sticky;bottom:0;z-index:1;background:linear-gradient(to bottom,transparent,rgba(16,11,14,.92) 14px)}
 .sceau p{grid-column:1/-1;margin:0;text-align:center}
 #actions,#jeu{overflow-x:clip}
@@ -322,7 +327,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=28-video" defer></script>
+<script src="joueur.js?v=29-verdict" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
