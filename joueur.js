@@ -309,7 +309,8 @@ function rendre(){
  $('presents').hidden=!accueil;if(accueil)$('presents').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
  $('bougies').hidden=!attend;if(attend){$('bougies').replaceChildren(...Array.from({length:jeu.total||0},(_,i)=>el('i','',i<jeu.recus?'allumee':'')));$('bougies').setAttribute('aria-label',jeu.recus+' réponses sur '+jeu.total);}
  $('tb-liste').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
- $('regles-texte').textContent=moi.regles;
+ // Une règle par carte : on retire le titre et les numéros, la liste les remet.
+ if($('regles-liste').dataset.source!==moi.regles){$('regles-liste').dataset.source=moi.regles;$('regles-liste').replaceChildren(...String(moi.regles||'').split('\n').map(l=>l.trim()).filter(l=>l&&!/:$/.test(l)).map(l=>el('li',l.replace(/^\d+\.\s*/,''))));}
  document.body.classList.toggle('vote-ouvert',voteOuvert&&jeu.phase==='choix');
  fil();majSecret();touches();
  $('ouvrir-actions').hidden=!$('boutons').children.length&&$('chuchoter').hidden; // menu vide : pas de bouton
@@ -410,8 +411,9 @@ $('sally-form').onsubmit=async e=>{
 };
 $('sally').addEventListener('close',()=>{delete $('boutons').dataset.cle;if(etat)touches();});
 /* réglages et tablée : on les repousse au doigt */
-const fermerPanneaux=()=>{loupe();fermerActions(true);for(const id of ['reglages','tablee','sally'])if($(id).open)$(id).close();};
-for(const [id,axe] of [['reglages','y'],['tablee','x'],['sally','y']]){
+const fermerPanneaux=()=>{loupe();fermerActions(true);for(const id of ['reglages','tablee','sally','regles-feuille'])if($(id).open)$(id).close();};
+$('ouvrir-regles').onclick=()=>$('regles-feuille').showModal();
+for(const [id,axe] of [['reglages','y'],['tablee','x'],['sally','y'],['regles-feuille','y']]){
  const d=$(id),p=d.querySelector('.panneau'),prise=axe==='y'?d.querySelector('.tete'):p;let s=null;
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-fermer]'))d.close();});
  prise.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))s={x:e.clientX,y:e.clientY,t:e.timeStamp,d:0};});

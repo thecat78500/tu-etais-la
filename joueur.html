@@ -130,8 +130,22 @@ body[data-nav=arriere]:not(.vote-ouvert) #fil{animation:revient .45s cubic-bezie
 #bougies i.allumee::before{content:"";position:absolute;left:-3px;bottom:100%;width:15px;height:23px;margin-bottom:2px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff6d8 12%,#f3b95a 45%,rgba(214,110,30,.15) 75%);box-shadow:0 0 24px 5px rgba(243,185,90,.35);transform-origin:bottom;animation:flamme 1.7s ease-in-out infinite}
 
 /* secret : visible tant que le pouce reste posé */
-#coffre{flex:1 0 auto;min-height:150px;display:grid;place-items:center;text-align:center}
-#coffre .voile{font:italic 22px/1.4 var(--titre);color:var(--doux)}
+/* Le coffre : une carte scellée, le texte flouté, le bouton à maintenir au centre. */
+#coffre{flex:1 0 auto;min-height:220px;display:grid;justify-items:center;align-content:center;gap:12px;padding:22px 18px;text-align:center}
+#coffre .cadenas{width:30px;height:30px;fill:none;stroke:var(--braise);stroke-width:1.8;stroke-linecap:round}
+#coffre .voile{margin:0;font:italic 20px/1.35 var(--titre);color:var(--doux)}
+#coffre .lignes{width:100%;display:grid;justify-items:center;gap:7px}
+#coffre .lignes i{display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.13);filter:blur(2.5px)}
+#coffre .lignes i:nth-child(1){width:78%}#coffre .lignes i:nth-child(2){width:62%}#coffre .lignes i:nth-child(3){width:70%}
+/* Ligne façon Réglages iPhone : icône, titre, sous-titre, chevron. */
+.rangee{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border-radius:18px;text-align:left;letter-spacing:0;text-transform:none;font:17px var(--texte);color:var(--papier);background:var(--surface);border:1px solid var(--trait)}
+.rangee small{display:block;font-size:13px;color:var(--doux)}
+.rangee::after{content:"";width:9px;height:9px;border-top:2.5px solid var(--doux);border-right:2.5px solid var(--doux);transform:rotate(45deg);margin-right:4px}
+.rangee .pastille{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(180deg,#f3d29a,#c8924c);color:#1d1307;font:600 18px var(--texte)}
+/* Les règles : une étape par carte, numérotée. */
+.etapes{list-style:none;counter-reset:e;display:grid;gap:10px;margin:0;padding:0}
+.etapes li{counter-increment:e;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--trait);border-radius:16px;background:var(--surface);font:16px/1.4 var(--texte)}
+.etapes li::before{content:counter(e);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f3d29a,#c8924c);color:#1d1307;font:600 15px var(--texte)}
 /* ce que le pouce découvre */
 #loupe{position:fixed;z-index:6;top:calc(8px + env(safe-area-inset-top));left:max(10px,50% - 230px);right:max(10px,50% - 230px);display:grid;align-content:center;padding:14px 16px;border:1px solid rgba(217,163,91,.6);border-radius:20px;background:#07090a;white-space:pre-line;font:16px/1.4 var(--texte);pointer-events:none}
 #tenir{--charge:0deg;flex:none;align-self:center;width:112px;height:112px;padding:6px;border-radius:50%;border:0;background:conic-gradient(var(--braise) var(--charge),rgba(255,255,255,.12) 0);touch-action:none}
@@ -327,7 +341,7 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=29-verdict" defer></script>
+<script src="joueur.js?v=30-secret" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
@@ -389,10 +403,14 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
 
 <div class="onglet" id="o-secret" role="tabpanel" aria-labelledby="t-secret" hidden>
   <h1 tabindex="-1">Ton secret</h1>
-  <p>Cache ton écran. Tout disparaît dès que tu lâches.</p>
-  <div id="coffre" class="carte"><p class="voile">Personne d’autre ne doit voir ceci.</p></div>
-  <button type="button" id="tenir"><span id="tenir-texte">Appuie et reste</span></button>
-  <details class="carte"><summary class="etiquette">Les règles</summary><p id="regles-texte"></p></details>
+  <p class="aide">Cache ton écran. Tout disparaît dès que tu lâches.</p>
+  <div id="coffre" class="carte">
+    <svg class="cadenas" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <p class="voile">Personne d’autre ne doit voir ceci.</p>
+    <div class="lignes" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button type="button" id="tenir"><span id="tenir-texte">Appuie et reste</span></button>
+  </div>
+  <button type="button" class="rangee" id="ouvrir-regles"><span class="pastille" aria-hidden="true">?</span><span>Les règles du jeu<small>5 phrases pour tout comprendre</small></span></button>
 </div>
 
 <div class="onglet" id="o-journal" role="tabpanel" aria-labelledby="t-journal" hidden>
@@ -449,6 +467,11 @@ body:not(.porte-connue) #decor::before{background-position:50% 50%;opacity:.95}
   <ol id="sally-fil" aria-live="polite"></ol>
   <p class="aide" id="sally-reste" role="status"></p>
   <form id="sally-form"><input id="sally-mot" maxlength="200" enterkeyhint="send" autocomplete="off" required placeholder="Écris à Sally…" aria-label="Ton message à Sally"><button class="envoyer" aria-label="Envoyer"></button></form>
+</div></dialog>
+<dialog class="feuille" id="regles-feuille" aria-labelledby="rg-titre"><div class="panneau">
+  <div class="tete"><h2 id="rg-titre" tabindex="-1">Les règles</h2></div>
+  <ol id="regles-liste" class="etapes"></ol>
+  <button type="button" class="ambre" data-fermer>J’ai compris</button>
 </div></dialog>
 <dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau">
   <div class="tete"><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div>
