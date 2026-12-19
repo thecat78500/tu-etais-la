@@ -129,6 +129,7 @@ body[data-nav=arriere]:not(.vote-ouvert) #fil{animation:revient .45s cubic-bezie
 #bougies{display:flex;justify-content:center;gap:12px;padding:26px 0 2px}
 #bougies i{width:9px;height:34px;border-radius:3px;background:linear-gradient(90deg,#8d8270,#e9dfc9,#8d8270);position:relative;opacity:.4}
 #bougies i.allumee{opacity:1}
+#bougies{flex-wrap:wrap}#bougies::after{content:attr(aria-label);flex-basis:100%;margin-top:10px;text-align:center;font-size:16px;color:var(--papier-doux,#b7af9e)}
 #bougies i.allumee::before{content:"";position:absolute;left:-3px;bottom:100%;width:15px;height:23px;margin-bottom:2px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff6d8 12%,#f3b95a 45%,rgba(214,110,30,.15) 75%);box-shadow:0 0 24px 5px rgba(243,185,90,.35);transform-origin:bottom;animation:flamme 1.7s ease-in-out infinite}
 
 /* secret : visible tant que le pouce reste posé */
@@ -362,7 +363,7 @@ html[data-peur="3"]::before{opacity:.06}html[data-peur="4"]::before{opacity:.1}h
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=35-pouvoir" defer></script>
+<script src="joueur.js?v=36-votes" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
