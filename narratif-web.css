@@ -633,3 +633,6 @@ body:not(.partie-ouverte) #compte,body.regie-affichee #compte{display:none}
 #roles-dialog h3{margin:22px 0 6px;color:var(--braise)}
 #roles-dialog p{margin:6px 0;line-height:1.4}
 #manche-dialog.ouverture p.annonce{max-width:30ch;font:italic 400 clamp(20px,2.4vw,26px)/1.4 var(--texte,Georgia,serif);letter-spacing:0;color:#e0a46a}
+
+/* Image du script de la soirée derrière l'ouverture de la manche 1 (20 déc.) */
+#manche-dialog.ouverture.script{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.82)),var(--fond) center/cover #000}
