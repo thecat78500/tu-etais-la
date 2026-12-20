@@ -13,7 +13,7 @@ function decorer(p,code){
  if(!avant||avant.code!==code||avant.cle===cle||!enJeu||p.arretee||vueRegie)return;
  const danger=p.jauges.verrou<=2,A='/assets/preuves/affaire-01/',T='/assets/transitions/',porte=A+'narratif-v1/'+(danger?'A01_PORTE_VIBRE.mp4':'A01_VERROU_TIENT.mp4');
  if(p.fin){const n=/fin-0([345])/.exec(p.fin.image||'');jouerTransition([n&&T+'fin-'+n[1]+'.mp4',p.fin.video],p.fin.titre);return;}
- const plan={1:[[T+'manche-2.mp4',A+'videos-jeu/sally-panneau-deplace.mp4'],'Il y avait une porte cachée. À quelle heure Sally l’a-t-elle franchie ?'],
+ const plan={1:[[T+'manche-2.mp4',A+'videos-jeu/sally-panneau-deplace.mp4'],'La porte cachée était là. À quelle heure Sally l’a-t-elle franchie ?'],
   2:[[T+'manche-3.mp4',A+'narratif-v1/A01_PORTE_VIBRE.mp4'],'Des coups. Quelqu’un frappe derrière la porte.'],
   3:[[T+'manche-4-'+(danger?'danger':'calme')+'.mp4',porte],danger?'La porte bouge. Quelque chose pousse.':'La porte tient bon. Le verrou demande une combinaison.'],
   4:[[T+'manche-5-'+(danger?'danger':'calme')+'.mp4',porte],danger?'La protection cède. Qui est derrière la porte ?':'Quelqu’un demande à entrer.']}[p.acte];
