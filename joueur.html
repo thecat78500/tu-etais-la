@@ -85,7 +85,10 @@ section{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}
 #avis{color:var(--froid);font-size:15px;white-space:pre-line;text-align:center}
 #avis:empty,#lien:empty,#vote:empty,#boutons:empty{display:none}
 #vote{display:grid;gap:6px}
-body.vote-ouvert #fil{display:none}body.vote-ouvert #actions{max-height:none;flex:1 1 0}
+body.vote-ouvert #actions{max-height:none;flex:1 1 0}
+/* Pendant le vote, l’indice (et sa caméra) reste visible au-dessus des réponses. */
+body.vote-ouvert #fil{flex:0 1 auto;height:auto;max-height:28dvh}body.vote-ouvert #fil li.scelle:has(video)>p{display:none}body.vote-ouvert #fil li:not(.scelle){display:none}body.vote-ouvert #fil:not(:has(.scelle)){display:none}
+body.vote-ouvert #vote:has(button:nth-of-type(4)){grid-template-columns:1fr 1fr}
 /* Pendant le vote, la question ne garde que sa hauteur : toute la place va aux réponses. */
 body.vote-ouvert #jeu{flex:0 0 auto}
 #vote:has(button:nth-of-type(6)){grid-template-columns:1fr 1fr}#vote::before{grid-column:1/-1}
@@ -365,7 +368,7 @@ html[data-peur="3"]::before{opacity:.06}html[data-peur="4"]::before{opacity:.1}h
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=40-repondeur" defer></script>
+<script src="joueur.js?v=41-vote-camera" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
