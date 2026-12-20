@@ -139,11 +139,11 @@ function fil(){
  let appelant=null,ajoute=false,souffle=false;const nouveaux=[];
  for(const m of etat.moi.messages)if(!vus.has(m.id)){
   vus.add(m.id);if(/^(Un nouvel événement|Une nouvelle manche) commence\./.test(m.texte)||/^Choix enregistré/.test(m.texte))continue; // déjà dit par le titre ou le bandeau
+  if(m.secret){if(!premier){if(/^Une voix qui ressemble à Sally te souffle/.test(m.texte))souffle=true;$('t-secret').classList.add('nouveau');}continue;} // ce qui touche au rôle ne s’affiche pas dans « La nuit »
   if(/^Fiche privée/.test(m.texte)){if(!lus.has(m.id)){$('t-secret').classList.add('nouveau');$('t-secret').dataset.fiche=m.id;}continue;} // le rôle vit dans l’onglet Secret
   $('fil').append(carte(m));ajoute=true;
   if(premier)continue;
   if(m.indice&&!lus.has(m.id))nouveaux.push(m);
-  if(/^Une voix qui ressemble à Sally te souffle/.test(m.texte))souffle=true; // même son pour la vraie et la fausse Sally
   if(estVocal(m)&&m.acte===0&&!document.hidden)appelant=m; // un seul appel en plein écran : le premier
  }
  // « La nuit » ne garde que l’important : l’indice et le résultat de la manche. À la fin : le résultat (et le dernier vocal).
@@ -165,7 +165,8 @@ function fil(){
 function majSecret(){
  if(!etat?.inscrit)return;
  const indices=etat.moi.messages.filter(m=>m.indice&&m.acte===etat.jeu.acte&&lus.has(m.id));
- secret=etat.moi.fiche+(indices.length?'\n\nTon indice\n'+indices.map(m=>sansLien(m.texte)).join('\n\n'):'');
+ const sus=etat.moi.messages.filter(m=>m.secret).reverse();
+ secret=etat.moi.fiche+(indices.length?'\n\nTon indice\n'+indices.map(m=>sansLien(m.texte)).join('\n\n'):'')+(sus.length?'\n\nCe que tu sais (le plus récent d’abord)\n'+sus.map(m=>'Manche '+(m.acte+1)+' — '+m.texte).join('\n\n'):'');
 }
 let charge=0,secret='';
 function reveler(v){
@@ -271,7 +272,7 @@ function touches(){
  const pouvoirs=[];
  for(const b of liste){const t=b.data.split(':');if(t[3]==='vote'){votes.push(verrou(b));continue;}
   // Le pouvoir est visible sous « Voter », avec son effet en une ligne (lu dans la fiche).
-  if(t[3]==='power'){const f=/Pouvoir : (.+?) — (.+?) (Une utilisation[^\n]*)/.exec(moi.fiche||''),n=el('button',null,'pouvoir');n.type='button';n.append(el('span','✦','etoile'),el('span',f?'Utiliser mon pouvoir : '+f[1]:b.texte));if(f)n.lastChild.append(el('small',f[2]+' '+f[3]));n.onclick=()=>agir('bouton',{data:b.data});pouvoirs.push(n);continue;}const n=el('button',b.texte,t[3]==='indice'||t[3]==='suite'?'ambre':'');n.type='button';n.dataset.data=b.data;n.onclick=()=>agir('bouton',{data:b.data});if(t[3]==='indice'||t[3]==='suite')indices.push(n);else autres.push(n);}
+  if(t[3]==='power'){const f=/Pouvoir : (.+?) — (.+?) (Une utilisation[^\n]*)/.exec(moi.fiche||''),n=el('button',null,'pouvoir');n.type='button';n.append(el('span','✦','etoile'),el('span','Utiliser mon pouvoir'));n.onclick=()=>agir('bouton',{data:b.data});pouvoirs.push(n);continue;}const n=el('button',b.texte,t[3]==='indice'||t[3]==='suite'?'ambre':'');n.type='button';n.dataset.data=b.data;n.onclick=()=>agir('bouton',{data:b.data});if(t[3]==='indice'||t[3]==='suite')indices.push(n);else autres.push(n);}
  if(menu&&!liste.some(b=>b.data.endsWith(':chuno'))){const n=el('button','Retour');n.type='button';n.onclick=()=>{menu=null;avis('');delete $('boutons').dataset.cle;rendre();};autres.push(n);}
 
  if(!suite&&$('t-secret').dataset.fiche&&indices.length){const n=el('button','Découvrir mon rôle','ambre');n.type='button';n.onclick=()=>montrerOnglet(1);indices.splice(0,indices.length,n);} // une consigne à la fois
