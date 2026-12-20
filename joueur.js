@@ -136,13 +136,14 @@ function carte(m){
 }
 function fil(){
  if(filDe!==partie){filDe=partie;vus=new Set();premier=true;$('fil').replaceChildren();$('journal').replaceChildren();}
- let appelant=null,ajoute=false;const nouveaux=[];
+ let appelant=null,ajoute=false,souffle=false;const nouveaux=[];
  for(const m of etat.moi.messages)if(!vus.has(m.id)){
   vus.add(m.id);if(/^(Un nouvel événement|Une nouvelle manche) commence\./.test(m.texte)||/^Choix enregistré/.test(m.texte))continue; // déjà dit par le titre ou le bandeau
   if(/^Fiche privée/.test(m.texte)){if(!lus.has(m.id)){$('t-secret').classList.add('nouveau');$('t-secret').dataset.fiche=m.id;}continue;} // le rôle vit dans l’onglet Secret
   $('fil').append(carte(m));ajoute=true;
   if(premier)continue;
   if(m.indice&&!lus.has(m.id))nouveaux.push(m);
+  if(/^Une voix qui ressemble à Sally te souffle/.test(m.texte))souffle=true; // même son pour la vraie et la fausse Sally
   if(estVocal(m)&&m.acte===0&&!document.hidden)appelant=m; // un seul appel en plein écran : le premier
  }
  // « La nuit » ne garde que l’important : l’indice et le résultat de la manche. À la fin : le résultat (et le dernier vocal).
@@ -151,6 +152,7 @@ function fil(){
  $('journal-vide').hidden=$('journal').children.length>0;
  if(ajoute)requestAnimationFrame(()=>{const f=$('fil'),i=['resultat','fin'].includes(etat.jeu.phase)?null:[...f.querySelectorAll('.scelle')].at(-1);f.scrollTop=i?f.scrollTop+i.getBoundingClientRect().top-f.getBoundingClientRect().top:f.scrollHeight;}); // l’indice se lit depuis son début
  premier=false;
+ if(souffle&&$('sons').checked){vibrer([80,60,80]);new Audio(new URL('assets/audio/souffle-sally.mp3',document.baseURI)).play().catch(()=>{});}
  const repris=appelRepris();
  if(repris){
   if($('lampe-ecran').open)aSonner=repris;
