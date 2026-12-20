@@ -408,7 +408,7 @@ panneauActions.addEventListener('click',e=>{if(e.target!==panneauActions)return;
 
 /* « Écrire à Sally » : une IA répond dans son personnage. Elle ne sait que ce que ce joueur sait. */
 // shortcut: la limite de questions est tenue par le téléphone ; la tenir côté serveur si des joueurs la contournent.
-const echangesSally=()=>{const c=partie+':'+etat.jeu.acte;if(memoire.sally?.cle!==c)memoire.sally={cle:c,liste:[]};return memoire.sally.liste;};
+const echangesSally=()=>{const c=partie+':'+(etat.jeu.tour||0)+':'+etat.jeu.acte;if(memoire.sally?.cle!==c)memoire.sally={cle:c,liste:[]};return memoire.sally.liste;};
 function rendreSally(attente){
  const l=echangesSally(),reste=QUESTIONS-l.length;
  const points=()=>{const li=el('li',null,'elle points');li.setAttribute('aria-label','Sally écrit…');li.append(el('i'),el('i'),el('i'));return li;};
