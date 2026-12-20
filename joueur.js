@@ -3,7 +3,7 @@
 (()=>{
 // Écran d’un robot, affiché par la page robots : sa propre mémoire et son jeton, sans son.
 const ROBOT=(v=>/^[a-f0-9]{32}$/.test(v)?v:'')(new URL(location.href).searchParams.get('robot')||'');
-const $=id=>document.getElementById(id),API='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/joueur',DIRECT='https://srv1396197.hstgr.cloud/jeu-direct/events/',CAMERAS='https://srv1396197.hstgr.cloud/prototypes/maquette-joueur.html#releve=',ALERTES='https://srv1396197.hstgr.cloud/api/jeu/',SALLY='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/sally',QUESTIONS=3,STOCK='tu-etais-la-joueur-v1'+(ROBOT?'-robot-'+ROBOT:'');
+const $=id=>document.getElementById(id),API='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/joueur',DIRECT='https://srv1396197.hstgr.cloud/jeu-direct/events/',CAMERAS='https://srv1396197.hstgr.cloud/prototypes/maquette-joueur.html#releve=',ALERTES='https://srv1396197.hstgr.cloud/api/jeu/',SALLY='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/sally',QUESTIONS=10,STOCK='tu-etais-la-joueur-v1'+(ROBOT?'-robot-'+ROBOT:'');
 let memoire={};try{memoire=JSON.parse(localStorage.getItem(STOCK))||{};}catch{}
 if(ROBOT&&!memoire.jeton)memoire={jeton:ROBOT,sons:false};
 const hasard=v=>/^[a-f0-9]{32}$/.test(v)?v:[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
