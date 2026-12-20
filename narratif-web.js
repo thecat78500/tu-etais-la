@@ -36,16 +36,16 @@ function regleManche(forcer){
  const j=data?.jeu,code=data?.partie?.code;if(transitionPrevue||!j||!code||j.arretee||!['discussion','choix'].includes(j.phase)||vueRegie||regieOuverte||document.querySelector('dialog[open]'))return;
  const cle=code+':'+j.acte;let vu='';try{vu=sessionStorage.getItem('manche-vue');}catch{}
  if(!forcer&&vu===cle)return;try{sessionStorage.setItem('manche-vue',cle);}catch{}
- const d=document.createElement('dialog'),ok=node('J’ai compris','button'),jeu=node('Règles du jeu','button'),roles=node('Les '+(j.roles?.length||0)+' rôles','button');roles.type='button';roles.onclick=()=>{d.close();listeRoles(j.roles);};
+ const d=document.createElement('dialog'),ok=node('J’ai compris','button'),jeu=node('Règles du jeu','button'),roles=node('Les '+(j.roles?.length||0)+' rôles','button');roles.type='button';roles.onclick=()=>{d.close();listeRoles(j.roles,j.script);};
  d.id='manche-dialog';d.className='dossier-dialog';d.setAttribute('aria-label','Règle de la manche');
  ok.type=jeu.type='button';ok.onclick=()=>d.close();jeu.onclick=()=>{d.close();$('regles-dialog').showModal();};d.onclose=()=>d.remove();
  document.documentElement.dataset.peur=j.acte+1; // la peur monte avec les manches
  // Ouverture (20 déc.) : écran noir, une phrase, un seul geste qui lance Sally. Le détail reste derrière le bouton Règles.
- if(!forcer){d.className='ouverture';ok.textContent='Écouter Sally';ok.onclick=()=>{d.close();ouvrirManche();};d.append(node('MANCHE '+(j.acte+1)+' SUR 5'),node(j.scene.titre,'h2'),...(j.acte===0&&j.roles?[node('Chacun de vous a un rôle secret. '+j.roles.length+' rôles existent : seuls quelques-uns sont en jeu.')]:[]),...(j.scene.annonce?[Object.assign(node(j.scene.annonce),{className:'annonce'})]:[]),ok);}
+ if(!forcer){d.className='ouverture';ok.textContent='Écouter Sally';ok.onclick=()=>{d.close();ouvrirManche();};d.append(node('MANCHE '+(j.acte+1)+' SUR 5'),node(j.scene.titre,'h2'),...(j.acte===0&&j.roles?[node('Chacun de vous a un rôle secret.'+(j.script?' Ce soir : « '+j.script+' ».':'')+' '+j.roles.length+' rôles possibles : seuls quelques-uns sont en jeu.')]:[]),...(j.scene.annonce?[Object.assign(node(j.scene.annonce),{className:'annonce'})]:[]),ok);}
  else d.append(node('MANCHE '+(j.acte+1)+' SUR 5'),node(j.scene.texte,'h2'),node(j.scene.observation),node(j.scene.enjeu),node('Lisez votre indice sur le téléphone. Discutez, puis votez : le dernier vote dévoile le résultat.'),ok,jeu,...(j.roles?[roles]:[]));
  document.body.append(d);d.showModal();
 }
-function listeRoles(liste){const d=document.createElement('dialog'),ok=node('Fermer','button');d.id='roles-dialog';d.className='dossier-dialog';d.setAttribute('aria-label','Les rôles possibles');ok.type='button';ok.onclick=()=>d.close();d.onclose=()=>d.remove();d.append(node('Les rôles possibles','h2'),node('Seuls quelques-uns sont en jeu. Personne ne sait lesquels.'));
+function listeRoles(liste,script){const d=document.createElement('dialog'),ok=node('Fermer','button');d.id='roles-dialog';d.className='dossier-dialog';d.setAttribute('aria-label','Les rôles possibles');ok.type='button';ok.onclick=()=>d.close();d.onclose=()=>d.remove();d.append(node(script?'Les rôles de « '+script+' »':'Les rôles possibles','h2'),node('Seuls quelques-uns sont en jeu. Personne ne sait lesquels.'));
  for(const g of [...new Set(liste.map(r=>r.groupe))]){d.append(node(g==='Chef des Ombres'?g:g+'s','h3'));for(const r of liste.filter(x=>x.groupe===g)){const p=node('','p');p.append(node(r.nom,'strong'),document.createTextNode(' — '+r.texte));d.append(p);}}d.append(ok);document.body.append(d);d.showModal();}
 async function ouvrirManche(){await contexte().resume();if(!ambiance)$('ambiance').click();lancerManche();if(!$('appel').hidden){await $('appel').onclick();$('decrocher').onclick();}}
 /* Manche vivante (20 déc.) : 3 minutes affichées, un cœur qui accélère, puis la révélation en grand. */
