@@ -28,7 +28,7 @@ async function jouerTransition(chemins,legende){
  const d=document.createElement('dialog'),v=document.createElement('video'),b=node('Passer','button');d.id='transition';d.setAttribute('aria-label',legende);
  const fermer=()=>{v.pause();d.remove();transitionPrevue=false;regleManche();};
  v.src=src;v.playsInline=true;v.onended=()=>setTimeout(fermer,1200);v.onerror=fermer;b.type='button';b.onclick=fermer;d.addEventListener('cancel',e=>{e.preventDefault();fermer();});
- d.append(v,node(legende),b);document.body.append(d);d.showModal();
+ d.append(v,b);document.body.append(d);d.showModal(); // pas de sous-titre sur les vidéos (demande de David)
  v.play().catch(()=>{v.muted=true;v.play().catch(fermer);});
 }
 /* La règle de chaque manche vient du moteur : question, ce qu'on fait, ce qu'on risque. Jamais d'indice sur la voix. */
