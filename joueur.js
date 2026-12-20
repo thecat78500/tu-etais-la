@@ -135,7 +135,8 @@ function carte(m){
  const texte=el('p',propre);li.classList.add('scelle');li.append(...(camera?[suite,...(propre?[texte]:[])]:[texte,suite])); /* la vidéo d’abord */lus.add(m.id);garder();return li;
 }
 function fil(){
- if(filDe!==partie){filDe=partie;vus=new Set();premier=true;$('fil').replaceChildren();$('journal').replaceChildren();}
+ const fil=partie+':'+(etat.jeu?.tour||0); // Recommencer : nouveau fil, sans les indices de la partie d’avant
+ if(filDe!==fil){filDe=fil;vus=new Set();premier=true;$('fil').replaceChildren();$('journal').replaceChildren();}
  let appelant=null,ajoute=false,souffle=false;const nouveaux=[];
  for(const m of etat.moi.messages)if(!vus.has(m.id)){
   vus.add(m.id);if(/^(Un nouvel événement|Une nouvelle manche) commence\./.test(m.texte)||/^Choix enregistré/.test(m.texte))continue; // déjà dit par le titre ou le bandeau
