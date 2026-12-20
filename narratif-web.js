@@ -361,10 +361,12 @@ if(intro){
   // Voix d'essai : (début, fin, phrase) en secondes du fichier, qui commence par 0,4 s de silence. À refaire avec la vraie voix.
   const SOUS_TITRES=[[.7,2.8,'C’est Sally… Vous m’entendez ?'],[3.3,4.9,'Je suis de l’autre côté.']];
   let partie=0,ctx=null,sonnerie=null,musique=null,volume=null;
-  // Musique de l’intro (20 déc.) : assets/audio/intro-musique.mp3, créée par David. Absente : rien ne se passe.
+  // Musique de l’intro (20 déc.) : « Half Turned Key » de David, 180 s. Calage : à 88 s elle part d’un passage calme
+  // qui éclate à 112 s, quand Sally apparaît (24 s de la vidéo 1) ; la 2e vidéo repart sur la fin calme (160 s).
+  const MUSIQUE_DEBUT=88,MUSIQUE_FIN=160;
   // Le volume passe par l’audio Web : sur iPad, audio.volume est ignoré, donc pas de fondu sans lui.
   const niveau=(v,s)=>{if(!volume)return;const g=volume.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s);};
-  function musiqueIntro(){if(!musique){musique=new Audio('assets/audio/intro-musique.mp3');musique.loop=true;volume=ctx.createGain();volume.gain.value=0;ctx.createMediaElementSource(musique).connect(volume).connect(ctx.destination);}musique.currentTime=0;musique.play().catch(()=>{});niveau(.35,2);}
+  function musiqueIntro(){if(!musique){musique=new Audio('assets/audio/intro-musique.mp3#t='+MUSIQUE_DEBUT);musique.loop=true;volume=ctx.createGain();volume.gain.value=0;ctx.createMediaElementSource(musique).connect(volume).connect(ctx.destination);}else musique.currentTime=MUSIQUE_DEBUT;musique.play().catch(()=>{});niveau(.35,2);}
   const sonner=()=>{const t=ctx.currentTime;[0,.55].forEach(d=>[440,480].forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.08,t+d+.03);g.gain.setValueAtTime(.08,t+d+.4);g.gain.linearRampToValueAtTime(0,t+d+.45);o.connect(g);g.connect(ctx.destination);o.start(t+d);o.stop(t+d+.5);}));};
   const arreterSonnerie=()=>{clearInterval(sonnerie);sonnerie=null;};
   function appeler(){
@@ -374,7 +376,7 @@ if(intro){
   }
   function suite(){
     if(!intro.open||appel.dataset.phase!=='termine')return;
-    appel.hidden=true;partie=1;film.src=PARTIES[1];niveau(.35,1.5);
+    appel.hidden=true;partie=1;film.src=PARTIES[1];if(musique)musique.currentTime=MUSIQUE_FIN;niveau(.35,1.5);
     film.play().catch(()=>{lancer.textContent='Continuer';lancer.hidden=false;});
   }
   lancer.addEventListener('click',()=>{lancer.hidden=true;ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();if(partie===0)musiqueIntro();film.play().catch(()=>{lancer.hidden=false;});});
