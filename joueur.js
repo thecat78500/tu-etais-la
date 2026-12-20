@@ -529,3 +529,11 @@ if(possible&&Notification.permission==='granted')abonner().then(()=>{majAlertes(
  document.addEventListener('pointerdown',e=>{const b=cible(e);if(!b||b.disabled)return;clearTimeout(T.get(b));b.classList.add('appui');b._t0=performance.now();},{passive:true});
  const fin=()=>document.querySelectorAll('.appui').forEach(b=>{clearTimeout(T.get(b));T.set(b,setTimeout(()=>b.classList.remove('appui'),Math.max(0,150-(performance.now()-(b._t0||0)))));});
  document.addEventListener('pointerup',fin,{passive:true});document.addEventListener('pointercancel',fin,{passive:true});})();
+
+// Mise à jour automatique (20 déc.) : un téléphone peut garder l'ancienne page en mémoire. Au retour au premier plan (et 4 s après l'ouverture),
+// on relit joueur.html sans cache ; si la version de joueur.js a changé, la page se recharge (une tentative par version, jamais pendant un appel ou un panneau ouvert).
+(()=>{const lire=t=>(t.match(/joueur\.js\?v=[\w-]+/g)||[]).sort().join(),moi=lire(document.querySelector('script[src*="joueur.js"]')?.getAttribute('src')||'');
+ async function verifier(){if(document.hidden||!moi||document.querySelector('dialog[open]'))return;try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;const neuve=lire(await r.text());
+  if(!neuve||neuve===moi||sessionStorage.getItem('maj-tentee')===neuve)return;sessionStorage.setItem('maj-tentee',neuve);
+  const u=new URL(location.href);u.searchParams.set('maj',Date.now());location.replace(u.href);}catch{}}
+ document.addEventListener('visibilitychange',verifier);setTimeout(verifier,4000);})();
