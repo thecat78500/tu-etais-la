@@ -360,25 +360,31 @@ if(intro){
   const PARTIES=['assets/intro-1.mp4?v=3','assets/intro-2.mp4?v=3'];
   // Voix d'essai : (début, fin, phrase) en secondes du fichier, qui commence par 0,4 s de silence. À refaire avec la vraie voix.
   const SOUS_TITRES=[[.7,2.8,'C’est Sally… Vous m’entendez ?'],[3.3,4.9,'Je suis de l’autre côté.']];
-  let partie=0,ctx=null,sonnerie=null;
+  let partie=0,ctx=null,sonnerie=null,musique=null,volume=null;
+  // Musique de l’intro (20 déc.) : assets/audio/intro-musique.mp3, créée par David. Absente : rien ne se passe.
+  // Le volume passe par l’audio Web : sur iPad, audio.volume est ignoré, donc pas de fondu sans lui.
+  const niveau=(v,s)=>{if(!volume)return;const g=volume.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s);};
+  function musiqueIntro(){if(!musique){musique=new Audio('assets/audio/intro-musique.mp3');musique.loop=true;volume=ctx.createGain();volume.gain.value=0;ctx.createMediaElementSource(musique).connect(volume).connect(ctx.destination);}musique.currentTime=0;musique.play().catch(()=>{});niveau(.35,2);}
   const sonner=()=>{const t=ctx.currentTime;[0,.55].forEach(d=>[440,480].forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.08,t+d+.03);g.gain.setValueAtTime(.08,t+d+.4);g.gain.linearRampToValueAtTime(0,t+d+.45);o.connect(g);g.connect(ctx.destination);o.start(t+d);o.stop(t+d+.5);}));};
   const arreterSonnerie=()=>{clearInterval(sonnerie);sonnerie=null;};
   function appeler(){
+    niveau(.08,1); // la musique s’efface sous l’appel de Sally
     appel.hidden=false;appel.dataset.phase='sonne';etat.textContent='Appel entrant';texte.textContent='';
     ctx?.resume();sonner();sonnerie=setInterval(sonner,2600);try{navigator.vibrate?.([300,150,300]);}catch{}
   }
   function suite(){
     if(!intro.open||appel.dataset.phase!=='termine')return;
-    appel.hidden=true;partie=1;film.src=PARTIES[1];
+    appel.hidden=true;partie=1;film.src=PARTIES[1];niveau(.35,1.5);
     film.play().catch(()=>{lancer.textContent='Continuer';lancer.hidden=false;});
   }
-  lancer.addEventListener('click',()=>{lancer.hidden=true;ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();film.play().catch(()=>{lancer.hidden=false;});});
+  lancer.addEventListener('click',()=>{lancer.hidden=true;ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();if(partie===0)musiqueIntro();film.play().catch(()=>{lancer.hidden=false;});});
   document.getElementById('intro-passer').addEventListener('click',()=>intro.close());
   film.addEventListener('ended',()=>{if(partie===0)appeler();else intro.close();});
   repondre.addEventListener('click',()=>{arreterSonnerie();appel.dataset.phase='en-ligne';etat.textContent='En ligne';voix.play().catch(()=>{});});
   voix.addEventListener('timeupdate',()=>{const c=SOUS_TITRES.find(([a,b])=>voix.currentTime>=a&&voix.currentTime<=b);texte.textContent=c?c[2]:'';});
   voix.addEventListener('ended',()=>{appel.dataset.phase='termine';etat.textContent='Appel terminé';texte.textContent='';setTimeout(suite,2800);});
   intro.addEventListener('close',()=>{
+    niveau(0,1.5);setTimeout(()=>{if(!intro.open)musique?.pause();},1600);
     arreterSonnerie();voix.pause();voix.currentTime=0;appel.hidden=true;appel.dataset.phase='';partie=0;
     film.pause();film.src=PARTIES[0];lancer.textContent='Lancer l’introduction';lancer.hidden=false;
     // 20 déc. : plus de page de règles après la vidéo ; les règles sont sur les téléphones et derrière le bouton Règles.
