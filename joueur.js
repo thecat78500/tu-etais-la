@@ -12,7 +12,7 @@ function codePartie(v){
  const c=String(v||'').trim().toUpperCase().replace(/[\s-]+/g,'');
  return /^[A-Z0-9]{7}$/.test(c)?'M'+c:/^M[A-Z0-9]{7}$/.test(c)?c:'';
 }
-const jeton=hasard(memoire.jeton),alerte=hasard(memoire.alerte),urlEntree=new URL(location.href),lien=codePartie(urlEntree.searchParams.get('partie')),lus=new Set(Array.isArray(memoire.lus)?memoire.lus:[]),sonnes=new Set(Array.isArray(memoire.sonnes)?memoire.sonnes:[]);
+const jeton=hasard(memoire.jeton),alerte=hasard(memoire.alerte),urlEntree=new URL(location.href),lien=codePartie(urlEntree.searchParams.get('partie')),lus=new Set(Array.isArray(memoire.lus)?memoire.lus:[]),sonnes=new Set(Array.isArray(memoire.sonnes)?memoire.sonnes:[]),manques=new Set(Array.isArray(memoire.manques)?memoire.manques:[]);
 const enApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const partieGardee=codePartie(memoire.partie),ancienneAdresse=codePartie(memoire.lienDemarrage||memoire.lien);
 const lienDemarrage=ancienneAdresse||(enApp?lien:'');
@@ -26,7 +26,7 @@ if(urlEntree.searchParams.has('partie')){
  urlEntree.searchParams.delete('partie');
  try{history.replaceState(null,'',urlEntree.pathname+urlEntree.search+urlEntree.hash);}catch{}
 }
-const garder=()=>{try{localStorage.setItem(STOCK,JSON.stringify({jeton,partie,alerte,lienDemarrage,prenom:memoire.prenom||'',sons:$('sons').checked,lus:[...lus].slice(-200),sonnes:[...sonnes].slice(-100),sally:memoire.sally||null}));}catch{}};
+const garder=()=>{try{localStorage.setItem(STOCK,JSON.stringify({jeton,partie,alerte,lienDemarrage,prenom:memoire.prenom||'',sons:$('sons').checked,lus:[...lus].slice(-200),sonnes:[...sonnes].slice(-100),manques:[...manques].slice(-50),sally:memoire.sally||null}));}catch{}};
 const el=(tag,texte,classe)=>{const n=document.createElement(tag);if(texte!=null)n.textContent=texte;if(classe)n.className=classe;return n;};
 const avis=t=>{($('menu-actions').open?$('avis-actions'):$('avis')).textContent=t||'';};
 let voteLocal=null;
@@ -141,14 +141,14 @@ function fil(){
   vus.add(m.id);if(/^(Un nouvel événement|Une nouvelle manche) commence\./.test(m.texte)||/^Choix enregistré/.test(m.texte))continue; // déjà dit par le titre ou le bandeau
   if(m.secret){if(!premier){if(/^Une voix qui ressemble à Sally te souffle/.test(m.texte))souffle=true;$('t-secret').classList.add('nouveau');}continue;} // ce qui touche au rôle ne s’affiche pas dans « La nuit »
   if(/^Fiche privée/.test(m.texte)){if(!lus.has(m.id)){$('t-secret').classList.add('nouveau');$('t-secret').dataset.fiche=m.id;}continue;} // le rôle vit dans l’onglet Secret
-  $('fil').append(carte(m));ajoute=true;
+  $('fil').append(carte(m));ajoute=true;if(manques.has(cleAppel(m)))marquerManque(m);
   if(premier)continue;
   if(m.indice&&!lus.has(m.id))nouveaux.push(m);
   if(estVocal(m)&&m.acte===0&&!document.hidden)appelant=m; // un seul appel en plein écran : le premier
  }
  // « La nuit » ne garde que l’important : l’indice et le résultat de la manche. À la fin : le résultat (et le dernier vocal).
  const fini=etat.jeu.phase==='fin'||!!etat.jeu.fin;
- for(const li of [...$('fil').children])if(Number(li.dataset.acte)<etat.jeu.acte||(li.classList.contains('histoire')&&!(fini?li.querySelector('audio'):li.classList.contains('scelle'))))$('journal').append(li);
+ for(const li of [...$('fil').children])if(Number(li.dataset.acte)<etat.jeu.acte||(li.classList.contains('histoire')&&!li.classList.contains('manque')&&!(fini?li.querySelector('audio'):li.classList.contains('scelle'))))$('journal').append(li);
  $('journal-vide').hidden=$('journal').children.length>0;
  if(ajoute)requestAnimationFrame(()=>{const f=$('fil'),i=['resultat','fin'].includes(etat.jeu.phase)?null:[...f.querySelectorAll('.scelle')].at(-1);f.scrollTop=i?f.scrollTop+i.getBoundingClientRect().top-f.getBoundingClientRect().top:f.scrollHeight;}); // l’indice se lit depuis son début
  premier=false;
@@ -197,7 +197,15 @@ $('lampe-fin').onclick=()=>$('lampe-ecran').close();
 $('lampe-ecran').addEventListener('close',()=>{const faits=aLire,suite=aSonner;aLire=[];aSonner=null;for(const m of faits)marquerLu(m.id);if(suite&&etat?.inscrit&&(!suite.fin||suite.fin>Date.now()&&actif(suite.message)))sonnerUneFois(suite.message);});
 
 /* appel pour toi seul */
-function raccrocher(){clearTimeout(coupure);clearInterval(sonnerie);clearInterval(chrono);sonnerie=chrono=0;if(appele&&enLigne)$('m-'+appele.id)?.querySelector('audio')?.pause();appele=null;enLigne=false;if($('appel').open)$('appel').close();}
+// Appel raté ou refusé : le message reste sur un répondeur, en haut de « La nuit », jusqu’à l’écoute complète.
+function marquerManque(m){
+ const li=$('m-'+m.id);if(!li||li.classList.contains('manque'))return;
+ if(!manques.has(cleAppel(m))){manques.add(cleAppel(m));garder();}
+ const b=el('button','Écouter le répondeur','bouton ambre repondeur');b.type='button';b.onclick=()=>ecouter(m);
+ li.classList.add('manque');li.prepend(el('p','Appel manqué','manque-titre'),b);$('fil').append(li);$('journal-vide').hidden=$('journal').children.length>0;
+}
+function ecouter(m){raccrocher();fermerPanneaux();appele=m;$('chrono').textContent='';$('appel').showModal();$('decrocher').onclick();$('appel-etat').textContent='Répondeur';}
+function raccrocher(){if(appele&&!enLigne)marquerManque(appele);clearTimeout(coupure);clearInterval(sonnerie);clearInterval(chrono);sonnerie=chrono=0;if(appele&&enLigne)$('m-'+appele.id)?.querySelector('audio')?.pause();appele=null;enLigne=false;if($('appel').open)$('appel').close();}
 function tinter(){vibrer([400,200,400]);if(!$('sons').checked||son?.state!=='running')return;for(const [f,t] of [[392,0],[466,0],[392,.55],[466,.55]]){const o=son.createOscillator(),g=son.createGain(),d=son.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(0,d);g.gain.linearRampToValueAtTime(.09,d+.05);g.gain.linearRampToValueAtTime(0,d+.4);o.connect(g).connect(son.destination);o.start(d);o.stop(d+.42);}}
 function sonner(m){
  raccrocher();fermerPanneaux();appele=m;
@@ -209,7 +217,7 @@ $('decrocher').onclick=()=>{
  const m=appele;if(!m)return;clearTimeout(coupure);clearInterval(sonnerie);enLigne=true;vu();
  $('decrocher').hidden=true;$('refuser').querySelector('span').textContent='Raccrocher';$('appel-etat').textContent='En ligne';$('paroles').textContent=m.indice?'« Écoute bien. »':sansLien(m.texte);
  let s=0;const compter=()=>{$('chrono').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');s++;};compter();chrono=setInterval(compter,1000);
- const a=$('m-'+m.id)?.querySelector('audio');if(a){a.currentTime=0;a.onended=()=>{if(appele===m){clearInterval(chrono);$('appel-etat').textContent='Fin de l’appel';coupure=setTimeout(raccrocher,1500);}};a.play().catch(()=>{$('appel-etat').textContent='Son indisponible. Relance-le dans tes messages.';coupure=setTimeout(raccrocher,4000);});}else coupure=setTimeout(raccrocher,6000);
+ const a=$('m-'+m.id)?.querySelector('audio');if(a){a.currentTime=0;a.onended=()=>{if(manques.delete(cleAppel(m))){garder();const li=$('m-'+m.id);li?.classList.remove('manque');li?.querySelectorAll('.manque-titre,.repondeur').forEach(x=>x.remove());}if(appele===m){clearInterval(chrono);$('appel-etat').textContent='Fin de l’appel';coupure=setTimeout(raccrocher,1500);}};a.play().catch(()=>{$('appel-etat').textContent='Son indisponible. Relance-le dans tes messages.';coupure=setTimeout(raccrocher,4000);});}else coupure=setTimeout(raccrocher,6000);
 };
 $('refuser').onclick=()=>{vu();raccrocher();};
 $('appel').addEventListener('cancel',e=>{e.preventDefault();vu();raccrocher();});

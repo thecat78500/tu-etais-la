@@ -103,6 +103,8 @@ body[data-moment=resultat] #fil li:not(.verdict){display:none}
 body[data-moment=resultat] #fil{justify-content:center}
 .fil li.verdict{gap:6px;padding:18px;border-color:rgba(217,163,91,.6);text-align:center;box-shadow:0 0 40px -14px rgba(246,205,140,.6)}
 .verdict .ta-reponse{margin:0;font:12px var(--machine);letter-spacing:.12em;text-transform:uppercase;color:var(--braise)}
+.fil li.manque{border-color:rgba(217,163,91,.6)}
+.manque-titre{margin:0;font:12px var(--machine);letter-spacing:.12em;text-transform:uppercase;color:var(--braise)}
 .verdict .issue{margin:0;font:24px/1.25 var(--titre);color:var(--papier)}
 .sceau{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:4px;padding:10px 0 2px;position:sticky;bottom:0;z-index:1;background:linear-gradient(to bottom,transparent,rgba(16,11,14,.92) 14px)}
 .sceau p{grid-column:1/-1;margin:0;text-align:center}
@@ -363,7 +365,7 @@ html[data-peur="3"]::before{opacity:.06}html[data-peur="4"]::before{opacity:.1}h
 </style>
 <script src="direct-web.js?v=1" defer></script>
 <script src="camera-fragment.js?v=3" defer></script>
-<script src="joueur.js?v=39-secret" defer></script>
+<script src="joueur.js?v=40-repondeur" defer></script>
 </head>
 <body>
 <div id="decor" aria-hidden="true"></div>
