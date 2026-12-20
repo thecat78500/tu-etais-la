@@ -6,7 +6,7 @@
  body{margin:0 auto;max-width:420px;padding:20px;font:17px/1.4 system-ui,sans-serif;background:#1b151e;color:#f1e9e0}
  input,button{font:inherit;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid #6b5a63;background:#2a222d;color:inherit}
  input{text-transform:uppercase;width:11em}button{background:#d9a35b;color:#1b151e;font-weight:600}
- li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #3a303d}ul{list-style:none;padding:0}
+ li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #3a303d}li .etat{flex:1;color:#cbbfb4}li button{min-height:44px;padding:6px 12px;font-size:15px}li.main button{background:#2a222d;color:inherit}li.main .etat{color:#d9a35b}ul{list-style:none;padding:0}
  body.ecrans{max-width:none}
  #ecrans{display:flex;flex-wrap:wrap;gap:16px}#ecrans:empty{display:none}
  #ecrans figure{margin:0;width:215px}#ecrans figcaption{font-weight:600;margin-bottom:4px}
@@ -19,6 +19,7 @@
 <p id="info" role="status"></p>
 <ul id="liste"></ul>
 <p><button type="button" id="voir" hidden>Voir leurs écrans</button></p>
+<p><b>Prendre la main</b> ouvre le téléphone du robot dans un nouvel onglet. Il arrête de jouer seul : c’est toi qui touches ses boutons.</p>
 <p id="attention" hidden>Tu vois leurs indices secrets : à utiliser pour tester, pas pour gagner.</p>
 <div id="ecrans"></div>
 <script>
@@ -33,11 +34,17 @@ async function appel(r,action,plus={}){
  const b=await(await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps),cache:'no-store'})).json();
  if(!b.ok)throw Error(b.erreur);return b;
 }
-const afficher=()=>$('liste').replaceChildren(...robots.map(r=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=r.nom;b.textContent=r.etat;li.append(a,b);return li;}));
+const lien=r=>'joueur.html?robot='+r.jeton+'&partie='+encodeURIComponent(partie);
+// « Prendre la main » : le robot ne joue plus seul, son vrai téléphone s'ouvre dans un onglet.
+// redessine seulement si quelque chose change : sinon un doigt posé sur un bouton le perd
+let dessin='';
+const afficher=()=>{const k=JSON.stringify(robots.map(r=>[r.nom,r.etat,!!r.main]));if(k===dessin)return;dessin=k;$('liste').replaceChildren(...robots.map(r=>{const li=document.createElement('li'),a=document.createElement('b'),b=document.createElement('span'),m=document.createElement('button');a.textContent=r.nom;b.className='etat';b.textContent=r.main?'c’est toi qui joues':r.etat;m.type='button';m.textContent=r.main?'Rendre la main':'Prendre la main';li.classList.toggle('main',!!r.main);
+ m.onclick=()=>{r.main=!r.main;if(r.main)open(lien(r),'robot-'+r.nom);garder();afficher();};li.append(a,b,m);return li;}));};
 const garder=()=>localStorage.setItem('robots-'+partie,JSON.stringify(robots));
 // Un seul robot agit à chaque tour : ils jouent à leur rythme, et le serveur n'est pas noyé.
 async function jouer(){
  const r=robots[tour++%robots.length];
+ if(r.main){afficher();boucle=setTimeout(jouer,300);return;}
  try{
   const e=await appel(r,'etat'),phase=e.jeu.phase,bouton=t=>e.boutons.filter(b=>b.data.split(':')[3]===t);
   if(phase==='fin'){$('info').textContent='Partie terminée.';robots.forEach(x=>x.etat='fini');afficher();return;}
@@ -65,7 +72,7 @@ $('f').onsubmit=async ev=>{
 $('voir').onclick=()=>{
  const ouvert=document.body.classList.toggle('ecrans');$('voir').textContent=ouvert?'Cacher leurs écrans':'Voir leurs écrans';$('attention').hidden=!ouvert;
  $('ecrans').replaceChildren(...(ouvert?robots.map(r=>{const f=document.createElement('figure'),c=document.createElement('figcaption'),d=document.createElement('div'),i=document.createElement('iframe');
-  c.textContent=r.nom;d.className='cadre';i.title='Écran de '+r.nom;i.src='joueur.html?robot='+r.jeton+'&partie='+encodeURIComponent(partie);d.append(i);f.append(c,d);return f;}):[]));
+  c.textContent=r.nom;d.className='cadre';i.title='Écran de '+r.nom;i.src=lien(r);d.append(i);f.append(c,d);return f;}):[]));
 };
 $('code').value=new URL(location.href).searchParams.get('partie')||'';
 </script>
