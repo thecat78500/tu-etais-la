@@ -123,7 +123,9 @@ function marquerLu(id){if(lus.has(id))return;lus.add(id);garder();const x=$('m-'
 function carte(m){
  const li=el('li',null,m.genre==='histoire'?'histoire':'regle');li.id='m-'+m.id;li.dataset.acte=m.acte;
  const url=m.texte.split(/\s+/).find(x=>x.startsWith(CAMERAS)),suite=el('div',null,'suite');suite.style.display='contents';
- if(m.media?.type==='camera'&&window.CameraFragment)suite.append(CameraFragment.creer({video:new URL('.'+m.media.url,document.baseURI).href,momentAffiche:m.media.heure,piece:m.media.lieu,texte:m.texte}));else if(m.media){const type={audio:'audio',video:'video',photo:'img'}[m.media.type];if(type){const n=el(type);n.src=new URL('.'+m.media.url,document.baseURI).href;if(type==='img')n.alt='Photo reçue';else{n.controls=true;n.preload=type==='video'?'metadata':'none';if(type==='video')n.playsInline=true;}suite.append(n);}}
+ // Manche 2 : une vidéo par heure reçue, l’heure est incrustée. Aucun texte dessous (demande de David, 21 déc.).
+ const heures=m.media?.type==='camera'?[...m.texte.matchAll(/^Caméra Porte, (.+?) : (.+)$/gm)]:[];
+ if(m.media?.type==='camera'&&window.CameraFragment){for(const [texte,heure,vu] of heures.length?heures:[[m.texte,m.media.heure,'']])suite.append(CameraFragment.creer({video:new URL('.'+(vu?m.media.url.replace(/(vide|ombre)\.mp4$/,/mains noires/.test(vu)?'ombre.mp4':'vide.mp4'):m.media.url),document.baseURI).href,momentAffiche:heure,piece:m.media.lieu,texte}));}else if(m.media){const type={audio:'audio',video:'video',photo:'img'}[m.media.type];if(type){const n=el(type);n.src=new URL('.'+m.media.url,document.baseURI).href;if(type==='img')n.alt='Photo reçue';else{n.controls=true;n.preload=type==='video'?'metadata':'none';if(type==='video')n.playsInline=true;}suite.append(n);}}
  if(url){const a=el('a','Voir mes caméras','bouton ambre');a.href=url;a.target='_blank';a.rel='noopener noreferrer';suite.append(a);}
  // Résultat de la manche : seul et en grand pendant le résultat (sinon il se perd sous l’indice).
  const verdict=/^Manche \d+ — Ta réponse/.exec(m.texte);
@@ -131,7 +133,7 @@ function carte(m){
  if(!m.indice){li.append(el('p',sansLien(m.texte)),suite);return li;}
  // L’indice s’affiche directement : aucun geste à deviner.
  // Vidéo de caméra : l’heure et la pièce sont incrustées dessus, la phrase qui les répète est retirée (le reste, souffles compris, reste).
- const camera=m.media?.type==='camera',propre=camera?sansLien(m.texte).split('\n\n').filter(p=>!/^Une caméra de la maison a filmé/.test(p)).join('\n\n').trim():sansLien(m.texte);
+ const camera=m.media?.type==='camera',propre=camera?sansLien(m.texte).split('\n\n').filter(p=>!/^Une caméra de la maison a filmé|^Caméra Porte, /m.test(p)).join('\n\n').trim():sansLien(m.texte);
  const texte=el('p',propre);li.classList.add('scelle');li.append(...(camera?[suite,...(propre?[texte]:[])]:[texte,suite])); /* la vidéo d’abord */lus.add(m.id);garder();return li;
 }
 function fil(){
