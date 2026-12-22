@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131116"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : iPad</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-66a3cd85">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-117d79fc">
 <style>
 /* Tout le design vient du plateau d'origine. Ici, seulement ce que ce jeu a en plus. */
 button.appui{filter:brightness(1.5);box-shadow:0 0 0 2px rgba(255,232,190,.75)!important}
@@ -67,7 +67,7 @@ body[data-moment=accueil] #plateau-narratif .scene h2{font-size:clamp(32px,4vw,4
 <dialog id="restaurer-dialog" class="dossier-dialog" aria-labelledby="rst"><header><h2 id="rst">Restaurer une partie</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p id="restaurer-aide"></p><div id="restaurer-liste"></div></dialog>
 <dialog id="connexion-dialog" class="dossier-dialog" aria-labelledby="cnx"><header><h2 id="cnx">Connexion</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p>Pour créer une partie, entre ton identifiant et ton mot de passe. Cet iPad s’en souviendra.</p><form method="post"><label>Identifiant<input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><p id="connexion-note" role="alert"></p><button type="submit">Se connecter</button></form></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-66a3cd85"></script><script src="son.js?v=inv-66a3cd85"></script><script src="vendor/qrcode.js"></script><script>
+<script src="commun.js?v=inv-117d79fc"></script><script src="son.js?v=inv-117d79fc"></script><script src="vendor/qrcode.js"></script><script>
 let acces=JSON.parse(sessionStorage.getItem('invites')||'null'),vu='',phase=null,scenes=0;
 const h=new URLSearchParams(location.hash.slice(1));if(h.get('cle'))acces={partie:h.get('partie'),cle:h.get('cle')};
 if(acces)noterPartie(acces);
@@ -161,7 +161,7 @@ function connecter(suite){const d=$('connexion-dialog'),f=d.querySelector('form'
   if(!t.ok||typeof t.jeton!=='string')throw Error(t.erreur||'Connexion impossible. Réessaie.');localStorage.setItem(REGIE,JSON.stringify({version:2,jeton:t.jeton}));f.password.value='';d.close();suite();}catch(x){note.textContent=['TypeError','TimeoutError','SyntaxError'].includes(x.name)?'Le serveur ne répond pas. Réessaie.':x.message;}finally{b.disabled=false;}};
  if(!d.open)d.showModal();}
 function accueil(){document.body.dataset.phase='accueil';$('ouvrir-regie').hidden=true;$('scene-photo').src=decor({});$('joueurs').parentElement.hidden=true;const s=el('select');s.setAttribute('aria-label','Nombre de joueurs');for(let n=4;n<=10;n++){const o=el('option',n+' joueurs');o.value=n;o.selected=n===6;s.append(o);}
- scene({sur:'Un dîner. Une porte. Des menteurs.',titre:'Les Invités',texte:'Combien êtes-vous à table ?',options:[s,...anciennes().length?[el('button','Restaurer une partie','restaurer',restaurer)]:[]]});
+ scene({sur:'Un dîner. Une porte. Des menteurs.',titre:'Les Invités',texte:'Combien êtes-vous à table ?',options:[s,...anciennes().length?[el('button','Restaurer une partie','restaurer',restaurer)]:[],...EN_LIGNE&&!installee?[el('button','Installer l’application','restaurer',e=>installer(e.target))]:[]]});
  dock('Créer la partie','De 4 à 10 joueurs',async function creer(){try{const r=await api({action:'creer',nombre:s.value,jeton:jetonRegie()});acces={partie:r.partie,cle:r.cle};sessionStorage.setItem('invites',JSON.stringify(acces));noterPartie(acces);phase='';$('joueurs').parentElement.hidden=$('ouvrir-regie').hidden=false;tour();}catch(e){if(e.message==='Connexion requise.')return connecter(creer);erreur(e);}});}
 async function tour(){try{montrer(await api({...acces,action:'etat'}));}catch(e){if(e.message==='Partie inconnue.'){sessionStorage.removeItem('invites');acces=null;return accueil();}erreur(e);}setTimeout(tour,1000);}
 acces?tour():accueil();

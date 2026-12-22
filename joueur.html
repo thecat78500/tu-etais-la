@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#131116"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="joueur.webmanifest?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : téléphone</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="joueur.css?v=inv-66a3cd85">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="joueur.css?v=inv-117d79fc">
 <style>
 /* Tout le design vient du téléphone d'origine. Ici, seulement ce que ce jeu a en plus. */
 body.jeu main{padding-bottom:var(--bas-actions)}
@@ -13,7 +13,7 @@ body.vote-ouvert #actions{margin-top:6px}
 .fil .lire{width:100%}.fil li.scelle{gap:8px}
 #appel .ok i{background:var(--reflet),#315c45}
 #appel h1{font-size:30px}
-#changer-partie{width:100%;margin:10px 0}
+#changer-partie,#alertes{width:100%;margin:10px 0}#installation{margin-top:18px}#installer-note:empty,#alertes-etat:empty{display:none}
 #erreur{position:fixed;z-index:20;left:18px;right:18px;bottom:calc(var(--bas-actions) + 8px);margin:0;padding:12px 16px;border:1px solid #e7a990a1;border-radius:14px;background:#3a2023;color:#ffddd2}
 #loupe{max-height:calc(100dvh - 24px);overflow:hidden}
 /* Une image de la maison dans chaque moment calme, comme la caméra du jeu d'origine. */
@@ -34,7 +34,7 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 #sally [hidden]{display:none}#sally .qui{grid-column:2}#sally .reduire{grid-column:3}#sally h2{overflow-wrap:anywhere}#sally-fil li{overflow-wrap:anywhere}
 #chat-retour{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}#chat-retour::before{content:"";width:10px;height:10px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateX(2px) rotate(45deg)}
 @media(max-height:700px){.cibles{gap:6px}.cibles button{min-height:46px}}
-</style><!-- joueur.js?v=inv-66a3cd85 --></head><body>
+</style><!-- joueur.js?v=inv-117d79fc --></head><body>
 <div id="decor" aria-hidden="true"></div>
 <main>
 <header>
@@ -45,7 +45,8 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 <ol id="pas" aria-hidden="true" hidden></ol>
 <div class="onglet" id="o-nuit" role="tabpanel" aria-labelledby="t-nuit">
  <section id="entree" hidden><p class="etiquette">Ton téléphone, ton secret</p><h1>Rejoindre la partie</h1><p class="aide">Entre le code affiché sur l’iPad.</p>
-  <form id="rejoindre"><label>Code de la partie<input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" required></label><label>Ton prénom<input type="text" id="prenom" autocomplete="given-name" maxlength="20" enterkeyhint="go" required></label><button class="ambre">Rejoindre</button></form></section>
+  <form id="rejoindre"><label>Code de la partie<input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" required></label><label>Ton prénom<input type="text" id="prenom" autocomplete="given-name" maxlength="20" enterkeyhint="go" required></label><button class="ambre">Rejoindre</button></form>
+  <div id="installation" hidden><button type="button" class="rangee" id="installer"><span class="pastille" aria-hidden="true">+</span><span>Installer l’application<small>À faire avant de rejoindre, pour les alertes</small></span></button><p class="aide" id="installer-note" role="status"></p></div></section>
  <section id="jeu" hidden><p class="etiquette" id="acte"></p><h1 id="titre" tabindex="-1"></h1><p id="consigne"></p><div id="bougies" role="img" hidden></div><ol id="fil" class="fil" aria-live="polite"></ol></section>
  <div id="actions"><div id="vote"></div></div>
 </div>
@@ -80,10 +81,10 @@ body[data-moment=resultat] #fil li.lieu{display:block}
   <div class="tete"><button type="button" id="chat-retour" aria-label="Toutes les conversations"></button><div class="qui"><h2 id="chat-titre" tabindex="-1" autofocus></h2><small id="chat-sous"></small></div><button type="button" class="reduire" data-fermer aria-label="Fermer les messages"></button></div>
   <div id="chat-liste"></div><ol id="sally-fil" aria-live="polite"></ol><p class="aide" id="sally-reste" role="status"></p>
   <form id="sally-form"><input id="sally-mot" maxlength="140" enterkeyhint="send" autocomplete="off" required placeholder="Ton message…" aria-label="Ton message"><button class="envoyer" aria-label="Envoyer"></button></form></div></dialog>
-<dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau"><div class="tete"><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div><label class="ligne"><input type="checkbox" id="sons" checked>Sonnerie et vibration</label><button type="button" id="changer-partie">Changer de partie</button><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
+<dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau"><div class="tete"><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div><label class="ligne"><input type="checkbox" id="sons" checked>Sonnerie et vibration</label><p class="aide" id="alertes-etat" role="status"></p><button type="button" id="alertes" hidden>Activer les alertes</button><button type="button" id="changer-partie">Changer de partie</button><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
 <dialog class="tiroir" id="tablee" aria-labelledby="tb-titre"><div class="panneau"><div class="tete"><h2 id="tb-titre" tabindex="-1" autofocus>La tablée</h2></div><ul id="tb-liste"></ul><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-66a3cd85"></script><script src="navigation.js?v=inv-66a3cd85"></script><script>
+<script src="commun.js?v=inv-117d79fc"></script><script src="navigation.js?v=inv-117d79fc"></script><script>
 const TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 const q=new URLSearchParams(location.search),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
 // Téléphone d'un robot, ouvert par la page des robots : son propre jeton, sans son.
@@ -97,6 +98,22 @@ document.querySelector('#regles-feuille ol').append(...REGLES.map(t=>el('li',t))
 $('ouvrir-regles').onclick=()=>$('regles-feuille').showModal();$('ouvrir-reglages').onclick=()=>$('reglages').showModal();$('ouvrir-table').onclick=()=>$('tablee').showModal();
 $('code').value=partie;$('rejoindre').onsubmit=e=>{e.preventDefault();partie=$('code').value.trim().toUpperCase();envoyer({action:'rejoindre',prenom:$('prenom').value}).then(ok=>{if(ok&&!PRETE)localStorage.setItem('invites-partie',partie);});};
 $('changer-partie').hidden=!!PRETE;$('changer-partie').onclick=()=>{for(const k of ['invites-partie','invites-jeton'])localStorage.removeItem(k);location.href=location.pathname;};
+/* Alertes, écran verrouillé : elles ne portent aucun secret, elles font seulement revenir sur la page. */
+const peutAlerter=EN_LIGNE&&!PRETE&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;let alertes=false,travailleur=null,partieLiee='',derniereVue='';
+let alerte=localStorage.getItem('invites-alerte');if(!/^[a-f0-9]{32}$/.test(alerte||'')){alerte=hex();if(!PRETE)localStorage.setItem('invites-alerte',alerte);}
+const poster=(chemin,corps)=>fetch(ALERTES+chemin,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corps),keepalive:true,referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error(r.status);});
+function majAlertes(){$('alertes').hidden=alertes||!peutAlerter||Notification.permission==='denied';$('alertes-etat').textContent=!EN_LIGNE||PRETE?'':alertes?'Alertes actives, même écran verrouillé.':!peutAlerter?(pomme&&!installee?'Pour recevoir les alertes, installe l’application.':'Cet appareil ne reçoit pas les alertes. Garde la page ouverte.'):Notification.permission==='denied'?'Alertes refusées. Autorise-les dans les réglages de l’appareil.':'Le jeu te prévient quand c’est à toi, même écran verrouillé.';}
+async function abonner(){travailleur=await navigator.serviceWorker.register('joueur-sw.js',{scope:'./joueur'});for(let i=0;!travailleur.active&&i<50;i++)await new Promise(r=>setTimeout(r,100));
+ const {cle}=await(await fetch(ALERTES+'cle',{signal:AbortSignal.timeout(8000)})).json(),octets=Uint8Array.from(atob(cle.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const a=await travailleur.pushManager.getSubscription()||await travailleur.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:octets});await poster('abonner',{id:alerte,abonnement:a.endpoint});alertes=true;suivreAlertes();}
+// La page ouverte dit « vu » : l'alerte ne part que vers les téléphones qui restent muets.
+function vuAlerte(){if(!alertes||document.hidden)return;poster('vu',{id:alerte}).catch(()=>{});navigator.clearAppBadge?.().catch(()=>{});travailleur?.getNotifications().then(l=>l.forEach(n=>n.close())).catch(()=>{});}
+function suivreAlertes(){majAlertes();if(!alertes||!etat?.inscrit)return;if(partieLiee!==partie){const p=partie;partieLiee=p;api({partie,jeton,action:'alerte',alerte}).catch(()=>{if(partieLiee===p)partieLiee='';});}
+ const k=etat.phase+etat.nuit+(etat.chat?etat.chat.fils.reduce((n,f)=>n+f.messages.length,0):0);if(k!==derniereVue&&!document.hidden){derniereVue=k;vuAlerte();}}
+async function activerAlertes(){try{if(await Notification.requestPermission()==='granted')await abonner();}catch{erreur(Error('Alertes impossibles pour le moment. Le jeu marche sans elles.'));}majAlertes();if(etat?.inscrit)ecran(etat,etat.moi);}
+$('alertes').onclick=activerAlertes;document.addEventListener('visibilitychange',vuAlerte);
+if(!pomme)$('installer').querySelector('small').textContent='Facultatif : une icône, comme une vraie application';
+$('installation').hidden=!EN_LIGNE||installee||!!PRETE;$('installer').onclick=()=>installer($('installer-note'));
 /* Le coffre : le rôle ne s'affiche que sous le pouce. */
 let charge=0;maintenir($('tenir'),v=>{const b=$('tenir');clearInterval(charge);b.classList.toggle('tenu',v);loupe(b,v?secret:'');$('tenir-texte').textContent=v?'Lâche pour cacher':'Appuie et reste';
  if(!v){b.style.setProperty('--charge','0deg');if(roleVu)compris();return;}
@@ -160,13 +177,13 @@ function montrer(v){const k=JSON.stringify(v);if(k===vu)return;const avant=etat&
  $('qui').textContent=m.prenom+' · '+v.id;$('pas').hidden=!v.nuit||onglet>0;$('pas').replaceChildren(...Array.from({length:5},(_,i)=>el('li',null,i<v.nuit?'fait':'')));
  $('tb-liste').replaceChildren(...v.joueurs.filter(x=>x.present).map(x=>el('li',x.prenom)));
  if(m.role){secret=fiche(m);compris();const nuitsVues=[...new Set([...Array(Math.max(0,v.nuit-(v.phase==='noir'?1:0)))].map((_,i)=>i+1))].reverse();$('journal-vide').hidden=nuitsVues.length>0;$('journal').replaceChildren(...nuitsVues.map(n=>carte(m,n,nuits[n])));}
- ecran(v,m);rendreChat();}
+ ecran(v,m);rendreChat();suivreAlertes();}
 function lieu(v,m,sombre){const li=el('li',null,'lieu'+(sombre?' sombre':'')),i=el('img'),b=el('span',null,'bas'),c=el('span',null,'crans');i.alt='';i.src=decor(m.cave?{phase:'verdict',cave:[1]}:v.nuit?{...v,phase:'lumiere',cave:[]}:v);li.append(i,el('span',v.nuit?nuits[v.nuit]:'Le dîner','haut'));
  if(v.nuit){c.style.position='static';c.append(...Array.from({length:v.max},(_,k)=>el('i',null,k<v.crans?'tient':'')));b.append(el('b',v.crans?'Le verrou tient':'Le verrou a cédé'),c);b.setAttribute('aria-label',v.crans+' crans sur '+v.max);li.append(b);}return li;}
 function ecran(v,m){let sur=v.nuit?'Nuit '+v.nuit+' sur 5':'Les Invités',titre='',texte='',fil=[],actions=[],liste=false,attente=false;
  if(v.pause){titre='La partie est en pause.';texte='Garde ton secret. On reprend bientôt.';fil=[lieu(v,m,true)];}
  else if(suspens){sur='';titre='Regarde l’iPad.';attente=false;const li=lieu({...v,phase:'lumiere'},{},true);li.querySelector('.bas')?.remove();fil=[li];}
- else if(v.phase==='accueil'){titre='Ta place est prise.';texte='Le dîner va commencer.';fil=[lieu(v,m)];}
+ else if(v.phase==='accueil'){titre='Ta place est prise.';texte='Le dîner va commencer.';fil=[lieu(v,m)];if(peutAlerter&&!alertes&&Notification.permission!=='denied')actions=[el('button','Activer les alertes','ambre',activerAlertes)];}
  else if(v.phase==='roles'){if(m.lu){titre='Ne dis rien.';texte='Les autres lisent encore leur rôle.';attente=true;fil=[lieu(v,m,true)];}else{titre='Quelqu’un t’a peut-être déjà parlé.';texte='Découvre ton rôle. Cache bien ton écran.';fil=[lieu(v,m)];actions=[el('button','Voir mon rôle','ambre',()=>montrerOnglet(1))];}}
  else if(v.phase==='noir'){const g=v.geste;sur=nuits[v.nuit]+' · en silence';
   if(!g){titre='C’est fait.';texte='Attends que la lumière revienne.';attente=true;fil=[lieu(v,m,true)];raccrocher();}
@@ -202,4 +219,5 @@ let coupure=0;function raccrocher(){clearTimeout(coupure);clearInterval(chrono);
 $('appel').addEventListener('cancel',e=>e.preventDefault());
 async function tour(){clearTimeout(tour.t);if(partie)try{montrer(await api({partie,jeton,action:'etat'}));}catch(e){erreur(e);if(!vu)montrer({inscrit:false});}else if(!vu)montrer({inscrit:false});tour.t=setTimeout(tour,1000);}
 montrerOnglet(0);tour();
+majAlertes();if(peutAlerter&&Notification.permission==='granted')abonner().catch(()=>{});
 </script></body></html>

@@ -1,7 +1,8 @@
 // Dossier de la page : le jeu marche à la racine (ordinateur) comme sous une adresse en ligne.
 const ICI=new URL('.',location.href).pathname;
 // Sur GitHub, les pages sont seules : le moteur répond depuis le serveur.
-const API=location.hostname==='thecat78500.github.io'?'https://srv1396197.hstgr.cloud/jeu-invites/api':ICI+'api';
+const EN_LIGNE=location.hostname==='thecat78500.github.io',ALERTES='https://srv1396197.hstgr.cloud/api/jeu/';
+const API=EN_LIGNE?'https://srv1396197.hstgr.cloud/jeu-invites/api':ICI+'api';
 const $=id=>document.getElementById(id);
 const el=(tag,texte,classe,clic)=>{const e=document.createElement(tag);if(texte!=null)e.textContent=texte;if(classe)e.className=classe;if(clic)e.onclick=clic;return e;};
 async function api(corps){const b=await(await fetch(API,{method:'POST',body:JSON.stringify(corps),credentials:'omit',referrerPolicy:'no-referrer'})).json();if(!b.ok)throw Error(b.erreur);return b;}
@@ -17,6 +18,11 @@ function noterPartie(p){const l=anciennes(),avant=l.find(x=>x.partie===p.partie)
 async function listeParties(choisir){const l=(await Promise.all(anciennes().map(async p=>{try{return {p,v:await api({partie:p.partie,cle:p.cle,action:'etat'})};}catch(e){if(e.message!=='Partie inconnue.')throw e;return null;}}))).filter(Boolean);
  localStorage.setItem('invites-parties',JSON.stringify(l.map(x=>x.p)));
  return l.map(({p,v})=>{const b=el('button',null,'ancienne',()=>choisir(p,v));b.type='button';b.append(el('strong',v.phase==='accueil'?'Pas commencée':v.phase==='fin'?'Partie finie, à rejouer':v.nuit?nuits[v.nuit]:'Lecture des rôles'),el('small',v.joueurs.length+' joueurs · '+new Date(p.quand).toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})+' · '+p.partie));return b;});}
+// Installer l'app : le navigateur propose lui-même quand il sait le faire, sinon on dit où toucher.
+const installee=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,pomme=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+let invitation=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();invitation=e;});
+async function installer(note){if(invitation){const i=invitation;invitation=null;return i.prompt();}
+ note.textContent=pomme?'Dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Ouvre ensuite le jeu avec son icône.':'Ouvre le menu du navigateur, puis choisis « Installer » ou « Ajouter à l’écran d’accueil ».';}
 // Une app sur l'écran d'accueil garde l'ancienne page : au retour, on compare la version et on recharge (une fois par version, jamais avec un panneau ouvert).
 (()=>{const lire=t=>t.match(/commun\.js\?v=([\w-]+)/)?.[1],moi=lire(document.querySelector('script[src*="commun.js"]')?.getAttribute('src')||'');if(!moi)return;
  const verifier=async()=>{if(document.hidden||document.querySelector('dialog[open]'))return;try{const r=await fetch(location.pathname,{cache:'no-store'}),v=r.ok&&lire(await r.text());if(!v||v===moi||sessionStorage.getItem('maj-tentee')===v)return;sessionStorage.setItem('maj-tentee',v);location.reload();}catch{}};
