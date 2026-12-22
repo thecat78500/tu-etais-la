@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131116"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : iPad</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-1a3fa468">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-215abdd1">
 <style>
 /* Tout le design vient du plateau d'origine. Ici, seulement ce que ce jeu a en plus. */
 button.appui{filter:brightness(1.5);box-shadow:0 0 0 2px rgba(255,232,190,.75)!important}
@@ -18,7 +18,7 @@ body[data-phase=accueil] .dock-original{display:grid}
 #joueurs .attend{opacity:.62}#joueurs .pret::before{content:"✓ ";color:var(--braise-vive)}
 body[data-moment=noir] .cadre img{filter:brightness(.42) saturate(.6)}
 #erreur{position:fixed;z-index:60;left:24px;right:24px;bottom:110px;padding:14px 18px;border:1px solid #e7a990a1;border-radius:14px;background:#3a2023;color:#ffddd2}
-.etapes{display:grid;gap:10px;margin:0 0 18px;padding-left:26px}.etapes li{font-size:19px;line-height:1.45}.etapes li::marker{color:#eab682}
+.etapes{display:grid;gap:10px;margin:0 0 18px;padding-left:26px}.etapes li{font-size:19px;line-height:1.45}.etapes li::marker{color:#eab682}.premiere{margin-top:14px}
 body[data-phase=fin] #resultat{margin-top:0}body[data-phase=fin] #resultat>p{margin-top:10px;font-size:16px}
 /* À 10 joueurs, tous les rôles tiennent sans défiler. */
 #plateau-narratif #revelation{gap:7px;margin-top:10px}#revelation p{padding:6px 12px}#revelation strong{font-size:23px}#revelation span,#revelation em{line-height:1.35}
@@ -32,7 +32,7 @@ body[data-phase=discussion] #options.recit{display:grid;grid-template-columns:1f
 body[data-phase=discussion] #options.recit p{display:grid;grid-template-columns:44px 1fr;align-items:center;border:0;border-left:3px solid var(--braise);padding:7px 0 7px 4px;font-size:18px}body[data-phase=discussion] #options.recit p::before{margin:0;font-size:24px;text-align:center}
 #options.recit small{display:block;font-size:15px;color:var(--papier-doux)}
 /* Scènes en plein écran. */
-body #manche-dialog.ouverture:has(.recit) h2{font-size:clamp(40px,6.2vw,76px)}#manche-dialog.ouverture>p:first-child{text-transform:uppercase}
+body #manche-dialog.ouverture:has(.recit) h2{font-size:clamp(40px,6.2vw,76px)}#manche-dialog.ouverture>p:first-of-type{text-transform:uppercase}
 body[data-phase=choix] #options.serrees p{grid-template-columns:66px 1fr}
 #manche-dialog.ouverture p.annonce:empty{display:none}
 #manche-dialog .suivi{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;animation:monte 1s 1.6s ease both}#manche-dialog .suivi i{width:30px;height:5px;border-radius:5px;background:#d1b08477;transition:background .5s,box-shadow .5s}#manche-dialog .suivi i.allumee{background:var(--braise-vive);box-shadow:0 0 14px #f6cd8c99}
@@ -67,7 +67,7 @@ body[data-moment=accueil] #plateau-narratif .scene h2{font-size:clamp(32px,4vw,4
 <dialog id="restaurer-dialog" class="dossier-dialog" aria-labelledby="rst"><header><h2 id="rst">Restaurer une partie</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p id="restaurer-aide"></p><div id="restaurer-liste"></div></dialog>
 <dialog id="connexion-dialog" class="dossier-dialog" aria-labelledby="cnx"><header><h2 id="cnx">Connexion</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p>Pour créer une partie, entre ton identifiant et ton mot de passe. Cet iPad s’en souviendra.</p><form method="post"><label>Identifiant<input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><p id="connexion-note" role="alert"></p><button type="submit">Se connecter</button></form></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-1a3fa468"></script><script src="son.js?v=inv-1a3fa468"></script><script src="vendor/qrcode.js"></script><script>
+<script src="commun.js?v=inv-215abdd1"></script><script src="son.js?v=inv-215abdd1"></script><script src="vendor/qrcode.js"></script><script>
 let acces=JSON.parse(sessionStorage.getItem('invites')||'null'),vu='',phase=null,scenes=0;
 const h=new URLSearchParams(location.hash.slice(1));if(h.get('cle'))acces={partie:h.get('partie'),cle:h.get('cle')};
 if(acces)noterPartie(acces);
@@ -108,21 +108,34 @@ function reveler(o){return new Promise(fini=>{const d=rideau('revelation-dialog'
  const clore=()=>{Son.baisser(false);m.pause?.();d.remove();fini();},verdict=()=>{if(tombe||!d.isConnected)return;tombe=true;d.classList.add('verdict');Son.jouer(o.son);setTimeout(()=>d.isConnected&&clore(),7000);};
  b.onclick=clore;const p=el('p',o.titre);p.dataset.sur=o.sur;d.setAttribute('aria-label',o.sur);d.append(m,p,b);document.body.append(d);d.showModal();Son.baisser(true);
  if(o.film){m.muted=m.playsInline=true;m.src=o.film;m.onended=verdict;m.onerror=verdict;setTimeout(verdict,8500);m.play().catch(verdict);}else{m.alt='';m.src=o.image;setTimeout(verdict,1600);}});}
+// L'histoire, avant les rôles. Les téléphones attendent la dernière page.
+const RECIT=n=>[{sur:'Ce soir',titre:'Vous êtes invités à dîner.',texte:'La maison est loin de tout. Personne ne sait qui a envoyé les invitations. Sally est arrivée la première. Depuis, personne ne l’a revue.',fond:ICI+'assets/decor-maison.webp',film:FILMS.reserve},
+ {sur:'Derrière la porte',titre:'Quelque chose veut sortir.',texte:'Une chose attend de l’autre côté. Elle veut quitter la maison et passer dans le monde réel. Seul un vieux verrou la retient.',fond:D+'manche-1.webp'},
+ n>4?{sur:'Autour de la table',titre:'Elle a parlé à certains d’entre vous.',texte:'Elle leur a fait une promesse. Ce sont les Ombres : elles vont l’aider en secret. Tous les autres sont des Veilleurs.',fond:D+'manche-3.webp'}
+  :{sur:'Autour de la table',titre:'Elle a parlé à quelqu’un parmi vous.',texte:'Elle lui a fait une promesse. C’est le chef des Ombres, qui va l’aider en secret. Tous les autres sont des Veilleurs.',fond:D+'manche-3.webp'},
+ {sur:'Votre but',titre:'La porte doit tenir cinq nuits.',texte:'Veilleurs, gardez la porte fermée et démasquez les Ombres. Ombres, faites céder le verrou sans vous faire prendre.',fond:D+'script-maison.webp'}];
+async function conter(v,moi){const l=RECIT(v.joueurs.length);
+ for(const [i,o] of l.entries()){const fin=i===l.length-1;await new Promise(suite=>{const d=rideau('manche-dialog'),b=el('button',fin?'Découvrir les rôles':'Continuer'),p=el('button','Passer l’histoire','passer');d.className='ouverture script conte';d.setAttribute('aria-label',o.titre);d.style.setProperty('--fond','url("'+o.fond+'")');
+   b.type=p.type='button';b.onclick=()=>fin?faire('raconter')():suite();p.onclick=faire('raconter');d.append(el('p',o.sur),el('h2',o.titre),el('p',o.texte,'recit'),b,...fin?[]:[p]);document.body.append(d);d.showModal();});
+  if(moi!==scenes)return;if(o.film)await film(o.film);if(moi!==scenes)return;}}
 // 'direct' : la phase change sous nos yeux. Après un rechargement, on ne rejoue pas les vidéos.
 async function mettreEnScene(v,direct){const moi=++scenes,verrou=v.crans+(v.crans>1?' crans tiennent':' cran tient')+' encore.';
- if(v.phase==='roles'){if(direct){Son.ouvrir(true);await film(FILMS.reserve);if(moi!==scenes)return;}
-  ouverture({sur:'Le dîner se termine',titre:'Quelque chose veut sortir.',texte:'Derrière la porte, une chose attend. Elle veut quitter la maison et passer dans le monde réel. Elle a déjà parlé à certains d’entre vous. Gardez la porte fermée jusqu’à l’aube.',annonce:'Lisez votre rôle en secret, sur votre téléphone.',fond:FONDS[0]});}
- else if(v.phase==='noir'){Son.jouer('porte-qui-claque');ouverture({nuit:true,sur:nuits[v.nuit],titre:'La lumière saute.',texte:'Ne parlez plus. Chacun touche son téléphone.',annonce:verrou,fond:FONDS[v.nuit]});}
+ if(v.phase==='roles'&&v.conte){if(direct)Son.ouvrir(true);await conter(v,moi);}
+ else if(v.phase==='roles')ouverture({...ROLES,annonce:'',fond:FONDS[0]});
+ else if(v.phase==='noir'){Son.jouer('porte-qui-claque');ouverture({nuit:true,sur:nuits[v.nuit],titre:'La lumière saute.',texte:'Ne parlez plus. Prenez votre téléphone et répondez en secret à sa question.',annonce:v.nuit>1?verrou:'Le verrou a '+v.max+' crans. Chaque nuit, le chef des Ombres peut en casser un. Quand il n’en reste plus, la porte s’ouvre.',fond:FONDS[v.nuit]});}
  else if(v.phase==='lumiere'&&direct){const perdu=/^Un cran a cédé/.test(v.evenements[0]);await reveler({film:perdu?FILMS.vibre:FILMS.tient,perdu,son:perdu?'coups':'sceau-ouvert',sur:nuits[v.nuit],titre:v.evenements[0]});}
  else if(v.phase==='verdict'&&direct)await reveler({image:v.cave.length?D+'script-cave.webp':D+'manche-1.webp',son:v.cave.length?'porte-qui-claque':'horloge',sur:'Le vote est fait',titre:v.cave.length?v.cave.join(' et ')+(v.cave.length>1?' descendent':' descend')+' à la cave.':'Égalité. Personne ne descend.'});
  else if(v.phase==='finale'&&direct){await film(FILMS.vibre);if(moi!==scenes)return;await reveler({film:FILMS.ombre,perdu:true,son:'cri-lointain',sur:'Le verrou a cédé',titre:'La porte s’ouvre.'});}
  else if(v.phase==='fin'&&direct&&v.fin.fin!=='arret'){const o=v.fin.gagnant==='ombres';await reveler({film:o?FILMS.sort:FILMS.tient,perdu:o,son:o?'cri-lointain':'cloche',sur:o?'Les Ombres gagnent':'Les Veilleurs gagnent',titre:o?'La chose est sortie.':'La porte a tenu.'});}
  else for(const x of ['transition','manche-dialog','revelation-dialog'])$(x)?.remove();}
+const ROLES={sur:'Vos rôles',titre:'Ombre ou Veilleur ?',texte:'Prenez votre téléphone et cachez votre écran. Lisez votre rôle, puis touchez « J’ai compris mon rôle ».'};
 /* QR vers la page du téléphone, sans clé d'écran. */
 function salon(v){const g=el('div',null,'salon-grille'),a=el('section'),b=el('section'),q=el('div'),url=lienTel(v),c=qrcode(0,'M');q.id='qr';c.addData(url,'Byte');c.make();q.innerHTML=c.createSvgTag({cellSize:4,margin:16,scalable:true});q.firstElementChild.setAttribute('role','img');q.firstElementChild.setAttribute('aria-label','QR code : rejoindre la partie '+v.id);
  a.append(el('h4','Scannez'),q);const lien=el('button','Copier le lien','',()=>copier(lien,lienTel(v))),code=el('button','Copier le code','',()=>copier(code,v.id));a.append(lien);
  b.append(el('h4','Ou entrez ce code'),el('p',v.id,'grand'),el('p','sur votre téléphone, avec votre prénom.'),code,el('button','Ajouter des robots','',()=>robots(v)));g.append(a,b);return g;}
 // Le grand bouton du bas : l'action du moment, ou l'attente quand la suite se passe sur les téléphones.
+// La première nuit seulement : quoi faire, dans l'ordre.
+const premiere=()=>{const o=el('ol',null,'etapes premiere');o.append(...['Lisez votre téléphone. Vous avez peut-être appris quelque chose cette nuit.','Parlez. Dites ce que vous savez, ou mentez.','Choisissez qui envoyer à la cave. Là-bas, son pouvoir ne marche pas. Si c’est le chef des Ombres, il ne pourra pas toucher au verrou.'].map(t=>el('li',t)));return o;};
 function dock(titre,sous,clic){const b=$('appel');b.querySelector('span').textContent=titre;b.querySelector('small').textContent=sous;b.disabled=!clic;b.onclick=clic||null;}
 function scene(o){$('numero').textContent=o.sur;$('titre').textContent=o.titre;$('situation').textContent=o.texte||'';$('details').replaceChildren(...o.details||[]);$('options').className=o.classe||'';$('options').replaceChildren(...o.options||[]);$('revelation').replaceChildren(...o.roles||[]);$('resultat').replaceChildren(...o.apres||[]);}
 function montrer(v){const k=JSON.stringify(v);if(k===vu)return;vu=k;const B=document.body,P=$('plateau-narratif'),attend=['roles','noir','vote','finale'].includes(v.phase),n=v.joueurs.length;
@@ -139,10 +152,10 @@ function montrer(v){const k=JSON.stringify(v);if(k===vu)return;vu=k;const B=docu
  const manque=v.joueurs.filter(x=>!x.pret).map(x=>x.prenom),sous=v.nuit?'Nuit '+v.nuit+' sur 5':'Les Invités';
  if(attend)dock(['vote','finale'].includes(v.phase)?'Votez sur vos téléphones':v.phase==='roles'?'Lisez vos téléphones':'Touchez vos téléphones',manque.length&&manque.length<3?'On attend '+manque.join(' et '):v.recus+' sur '+n+' ont fini');
  if(v.phase==='accueil'){const reste=v.joueurs.filter(x=>!x.present).length;scene({sur:'Un dîner. Une porte. Des menteurs.',titre:'La table se remplit',texte:reste?'Il reste '+reste+(reste>1?' places.':' place.'):'Tout le monde est là.',classe:'salon',options:[salon(v)]});reste?dock('Compléter la table','Avec des joueurs fictifs',faire('fictifs')):dock('Commencer','Tout le monde est là',faire('commencer'));}
- if(v.phase==='roles')scene({sur:'Le dîner se termine',titre:'Quelque chose veut sortir.',texte:'Derrière la porte, une chose attend. Elle veut quitter la maison et passer dans le monde réel. Elle a déjà parlé à certains d’entre vous. Gardez la porte fermée jusqu’à l’aube.',details:[ligne('Lisez votre rôle en secret, sur votre téléphone.')]});
- if(v.phase==='noir')scene({sur:nuits[v.nuit],titre:'La lumière saute.',texte:'Ne parlez plus. Chacun touche son téléphone.'});
- if(v.phase==='lumiere'){scene({sur:sous,titre:v.evenements[0],texte:'La lumière revient. Posez vos téléphones. Parlez, accusez, défendez-vous.',details:[...v.evenements.slice(1),...v.remontes.length?[v.remontes.join(' et ')+(v.remontes.length>1?' remontent':' remonte')+' de la cave.']:[]].map(ligne),classe:'recit',options:v.recit.slice(0,-1).map(h=>{const p=el('p'),s=el('span',h.dit);if(h.cave.length)s.append(el('small','À la cave : '+h.cave.join(' et ')));p.append(s);return p;})});dock('Passer au vote',sous,faire('ouvrir_vote'));}
- if(v.phase==='vote')scene({sur:'Vote secret',titre:'Qui descend à la cave ?',texte:(v.places>1?'Deux personnes seront enfermées':'Une personne sera enfermée')+' pendant la prochaine nuit.'+(v.remontes.length?' '+v.remontes.join(' et ')+' en sort'+(v.remontes.length>1?'ent':'')+' : pas deux fois de suite.':''),classe:n>5?'courtes serrees':'courtes',options:v.joueurs.filter(x=>!v.remontes.includes(x.prenom)).map(x=>el('p',x.prenom))});
+ if(v.phase==='roles')scene(ROLES);
+ if(v.phase==='noir')scene({sur:nuits[v.nuit],titre:'La lumière saute.',texte:'Ne parlez plus. Prenez votre téléphone et répondez en secret à sa question.'});
+ if(v.phase==='lumiere'){scene({sur:sous,titre:v.evenements[0],texte:v.nuit>1?'La lumière revient. Posez vos téléphones. Parlez, accusez, défendez-vous.':'La lumière revient. Voici quoi faire :',details:[...v.nuit>1?[]:[premiere()],...[...v.evenements.slice(1),...v.remontes.length?[v.remontes.join(' et ')+(v.remontes.length>1?' remontent':' remonte')+' de la cave.']:[]].map(ligne)],classe:'recit',options:v.recit.slice(0,-1).map(h=>{const p=el('p'),s=el('span',h.dit);if(h.cave.length)s.append(el('small','À la cave : '+h.cave.join(' et ')));p.append(s);return p;})});dock('Passer au vote',sous,faire('ouvrir_vote'));}
+ if(v.phase==='vote')scene({sur:'Vote secret',titre:'Qui descend à la cave ?',texte:(v.places>1?'Deux personnes seront enfermées':'Une personne sera enfermée')+' pendant la prochaine nuit, sans pouvoir agir.'+(v.remontes.length?' '+v.remontes.join(' et ')+' en sort'+(v.remontes.length>1?'ent':'')+' : pas deux fois de suite.':''),classe:n>5?'courtes serrees':'courtes',options:v.joueurs.filter(x=>!v.remontes.includes(x.prenom)).map(x=>el('p',x.prenom))});
  if(v.phase==='verdict'){scene({sur:'Le vote est fait',titre:v.cave.length?v.cave.join(' et ')+(v.cave.length>1?' descendent':' descend')+' à la cave.':'Égalité. Personne ne descend.',texte:v.cave.length?'Les autres entendent le verrou se fermer.':'Tout le monde passera la nuit en haut.'});dock('Éteindre la lumière',sous,faire('eteindre'));}
  if(v.phase==='finale')scene({sur:'Dernière chance',titre:'La porte s’ouvre.',texte:'Trouvez le chef des Ombres, et elle se refermera. Discutez, puis votez en secret.',classe:n>5?'courtes serrees':'courtes',options:v.joueurs.map(x=>el('p',x.prenom))});
  if(v.fin?.fin==='arret'){B.dataset.fin='1';scene({sur:'Fin de la nuit',titre:'La partie s’arrête ici.',texte:'Les rôles restent secrets.'});dock('Recommencer','Avec les mêmes joueurs',faire('recommencer'));}
@@ -152,7 +165,7 @@ function montrer(v){const k=JSON.stringify(v);if(k===vu)return;vu=k;const B=docu
   apres:[f.pacte&&f.pacte.prenom+' a accepté le pacte à la cave. '+nuits[f.pacte.nuit]+'.',f.ancienChef&&f.ancienChef+' avait donné sa place de chef.'].filter(Boolean).map(t=>el('p',t))});
   dock('Recommencer','Mêmes joueurs, nouveaux rôles',faire('recommencer'));}
  regie(v);if(v.pause){$('phase').hidden=false;$('phase').textContent='En pause';}
- suivre(v);if(phase!==v.phase){const direct=phase!==null;phase=v.phase;Son.moment(v.phase,v.nuit);mettreEnScene(v,direct);suivre(v);P.classList.remove('coupure');P.offsetWidth;P.classList.add('coupure');clearTimeout(montrer.t);montrer.t=setTimeout(()=>P.classList.remove('coupure'),1900);document.querySelector('.scene article').scrollTop=0;
+ suivre(v);const etape=v.phase+(v.conte?'-conte':'');if(phase!==etape){const direct=phase!==null;phase=etape;Son.moment(v.phase,v.nuit);mettreEnScene(v,direct);suivre(v);P.classList.remove('coupure');P.offsetWidth;P.classList.add('coupure');clearTimeout(montrer.t);montrer.t=setTimeout(()=>P.classList.remove('coupure'),1900);document.querySelector('.scene article').scrollTop=0;
 }}
 /* Connexion : même identifiant et même mémoire que l'ancienne régie. Seule la création d'une partie la demande. */
 const REGIE='tu-etais-la-organisateur-v1',jetonRegie=()=>{try{return JSON.parse(localStorage.getItem(REGIE))?.jeton||'';}catch{return '';}};

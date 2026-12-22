@@ -22,7 +22,7 @@
 <p><b>Prendre la main</b> ouvre le téléphone du robot dans un nouvel onglet. Il arrête de jouer seul : c’est toi qui touches ses boutons.</p>
 <p id="attention" hidden>Tu vois leurs rôles secrets : à utiliser pour tester, pas pour gagner.</p>
 <div id="ecrans"></div>
-<script src="commun.js?v=inv-1a3fa468"></script><script>
+<script src="commun.js?v=inv-215abdd1"></script><script>
 // Page des robots du jeu d'origine. Chaque robot est un vrai téléphone : il lit son rôle, agit la nuit et vote, avec seulement ce que son écran sait.
 // Aucun secret n'est affiché dans la liste.
 const NOMS=['Ariana','Flavio','Inès','Jennifer','Kevan','Lana','Mila','Nicolas','Rémi','Tara'].sort(()=>Math.random()-.5),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
@@ -49,7 +49,7 @@ function bavarder(e){const c=e.chat;if(!c?.ouvert)return null;const amis=e.moi.a
  return null;}
 function decider(e){
  if(e.phase==='lumiere')return bavarder(e);
- if(e.phase==='roles'&&!e.moi.lu)return ['lu',{},'a lu son rôle'];
+ if(e.phase==='roles'&&!e.conte&&!e.moi.lu)return ['lu',{},'a lu son rôle'];
  if(e.phase==='noir'&&e.geste){const g=e.geste,fait='a touché son téléphone';
   if(g.choix)return ['geste',{choix:g.type==='chef'?(Math.random()<.9?'casser':'rien'):hasard(g.choix)[0]},fait];
   return ['geste',{cibles:g.passer&&Math.random()<.5?[]:melange(g.cibles).slice(0,g.nombre).map(x=>x.id)},fait];}
@@ -63,10 +63,10 @@ async function jouer(){
   const e=await appel(r,'etat');
   if(!e.inscrit){r.etat='n’est plus dans la partie';}
   else{
-   if(etape!==e.phase+e.nuit){etape=e.phase+e.nuit;depuis=Date.now();robots.forEach(x=>x.etat='attend');}
+   const e1=e.phase+e.nuit+(e.conte?'-conte':'');if(etape!==e1){etape=e1;depuis=Date.now();robots.forEach(x=>x.etat='attend');}
    const d=!e.pause&&Date.now()-depuis>(PATIENCE[e.phase]||0)&&decider(e);if(d)await appel(r,d[0],d[1]);
    r.etat=e.pause?'en pause':d?d[2]:e.phase==='accueil'?'attend le début':e.phase==='fin'?'a fini':r.etat;
-   $('info').textContent=e.pause?'La partie est en pause.':{accueil:'Robots inscrits. Rejoins avec ton téléphone, puis commence la partie.',roles:'Chacun lit son rôle.',lumiere:'Discussion. Sur l’iPad : « Passer au vote ».',vote:'Vote secret.',verdict:'Sur l’iPad : « Éteindre la lumière ».',finale:'Dernière chance.',fin:'Partie terminée. « Recommencer » sur l’iPad garde les robots.'}[e.phase]||nuits[e.nuit]+'.';
+   $('info').textContent=e.pause?'La partie est en pause.':{accueil:'Robots inscrits. Rejoins avec ton téléphone, puis commence la partie.',roles:e.conte?'L’histoire passe sur l’iPad.':'Chacun lit son rôle.',lumiere:'Discussion. Sur l’iPad : « Passer au vote ».',vote:'Vote secret.',verdict:'Sur l’iPad : « Éteindre la lumière ».',finale:'Dernière chance.',fin:'Partie terminée. « Recommencer » sur l’iPad garde les robots.'}[e.phase]||nuits[e.nuit]+'.';
   }
  }catch(x){$('info').textContent=x.message;} // le tour suivant réessaie
  afficher();boucle=setTimeout(jouer,pause);
