@@ -210,7 +210,7 @@ body[data-phase=accueil] #progression-evenements,body[data-phase=accueil] .jauge
 body[data-phase=accueil] .scene article{justify-content:center}
 body[data-phase=accueil] .roster{bottom:34px}
 
-body[data-phase=choix] #situation,body[data-phase=choix] #coups-section,body[data-phase=choix] .jauges p,body[data-phase=choix] .roster{display:none}
+body[data-phase=choix] #coups-section,body[data-phase=choix] .jauges p,body[data-phase=choix] .roster{display:none}
 body[data-phase=choix] #options{gap:12px;margin-top:22px}
 body[data-phase=choix] #options p{grid-template-columns:58px 1fr;align-items:center;min-height:78px;padding:12px 20px 12px 0;border:1px solid var(--trait);border-left:3px solid var(--braise);background:rgba(7,9,10,.66);font-size:clamp(19px,2vw,25px)}
 body[data-phase=choix] #options p::before{font-size:30px;text-align:center}
@@ -636,3 +636,13 @@ body:not(.partie-ouverte) #compte,body.regie-affichee #compte{display:none}
 
 /* Image du script de la soirée derrière l'ouverture de la manche 1 (20 déc.) */
 #manche-dialog.ouverture.script{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.82)),var(--fond) center/cover #000}
+
+/* Heures et pièces : deux colonnes, pour tout voir sans faire défiler. */
+body[data-phase=choix] #options.courtes{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-phase=choix] #options.heures{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-phase=choix] #options.heures p{grid-template-columns:40px 1fr;white-space:nowrap}
+body[data-phase=choix] #options.courtes::before{grid-column:1/-1}
+/* Pendant le vote : titre plus petit, pour voir la consigne et tous les choix ensemble. */
+body[data-phase=choix] #titre{font-size:clamp(30px,3.3vw,42px);line-height:1.08}
+body[data-phase=choix] #options.serrees{gap:6px;margin-top:14px}
+body[data-phase=choix] #options.serrees p{padding:5px 0 5px 4px;font-size:clamp(18px,1.75vw,22px)}
