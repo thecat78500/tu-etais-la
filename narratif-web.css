@@ -610,6 +610,7 @@ html[data-peur="3"]::before{opacity:.06}html[data-peur="4"]::before{opacity:.1}h
 #manche-dialog.ouverture p{margin:0;font:600 14px/1 system-ui,sans-serif;letter-spacing:.32em;color:var(--braise);animation:monte 1.2s ease both}
 #manche-dialog.ouverture h2{margin:0;max-width:16ch;font:clamp(40px,6.4vw,76px)/1.08 var(--titre);animation:monte 1.6s .5s ease both}
 #manche-dialog.ouverture button{width:auto;min-height:64px;margin-top:22px;padding:0 44px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6cd8c,#c98d45);color:#1a1207;font:600 22px var(--texte);animation:monte 1s 1.6s ease both,invite 2.4s 2.6s ease-in-out infinite}
+#manche-dialog.ouverture .passer{min-height:52px;margin-top:-8px;padding:0 28px;border:1px solid rgba(255,255,255,.28);background:none;color:var(--papier);font-size:18px;animation:monte 1s 1.6s ease both}
 #compte{position:fixed;top:96px;left:27vw;transform:translateX(-50%);z-index:30;padding:8px 28px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);font:500 52px/1.1 var(--titre);font-variant-numeric:tabular-nums;color:var(--papier);pointer-events:none}
 #compte.urgent{color:#ff9b8a;border-color:rgba(255,120,100,.5);animation:battement 1s ease-in-out infinite}
 body:not(.partie-ouverte) #compte,body.regie-affichee #compte{display:none}
