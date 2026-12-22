@@ -1,0 +1,12 @@
+:root{color-scheme:dark;--nuit:#121113;--papier:#fff6e9;--doux:#c3b9a5;--braise:#e2b06f;--sang:#c2493b;--titre:Georgia,serif;--texte:'Noto Sans','Segoe UI',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--nuit);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{margin:0;min-height:100dvh;color:var(--papier);font:18px/1.5 var(--texte)}
+h1,h2,p{margin:0;text-wrap:balance}h1,h2{font-family:var(--titre);font-weight:400;line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+button{min-height:52px;padding:10px 20px;border:1px solid rgba(241,232,214,.35);border-radius:14px;background:rgba(7,9,10,.65);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+button.fort{border-color:var(--braise);background:linear-gradient(#f0cd92,#c79452);color:#1b1208}
+button:active:not(:disabled){transform:scale(.975)}button:disabled{opacity:.4}
+button:focus-visible{outline:2px solid var(--papier);outline-offset:3px}
+input,select{min-height:52px;padding:10px 14px;border:1px solid rgba(241,232,214,.35);border-radius:14px;background:#12181a;font-size:18px}
+#erreur{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));padding:12px 16px;background:#3a1512;border-left:3px solid var(--sang);z-index:9}

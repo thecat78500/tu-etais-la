@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="fr">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Joueurs robots — Tu étais là</title>
+<title>Joueurs robots : Les Invités</title>
 <style>
- body{margin:0 auto;max-width:420px;padding:20px;font:17px/1.4 system-ui,sans-serif;background:#1b151e;color:#f1e9e0}
+ html{color-scheme:dark}body{margin:0 auto;max-width:420px;padding:20px;font:17px/1.4 system-ui,sans-serif;background:#1b151e;color:#f1e9e0}
  input,button{font:inherit;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid #6b5a63;background:#2a222d;color:inherit}
  input{text-transform:uppercase;width:11em}button{background:#d9a35b;color:#1b151e;font-weight:600}
  li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #3a303d}li .etat{flex:1;color:#cbbfb4}li button{min-height:44px;padding:6px 12px;font-size:15px}li.main button{background:#2a222d;color:inherit}li.main .etat{color:#d9a35b}ul{list-style:none;padding:0}
@@ -15,55 +15,72 @@
 </style>
 <h1>Joueurs robots</h1>
 <p>Des faux joueurs qui jouent avec toi. Entre le code de ta partie <b>avant</b> de la commencer, et laisse cette page ouverte.</p>
-<form id="f"><input id="code" required maxlength="8" placeholder="Code" aria-label="Code de la partie"> <button>Ajouter 5 robots</button></form>
+<form id="f"><input id="code" required maxlength="8" placeholder="Code" aria-label="Code de la partie"> <button>Ajouter les robots</button></form>
 <p id="info" role="status"></p>
 <ul id="liste"></ul>
 <p><button type="button" id="voir" hidden>Voir leurs écrans</button></p>
 <p><b>Prendre la main</b> ouvre le téléphone du robot dans un nouvel onglet. Il arrête de jouer seul : c’est toi qui touches ses boutons.</p>
-<p id="attention" hidden>Tu vois leurs indices secrets : à utiliser pour tester, pas pour gagner.</p>
+<p id="attention" hidden>Tu vois leurs rôles secrets : à utiliser pour tester, pas pour gagner.</p>
 <div id="ecrans"></div>
-<script>
-// Chaque robot est un vrai téléphone : il rejoint, reçoit son indice, vote au hasard et touche « Continuer ».
-// Aucun secret n'est affiché ici.
-const API='https://srv1396197.hstgr.cloud/webhook/tu-etais-la/joueur',// Les joueurs habituels qui ont un message vocal à leur prénom (assets/audio/personnalisation), sauf David : c'est toi. Tirés au sort.
-      NOMS=['Ariana','Flavio','Inès','Jennifer','Kevan','Lana','Mila','Nicolas','Rémi','Tara'].sort(()=>Math.random()-.5);
-const $=id=>document.getElementById(id),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
-let robots=[],partie='',tour=0,boucle=0;
-async function appel(r,action,plus={}){
- const corps={partie,jeton:r.jeton,action,...plus};if(action!=='etat')corps.requete_id=crypto.randomUUID();
- const b=await(await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps),cache:'no-store'})).json();
- if(!b.ok)throw Error(b.erreur);return b;
-}
+<script src="commun.js?v=inv-66a3cd85"></script><script>
+// Page des robots du jeu d'origine. Chaque robot est un vrai téléphone : il lit son rôle, agit la nuit et vote, avec seulement ce que son écran sait.
+// Aucun secret n'est affiché dans la liste.
+const NOMS=['Ariana','Flavio','Inès','Jennifer','Kevan','Lana','Mila','Nicolas','Rémi','Tara'].sort(()=>Math.random()-.5),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
+// Le temps que l'iPad montre ses vidéos, personne ne joue.
+const PATIENCE={roles:9000,noir:5000,lumiere:9000,vote:2500,finale:15000};
+let robots=[],partie='',tour=0,boucle=0,etape='',depuis=0,dessin='';
+const appel=(r,action,plus={})=>api({partie,jeton:r.jeton,action,...plus});
 const lien=r=>'joueur.html?robot='+r.jeton+'&partie='+encodeURIComponent(partie);
-// « Prendre la main » : le robot ne joue plus seul, son vrai téléphone s'ouvre dans un onglet.
-// redessine seulement si quelque chose change : sinon un doigt posé sur un bouton le perd
-let dessin='';
-const afficher=()=>{const k=JSON.stringify(robots.map(r=>[r.nom,r.etat,!!r.main]));if(k===dessin)return;dessin=k;$('liste').replaceChildren(...robots.map(r=>{const li=document.createElement('li'),a=document.createElement('b'),b=document.createElement('span'),m=document.createElement('button');a.textContent=r.nom;b.className='etat';b.textContent=r.main?'c’est toi qui joues':r.etat;m.type='button';m.textContent=r.main?'Rendre la main':'Prendre la main';li.classList.toggle('main',!!r.main);
- m.onclick=()=>{r.main=!r.main;if(r.main)open(lien(r),'robot-'+r.nom);garder();afficher();};li.append(a,b,m);return li;}));};
-const garder=()=>localStorage.setItem('robots-'+partie,JSON.stringify(robots));
-// Un seul robot agit à chaque tour : ils jouent à leur rythme, et le serveur n'est pas noyé.
+const garder=()=>localStorage.setItem('robots-invites-'+partie,JSON.stringify(robots));
+// Redessine seulement si quelque chose change : sinon un doigt posé sur un bouton le perd.
+const afficher=()=>{const k=JSON.stringify(robots.map(r=>[r.nom,r.etat,!!r.main]));if(k===dessin)return;dessin=k;$('liste').replaceChildren(...robots.map(r=>{const li=el('li'),m=el('button',r.main?'Rendre la main':'Prendre la main');m.type='button';li.classList.toggle('main',!!r.main);
+ m.onclick=()=>{r.main=!r.main;if(r.main)open(lien(r),'robot-'+r.nom);garder();afficher();};li.append(el('b',r.nom),el('span',r.main?'c’est toi qui joues':r.etat,'etat'),m);return li;}));};
+const hasard=l=>l[Math.floor(Math.random()*l.length)],melange=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+// Phrases qui vont après n'importe quel message. X est une personne de la table, jamais celle qui écrit ni celle qui lit.
+const DEBUTS=['Je me méfie de X. Et toi ?','Tu votes contre qui ?','X ment, je le sens.','On vote ensemble ce soir ?','Ne le dis pas, mais je surveille X.'],
+ REPONSES=['Pas ici. Parlons-en à voix haute.','Peut-être. Moi, je regarde X.','Je ne sais pas encore. Et toi ?','D’accord. Garde ça pour toi.','Pourquoi tu me demandes ça ?','Je te le dirai après le vote.'];
+const phrase=(l,noms)=>{const p=hasard(l);return noms.length?p.replace('X',hasard(noms)):hasard(l.filter(x=>!x.includes('X')).concat('Pas maintenant.'));};
+function bavarder(e){const c=e.chat;if(!c?.ouvert)return null;const amis=e.moi.allies.map(a=>a.replace(' (chef)','')),noms=(...sauf)=>c.fils.map(f=>f.prenom).filter(p=>!sauf.includes(p)&&!amis.includes(p));
+ if(c.ligne&&!c.ligne.choix&&c.ligne.cibles.length)return ['ligne',{cible:hasard(c.ligne.cibles).id},'a écrit un message'];
+ if(!c.reste)return null;const f=c.fils.find(f=>f.messages.length&&!f.messages.at(-1).moi&&f.messages.at(-1).nuit===e.nuit);
+ // Un robot garde un message pour te répondre.
+ if(f&&Math.random()<.5)return ['message',{a:f.id,texte:phrase(REPONSES,noms(f.prenom))},'a écrit un message'];
+ if(!f&&c.reste===3&&Math.random()<.06){const x=hasard(c.fils);return ['message',{a:x.id,texte:phrase(DEBUTS,noms(x.prenom))},'a écrit un message'];}
+ return null;}
+function decider(e){
+ if(e.phase==='lumiere')return bavarder(e);
+ if(e.phase==='roles'&&!e.moi.lu)return ['lu',{},'a lu son rôle'];
+ if(e.phase==='noir'&&e.geste){const g=e.geste,fait='a touché son téléphone';
+  if(g.choix)return ['geste',{choix:g.type==='chef'?(Math.random()<.9?'casser':'rien'):hasard(g.choix)[0]},fait];
+  return ['geste',{cibles:g.passer&&Math.random()<.5?[]:melange(g.cibles).slice(0,g.nombre).map(x=>x.id)},fait];}
+ if(e.vote&&!e.vote.choix){const amis=e.moi.allies.map(a=>a.replace(' (chef)','')),l=e.vote.cibles.filter(x=>!amis.includes(x.prenom));return ['vote',{cible:hasard(l.length?l:e.vote.cibles).id},'a voté'];}
+ return null;}
+// Un seul robot agit à chaque tour : ils jouent à leur rythme.
 async function jouer(){
- const r=robots[tour++%robots.length];
- if(r.main){afficher();boucle=setTimeout(jouer,300);return;}
- try{
-  const e=await appel(r,'etat'),phase=e.jeu.phase,bouton=t=>e.boutons.filter(b=>b.data.split(':')[3]===t);
-  if(phase==='fin'){$('info').textContent='Partie terminée.';robots.forEach(x=>x.etat='fini');afficher();return;}
-  const suite=bouton('suite')[0],indice=!e.moi.indiceRecu&&bouton('indice')[0],votes=e.moi.choix?[]:bouton('vote');
-  const choisi=suite||indice||votes[Math.floor(Math.random()*votes.length)];
-  if(choisi&&phase!=='accueil')await appel(r,'bouton',{data:choisi.data});
-  r.etat=phase==='accueil'?'attend le début':suite?'a touché « Continuer »':indice?'a reçu son indice':choisi||e.moi.choix?'a voté':phase==='resultat'?'attend la suite':'attend';
-  $('info').textContent=e.jeu.phase==='accueil'?'Robots inscrits. Rejoins avec ton téléphone, puis commence la partie.':e.jeu.acte>4?'Dernière chance.':'Manche '+(e.jeu.acte+1)+' sur 5.';
+ const r=robots[tour++%robots.length];let pause=1500;
+ if(r.main){pause=300;}
+ else try{
+  const e=await appel(r,'etat');
+  if(!e.inscrit){r.etat='n’est plus dans la partie';}
+  else{
+   if(etape!==e.phase+e.nuit){etape=e.phase+e.nuit;depuis=Date.now();robots.forEach(x=>x.etat='attend');}
+   const d=!e.pause&&Date.now()-depuis>(PATIENCE[e.phase]||0)&&decider(e);if(d)await appel(r,d[0],d[1]);
+   r.etat=e.pause?'en pause':d?d[2]:e.phase==='accueil'?'attend le début':e.phase==='fin'?'a fini':r.etat;
+   $('info').textContent=e.pause?'La partie est en pause.':{accueil:'Robots inscrits. Rejoins avec ton téléphone, puis commence la partie.',roles:'Chacun lit son rôle.',lumiere:'Discussion. Sur l’iPad : « Passer au vote ».',vote:'Vote secret.',verdict:'Sur l’iPad : « Éteindre la lumière ».',finale:'Dernière chance.',fin:'Partie terminée. « Recommencer » sur l’iPad garde les robots.'}[e.phase]||nuits[e.nuit]+'.';
+  }
  }catch(x){$('info').textContent=x.message;} // le tour suivant réessaie
- afficher();boucle=setTimeout(jouer,1500);
+ afficher();boucle=setTimeout(jouer,pause);
 }
 $('f').onsubmit=async ev=>{
- ev.preventDefault();clearTimeout(boucle);partie=$('code').value.trim().toUpperCase();
- robots=JSON.parse(localStorage.getItem('robots-'+partie)||'[]');$('info').textContent='Les robots rejoignent…';
+ ev.preventDefault();clearTimeout(boucle);partie=$('code').value.trim().toUpperCase();robots=JSON.parse(localStorage.getItem('robots-invites-'+partie)||'[]');$('info').textContent='Les robots rejoignent…';$('info').hidden=false;
+ let vue=null;
+ try{if(robots.length)vue=await appel(robots[0],'etat');}catch(x){$('info').textContent=x.message;return;}
  for(const nom of NOMS){
-  if(robots.length>=5)break;
+  // Une place reste libre pour toi, sauf si tu es déjà à table.
+  if(vue?.joueurs){const libres=vue.joueurs.filter(j=>!j.present).length,toi=vue.joueurs.some(j=>j.present&&!robots.some(r=>r.nom===j.prenom));if(vue.phase!=='accueil'||libres<=(toi?0:1))break;}
   if(robots.some(r=>r.nom===nom))continue;
   const r={nom,jeton:hex(),etat:'attend le début'};
-  try{await appel(r,'rejoindre',{prenom:nom});robots.push(r);garder();afficher();}
+  try{vue=await appel(r,'rejoindre',{prenom:nom});robots.push(r);garder();afficher();}
   catch(x){if(!/prénom est déjà pris/.test(x.message)){$('info').textContent=x.message;break;}}
  }
  if(robots.length){afficher();jouer();$('voir').hidden=false;}
@@ -71,9 +88,8 @@ $('f').onsubmit=async ev=>{
 // Chaque écran est la vraie page joueur, ouverte avec le jeton du robot : on voit ce qu'il voit, sans pouvoir toucher.
 $('voir').onclick=()=>{
  const ouvert=document.body.classList.toggle('ecrans');$('voir').textContent=ouvert?'Cacher leurs écrans':'Voir leurs écrans';$('attention').hidden=!ouvert;
- $('ecrans').replaceChildren(...(ouvert?robots.map(r=>{const f=document.createElement('figure'),c=document.createElement('figcaption'),d=document.createElement('div'),i=document.createElement('iframe');
-  c.textContent=r.nom;d.className='cadre';i.title='Écran de '+r.nom;i.src=lien(r);d.append(i);f.append(c,d);return f;}):[]));
+ $('ecrans').replaceChildren(...(ouvert?robots.map(r=>{const f=el('figure'),d=el('div',null,'cadre'),i=el('iframe');i.title='Écran de '+r.nom;i.src=lien(r);d.append(i);f.append(el('figcaption',r.nom),d);return f;}):[]));
 };
-$('code').value=new URL(location.href).searchParams.get('partie')||'';
+const p=new URL(location.href).searchParams;$('code').value=p.get('partie')||'';if(p.has('auto')&&$('code').value)$('f').requestSubmit();
 </script>
 </html>

@@ -1,0 +1,30 @@
+// Dossier de la page : le jeu marche à la racine (ordinateur) comme sous une adresse en ligne.
+const ICI=new URL('.',location.href).pathname;
+// Sur GitHub, les pages sont seules : le moteur répond depuis le serveur.
+const API=location.hostname==='thecat78500.github.io'?'https://srv1396197.hstgr.cloud/jeu-invites/api':ICI+'api';
+const $=id=>document.getElementById(id);
+const el=(tag,texte,classe,clic)=>{const e=document.createElement(tag);if(texte!=null)e.textContent=texte;if(classe)e.className=classe;if(clic)e.onclick=clic;return e;};
+async function api(corps){const b=await(await fetch(API,{method:'POST',body:JSON.stringify(corps),credentials:'omit',referrerPolicy:'no-referrer'})).json();if(!b.ok)throw Error(b.erreur);return b;}
+let effacer;function erreur(e){$('erreur').textContent=e.message;$('erreur').hidden=false;clearTimeout(effacer);effacer=setTimeout(()=>$('erreur').hidden=true,4000);}
+const nuits=['','Première nuit','Deuxième nuit','Troisième nuit','Quatrième nuit','Dernière nuit'];
+const REGLES=['Une chose veut sortir de la maison vers le monde réel. La porte doit tenir cinq nuits. Les Veilleurs la gardent fermée. Les Ombres veulent l’ouvrir.','La nuit, chacun touche son téléphone en silence. Seul le chef des Ombres peut casser un cran du verrou.','Quand la lumière revient, parlez. Vous avez le droit de mentir, mais ne montrez jamais votre écran. Vous pouvez aussi vous écrire en secret. Attention : la chose peut prendre la ligne et répondre à la place d’un autre.','Votez en secret. La personne choisie passe la nuit suivante à la cave. En cas d’égalité, personne ne descend.','Si le dernier cran cède, trouvez le chef des Ombres. C’est votre dernière chance.'];
+// Un décor par moment, le même pour tout le monde : il ne trahit aucun rôle.
+const decor=v=>ICI+'assets/'+({accueil:'decor-maison',roles:'decors/manche-1',noir:'decors/script-maison',lumiere:'preuves/affaire-01/reserve-porte-video-v2',vote:'decors/manche-1',verdict:v.cave?.length?'decors/script-cave':'decors/manche-1',finale:'decors/manche-3',fin:v.fin?.gagnant==='ombres'?'decors/script-bois':'decors/manche-4'}[v.phase]||'decor-maison')+'.webp';
+/* Les parties déjà ouvertes sur cet appareil, la plus récente d'abord. */
+const anciennes=()=>{try{return JSON.parse(localStorage.getItem('invites-parties'))||[];}catch{return [];}};
+function noterPartie(p){const l=anciennes(),avant=l.find(x=>x.partie===p.partie);localStorage.setItem('invites-parties',JSON.stringify([{...avant,...p,quand:Date.now()},...l.filter(x=>x!==avant)].slice(0,8)));}
+// Un bouton par partie encore gardée ; celles qui n'existent plus disparaissent de la liste.
+async function listeParties(choisir){const l=(await Promise.all(anciennes().map(async p=>{try{return {p,v:await api({partie:p.partie,cle:p.cle,action:'etat'})};}catch(e){if(e.message!=='Partie inconnue.')throw e;return null;}}))).filter(Boolean);
+ localStorage.setItem('invites-parties',JSON.stringify(l.map(x=>x.p)));
+ return l.map(({p,v})=>{const b=el('button',null,'ancienne',()=>choisir(p,v));b.type='button';b.append(el('strong',v.phase==='accueil'?'Pas commencée':v.phase==='fin'?'Partie finie, à rejouer':v.nuit?nuits[v.nuit]:'Lecture des rôles'),el('small',v.joueurs.length+' joueurs · '+new Date(p.quand).toLocaleString('fr-FR',{weekday:'long',hour:'2-digit',minute:'2-digit'})+' · '+p.partie));return b;});}
+// Une app sur l'écran d'accueil garde l'ancienne page : au retour, on compare la version et on recharge (une fois par version, jamais avec un panneau ouvert).
+(()=>{const lire=t=>t.match(/commun\.js\?v=([\w-]+)/)?.[1],moi=lire(document.querySelector('script[src*="commun.js"]')?.getAttribute('src')||'');if(!moi)return;
+ const verifier=async()=>{if(document.hidden||document.querySelector('dialog[open]'))return;try{const r=await fetch(location.pathname,{cache:'no-store'}),v=r.ok&&lire(await r.text());if(!v||v===moi||sessionStorage.getItem('maj-tentee')===v)return;sessionStorage.setItem('maj-tentee',v);location.reload();}catch{}};
+ document.addEventListener('visibilitychange',verifier);setTimeout(verifier,4000);})();
+// Le premier toucher garde l'écran allumé, comme dans le jeu d'origine.
+const veiller=()=>{navigator.wakeLock?.request('screen').catch(()=>{});};document.addEventListener('pointerdown',veiller,{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)veiller();});
+// Appui visible dès le toucher, repris du jeu d'origine (:active n'est pas fiable sur iPad).
+(()=>{const T=new WeakMap();
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,[role=tab]');if(!b||b.disabled)return;clearTimeout(T.get(b));b.classList.add('appui');b._t0=performance.now();},{passive:true});
+ const fin=()=>document.querySelectorAll('.appui').forEach(b=>{clearTimeout(T.get(b));T.set(b,setTimeout(()=>b.classList.remove('appui'),Math.max(0,150-(performance.now()-(b._t0||0)))));});
+ for(const n of ['pointerup','pointercancel'])document.addEventListener(n,fin,{passive:true});})();
