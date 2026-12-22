@@ -52,7 +52,7 @@ async function jouer(){
   const choisi=suite||indice||votes[Math.floor(Math.random()*votes.length)];
   if(choisi&&phase!=='accueil')await appel(r,'bouton',{data:choisi.data});
   r.etat=phase==='accueil'?'attend le début':suite?'a touché « Continuer »':indice?'a reçu son indice':choisi||e.moi.choix?'a voté':phase==='resultat'?'attend la suite':'attend';
-  $('info').textContent=e.jeu.phase==='accueil'?'Robots inscrits. Rejoins avec ton téléphone, puis commence la partie.':'Manche '+(e.jeu.acte+1)+' sur 5.';
+  $('info').textContent=e.jeu.phase==='accueil'?'Robots inscrits. Rejoins avec ton téléphone, puis commence la partie.':e.jeu.acte>4?'Dernière chance.':'Manche '+(e.jeu.acte+1)+' sur 5.';
  }catch(x){$('info').textContent=x.message;} // le tour suivant réessaie
  afficher();boucle=setTimeout(jouer,1500);
 }

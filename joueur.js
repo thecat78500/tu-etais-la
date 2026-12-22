@@ -128,7 +128,7 @@ function carte(m){
  if(m.media?.type==='camera'&&window.CameraFragment){for(const [texte,heure,vu] of heures.length?heures:[[m.texte,m.media.heure,'']])suite.append(CameraFragment.creer({video:new URL('.'+(vu?m.media.url.replace(/(vide|ombre)\.mp4$/,/mains noires/.test(vu)?'ombre.mp4':'vide.mp4'):m.media.url),document.baseURI).href,momentAffiche:heure,piece:m.media.lieu,texte}));}else if(m.media){const type={audio:'audio',video:'video',photo:'img'}[m.media.type];if(type){const n=el(type);n.src=new URL('.'+m.media.url,document.baseURI).href;if(type==='img')n.alt='Photo reçue';else{n.controls=true;n.preload=type==='video'?'metadata':'none';if(type==='video')n.playsInline=true;}suite.append(n);}}
  if(url){const a=el('a','Voir mes caméras','bouton ambre');a.href=url;a.target='_blank';a.rel='noopener noreferrer';suite.append(a);}
  // Résultat de la manche : seul et en grand pendant le résultat (sinon il se perd sous l’indice).
- const verdict=/^Manche \d+ — Ta réponse/.exec(m.texte);
+ const verdict=/^(?:Manche \d+|Dernière chance) — Ta réponse/.exec(m.texte);
  if(verdict){const [haut,...bas]=sansLien(m.texte).split('\n');li.classList.add('verdict');li.append(el('p',haut,'ta-reponse'),el('p',bas.join('\n'),'issue'),suite);return li;}
  if(!m.indice){li.append(el('p',sansLien(m.texte)),suite);return li;}
  // L’indice s’affiche directement : aucun geste à deviner.
@@ -321,11 +321,11 @@ function rendre(){
  $('autre-partie-fin').classList.toggle('ambre',!!terminee);
  majAlertes();
  $('pas').replaceChildren(...[0,1,2,3,4].map(i=>el('li','',!accueil&&i<=jeu.acte?'fait':'')));
- { const peur=terminee||accueil?0:jeu.acte+1,h=document.documentElement; if(h.dataset.peur!==String(peur)){ if(peur>=4&&h.dataset.peur)vibrer([90,120,90,500,90,120,90]); h.dataset.peur=peur; } } // la peur monte avec les manches
- $('acte').textContent=terminee?'La liaison se referme':accueil?'Avant le premier appel':'Manche '+(jeu.acte+1)+' sur 5';
+ { const peur=terminee||accueil?0:Math.min(5,jeu.acte+1),h=document.documentElement; if(h.dataset.peur!==String(peur)){ if(peur>=4&&h.dataset.peur)vibrer([90,120,90,500,90,120,90]); h.dataset.peur=peur; } } // la peur monte avec les manches
+ $('acte').textContent=terminee?'La liaison se referme':accueil?'Avant le premier appel':jeu.acte>4?'Dernière chance':'Manche '+(jeu.acte+1)+' sur 5';
  $('titre').textContent=terminee?'Cette partie est terminée.':accueil?'La maison vous attend.':jeu.titre;
  const attend=jeu.phase==='choix'&&!!moi.choix&&!terminee;
- $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table. Le vote s’ouvre quand tout le monde a son indice.':'Écoute l’iPad, puis reçois ton indice.',choix:voteOuvert?(moi.choix?'Ton vote est scellé. Tu peux encore le changer.':'Choisis ta réponse, puis touche « Sceller mon vote ».'):moi.choix?'Réponse envoyée. On attend les autres.':moi.indiceRecu?(etat.boutons.some(b=>/^Je soupçonne/.test(b.texte))?'D’abord, dis qui tu crois menteur : touche « Actions ».':'Lis ton indice, discutez, puis touche « Voter ».'):'Reçois ton indice pour voter.',resultat:etat.boutons.some(b=>b.data.endsWith(':suite'))?'Regardez l’iPad, puis touche « Continuer ».':'On attend les autres.'}[jeu.phase]||'';
+ $('consigne').textContent=terminee?'Tu peux rejoindre une nouvelle partie depuis ce téléphone.':etat.pause?'La partie est en pause.':{accueil:'Garde ce téléphone pour toi. L’appel commun viendra de l’iPad.',discussion:moi.indiceRecu?'Parlez autour de la table. Le vote s’ouvre quand tout le monde a son indice.':'Écoute l’iPad, puis reçois ton indice.',choix:voteOuvert?(moi.choix?'Ton vote est scellé. Tu peux encore le changer.':'Choisis ta réponse, puis touche « Sceller mon vote ».'):moi.choix?'Réponse envoyée. On attend les autres.':moi.indiceRecu?(etat.boutons.some(b=>/^Je soupçonne/.test(b.texte))?'D’abord, dis qui tu crois menteur : touche « Actions ».':'Lis ton indice, discutez, puis touche « Voter ».'):jeu.acte>4?'Discutez, puis touche « Voter ».':'Reçois ton indice pour voter.',resultat:etat.boutons.some(b=>b.data.endsWith(':suite'))?'Regardez l’iPad, puis touche « Continuer ».':'On attend les autres.'}[jeu.phase]||'';
  $('presents').hidden=!accueil;if(accueil)$('presents').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
  $('bougies').hidden=!attend;if(attend){$('bougies').replaceChildren(...Array.from({length:jeu.total||0},(_,i)=>el('i','',i<jeu.recus?'allumee':'')));$('bougies').setAttribute('aria-label',jeu.recus+' sur '+jeu.total+' ont voté…');}
  $('tb-liste').replaceChildren(...etat.joueurs.map(p=>el('li',p)));
