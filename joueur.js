@@ -281,9 +281,11 @@ function touches(){
  const suite=jeu.phase==='resultat'&&!jeu.fin,liste=suite?etat.boutons.filter(b=>b.data.split(':')[3]==='suite'):!ouvert||moi.attente?[]:(menu?.liste||etat.boutons).filter(b=>{const t=b.data.split(':')[3];return !(t==='indice'&&moi.indiceRecu);});
  const cle=JSON.stringify([liste,aConfirmer,voteOuvert,moi.choix,!!menu,!!jeu.fin,voteLocal?.data,voteLocal?.etat,!!$('t-secret').dataset.fiche]);if($('boutons').dataset.cle===cle)return;$('boutons').dataset.cle=cle;
  const votes=[],autres=[],indices=[];
- const pouvoirs=[];
+ const pouvoirs=[],places=[];
  for(const b of liste){const t=b.data.split(':');if(t[3]==='vote'){votes.push(verrou(b));continue;}
   // Le pouvoir est visible sous « Voter », avec son effet en une ligne (lu dans la fiche).
+  // Donner sa place de chef : dans l’onglet Secret, en deux touches, sans rien dire au premier regard.
+  if(t[3]==='chef'){const n=el('button',null,'pouvoir'),txt=el('span','Action secrète'+(places.length?' '+(places.length+1):''));n.type='button';n.append(el('span','✦','etoile'),txt);n.onclick=()=>{if(n.dataset.pret){agir('bouton',{data:b.data});return;}n.dataset.pret='1';txt.textContent=b.texte+' ? Touche encore pour confirmer.';};places.push(n);continue;}
   if(t[3]==='power'){const f=/Pouvoir : (.+?) — (.+?) (Une utilisation[^\n]*)/.exec(moi.fiche||''),n=el('button',null,'pouvoir');n.type='button';n.append(el('span','✦','etoile'),el('span','Utiliser mon pouvoir'));n.onclick=()=>agir('bouton',{data:b.data});pouvoirs.push(n);continue;}const n=el('button',b.texte,t[3]==='indice'||t[3]==='suite'?'ambre':'');n.type='button';n.dataset.data=b.data;n.onclick=()=>agir('bouton',{data:b.data});if(t[3]==='indice'||t[3]==='suite')indices.push(n);else autres.push(n);}
  if(menu&&!liste.some(b=>b.data.endsWith(':chuno'))){const n=el('button','Retour');n.type='button';n.onclick=()=>{menu=null;avis('');delete $('boutons').dataset.cle;rendre();};autres.push(n);}
 
@@ -294,7 +296,7 @@ function touches(){
  if(!voteOuvert&&!suite)indices.push(...pouvoirs);
  if(ouvert&&moi.indiceRecu&&!voteOuvert&&!suite){const n=el('button',null,'entree-sally'),t=el('span','Écrire à Sally'),reste=QUESTIONS-echangesSally().length;n.type='button';n.onclick=ouvrirSally;
   t.append(el('small',reste>0?(reste===1?'1 message possible':reste+' messages possibles'):'Plus de message pour cette manche'));n.append(el('span','S','avatar'),t);n.firstChild.setAttribute('aria-hidden','true');indices.push(n);}
- $('vote').replaceChildren(...votes);$('boutons').replaceChildren(...autres);$('action-indice').replaceChildren(...indices);
+ $('place-chef').replaceChildren(...places);$('vote').replaceChildren(...votes);$('boutons').replaceChildren(...autres);$('action-indice').replaceChildren(...indices);
 }
 function rendre(){
  const inscrit=!!etat?.inscrit;
