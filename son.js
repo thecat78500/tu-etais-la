@@ -1,6 +1,6 @@
 // Sons du plateau d'origine (narratif-web.js) : même nappe, mêmes bruitages, même cœur qui accélère, même musique d'ouverture.
 const Son=(()=>{let ctx,bus,busEffets,musique,ouverture,volOuverture,bruitTimer,coeurTimer,debutDebat=0,phase='',nuit=0,vivant=false;
-const bruit={tampon:null},tampons={},muet=new URLSearchParams(location.search).has('muet');
+const finBruit={},bruit={tampon:null},tampons={},muet=new URLSearchParams(location.search).has('muet');
 const reglages={ambiance:!muet,effets:!muet,volAmbiance:25,volEffets:40};try{Object.assign(reglages,JSON.parse(localStorage.getItem('invites-son')||'{}'),muet?{ambiance:false,effets:false}:{});}catch{}
 const media=f=>ICI+'assets/audio/'+f;
 function contexte(){if(ctx)return ctx;ctx=new(window.AudioContext||window.webkitAudioContext)();bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination);busEffets=ctx.createGain();busEffets.connect(ctx.destination);const etat={ctx,bus};
@@ -66,10 +66,12 @@ function tamponBruit(){
  let baisse=false;
  function niveaux(){if(!ctx)return;const v=reglages.ambiance?reglages.volAmbiance/100*(baisse?.06:.3):0,t=ctx.currentTime;busEffets.gain.setTargetAtTime(reglages.effets?reglages.volEffets/100:0,t,.15);
   if(musique){musique.volume=v;if(v&&vivant)musique.play().catch(()=>{});else musique.pause();}bus.gain.setTargetAtTime(musique&&!musique.paused?0:v,t,.3);}
- async function jouer(id){if(!ctx||!reglages.effets)return;if(!tampons[id])try{tampons[id]=await ctx.decodeAudioData(await(await fetch(media('effets/'+id+'.wav'))).arrayBuffer());}catch{return;}
-  const s=ctx.createBufferSource();s.buffer=tampons[id];s.connect(busEffets);s.start();}
+ async function jouer(id,auHasard){if(!ctx||!reglages.effets)return;if(!tampons[id])try{tampons[id]=await ctx.decodeAudioData(await(await fetch(media('effets/'+id+'.wav'))).arrayBuffer());}catch{return;}
+  const s=ctx.createBufferSource();s.buffer=tampons[id];finBruit[id]=ctx.currentTime+s.buffer.duration;
+  // Un bruit au hasard vient d'un côté de la pièce, comme dans le jeu d'origine.
+  if(auHasard&&ctx.createStereoPanner){const cote=ctx.createStereoPanner();cote.pan.value=Math.random()*1.6-.8;s.connect(cote).connect(busEffets);}else s.connect(busEffets);s.start();}
  function hasard(){clearTimeout(bruitTimer);if(!vivant)return;const [a,b]=nuit<3?[14000,32000]:nuit<5?[10000,25000]:[7000,18000];
-  bruitTimer=setTimeout(()=>{if(!baisse&&!document.hidden){const l=['craquement','vent','pas-dans-lescalier','horloge','murmure',...(nuit>3?['cri-lointain','coups']:[])];jouer(l[Math.floor(Math.random()*l.length)]);}hasard();},a+Math.random()*(b-a));}
+  bruitTimer=setTimeout(()=>{if(ctx&&reglages.effets&&!baisse&&!document.hidden){const t=ctx.currentTime,l=['craquement','vent','pas-dans-lescalier','horloge','porte','murmure',...(nuit>3?['cri-lointain','coups']:[])].filter(x=>!(finBruit[x]>t)),x=l[Math.floor(Math.random()*l.length)];if(x==='porte'){grincement(t,230,150,1.6,.13);coup(t+1.5,70,.3);}else jouer(x,true);}hasard();},a+Math.random()*(b-a));}
  function battre(){clearTimeout(coeurTimer);if(!['lumiere','vote','finale'].includes(phase))return;const f=Math.min(1,(Date.now()-debutDebat)/180000);
   if(ctx&&reglages.effets&&!baisse&&!document.hidden){const t=ctx.currentTime,n=.1+.3*f;coup(t,56,n,.15);coup(t,33,n*.8,.3);coup(t+.26,47,n*.7,.18);}coeurTimer=setTimeout(battre,1000-500*f);}
  return {reglages,jouer,
