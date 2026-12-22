@@ -1,12 +1,12 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#131116"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="joueur.webmanifest?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : téléphone</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="joueur.css?v=inv-215abdd1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="joueur.css?v=inv-f3b8fe1b">
 <style>
 /* Tout le design vient du téléphone d'origine. Ici, seulement ce que ce jeu a en plus. */
 body.jeu main{padding-bottom:var(--bas-actions)}
 #fil:empty{display:none}#actions{margin-top:auto}
 body.vote-ouvert #actions{margin-top:6px}
 .cibles{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px}.cibles button{min-height:50px;padding:6px 8px;overflow-wrap:anywhere}
-.cibles [aria-pressed=true]{border-color:rgba(255,232,190,.75);background:var(--reflet),rgba(205,148,76,.5)}
+.cibles .vide:disabled{opacity:1}.cibles [aria-pressed=true]{border-color:rgba(255,232,190,.75);background:var(--reflet),rgba(205,148,76,.5)}
 #vote::before{content:none}#vote:has(button:nth-of-type(4)),#vote:has(button:nth-of-type(6)){grid-template-columns:1fr!important}
 #vote>.ambre{margin-top:4px}
 #coffre{min-height:300px}#compris:empty{display:none}#compris button{width:100%}
@@ -35,7 +35,7 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 #sally [hidden]{display:none}#sally .qui{grid-column:2}#sally .reduire{grid-column:3}#sally h2{overflow-wrap:anywhere}#sally-fil li{overflow-wrap:anywhere}
 #chat-retour{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}#chat-retour::before{content:"";width:10px;height:10px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateX(2px) rotate(45deg)}
 @media(max-height:700px){.cibles{gap:6px}.cibles button{min-height:46px}}
-</style><!-- joueur.js?v=inv-215abdd1 --></head><body>
+</style><!-- joueur.js?v=inv-f3b8fe1b --></head><body>
 <div id="decor" aria-hidden="true"></div>
 <main>
 <header>
@@ -71,7 +71,7 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 </nav>
 <dialog class="plein" id="appel" aria-labelledby="appel-titre"><div id="visage" aria-hidden="true">?</div><h1 id="appel-titre" tabindex="-1" autofocus>Numéro inconnu</h1><p id="appel-etat" role="status"></p><p id="chrono" aria-hidden="true"></p><div id="paroles"></div><div id="appel-touches"></div></dialog>
 <dialog class="plein" id="lampe-ecran" aria-labelledby="lampe-titre">
-  <h1 id="lampe-titre" tabindex="-1" autofocus>Cherche ton message</h1>
+  <h1 id="lampe-titre" tabindex="-1" autofocus>Ce que tu as appris</h1>
   <p id="lampe-etat" role="status"></p>
   <div id="lampe"><div class="halo"></div><div id="ombre" aria-hidden="true"><svg viewBox="0 0 84 118"><path d="M42 6c12 0 19 10 19 22 0 9-4 16-9 20 16 5 24 22 27 70H5c3-48 11-65 27-70-5-4-9-11-9-20C23 16 30 6 42 6z"/></svg></div><div id="encre"></div><p class="guide etiquette">Glisse ton doigt ici</p></div>
   <button type="button" id="plein" aria-pressed="false">Allumer toute la pièce</button>
@@ -85,7 +85,7 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 <dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau"><div class="tete"><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div><label class="ligne"><input type="checkbox" id="sons" checked>Sonnerie et vibration</label><p class="aide" id="alertes-etat" role="status"></p><button type="button" id="alertes" hidden>Activer les alertes</button><button type="button" id="changer-partie">Changer de partie</button><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
 <dialog class="tiroir" id="tablee" aria-labelledby="tb-titre"><div class="panneau"><div class="tete"><h2 id="tb-titre" tabindex="-1" autofocus>La tablée</h2></div><ul id="tb-liste"></ul><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-215abdd1"></script><script src="navigation.js?v=inv-215abdd1"></script><script>
+<script src="commun.js?v=inv-f3b8fe1b"></script><script src="navigation.js?v=inv-f3b8fe1b"></script><script>
 const TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 const q=new URLSearchParams(location.search),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
 // Téléphone d'un robot, ouvert par la page des robots : son propre jeton, sans son.
@@ -182,7 +182,7 @@ function montrer(v){const k=JSON.stringify(v);if(k===vu)return;const avant=etat&
  if(m.role){secret=fiche(m);compris();const nuitsVues=[...new Set([...Array(Math.max(0,v.nuit-(v.phase==='noir'?1:0)))].map((_,i)=>i+1))].reverse();$('journal-vide').hidden=nuitsVues.length>0;$('journal').replaceChildren(...nuitsVues.map(n=>carte(m,n,nuits[n])));}
  ecran(v,m);rendreChat();suivreAlertes();}
 function lieu(v,m,sombre){const li=el('li',null,'lieu'+(sombre?' sombre':'')),i=el('img'),b=el('span',null,'bas'),c=el('span',null,'crans');i.alt='';i.src=decor(m.cave?{phase:'verdict',cave:[1]}:v.nuit?{...v,phase:'lumiere',cave:[]}:v);li.append(i,el('span',v.nuit?nuits[v.nuit]:'Le dîner','haut'));
- if(v.nuit){c.style.position='static';c.append(...Array.from({length:v.max},(_,k)=>el('i',null,k<v.crans?'tient':'')));b.append(el('b',v.crans?'Le verrou tient':'Le verrou a cédé'),c);b.setAttribute('aria-label',v.crans+' crans sur '+v.max);li.append(b);}return li;}
+ if(v.nuit){c.style.position='static';c.append(...Array.from({length:v.max},(_,k)=>el('i',null,k<v.crans?'tient':'')));b.append(el('b',v.crans?v.crans+(v.crans>1?' sceaux tiennent':' sceau tient'):'Tous les sceaux ont cédé'),c);b.setAttribute('aria-label',v.crans+' sceaux sur '+v.max);li.append(b);}return li;}
 function ecran(v,m){let sur=v.nuit?'Nuit '+v.nuit+' sur 5':'Les Invités',titre='',texte='',fil=[],actions=[],liste=false,attente=false;
  if(v.pause){titre='La partie est en pause.';texte='Garde ton secret. On reprend bientôt.';fil=[lieu(v,m,true)];}
  else if(suspens){sur='';titre='Regarde l’iPad.';attente=false;const li=lieu({...v,phase:'lumiere'},{},true);li.querySelector('.bas')?.remove();fil=[li];}
@@ -194,17 +194,18 @@ function ecran(v,m){let sur=v.nuit?'Nuit '+v.nuit+' sur 5':'Les Invités',titre=
   else if(['pacte','cave'].includes(g.type)){titre='Tu es à la cave.';fil=[lieu(v,m,true)];
    if(appelNuit===v.nuit&&!$('appel').open){texte='Quelqu’un attend ta réponse.';const li=el('li',null,'manque');li.append(el('p','Appel manqué','manque-titre'),el('button','Écouter le répondeur','bouton ambre repondeur',()=>{$('appel').showModal();decrocher(v,g);}));fil.push(li);}
    else{texte='Ton téléphone sonne.';sonner(v,g);}}
-  else{titre=g.question;texte=g.sans?'Ce choix n’a pas d’effet. Il évite que les autres devinent ton rôle.':g.type==='chef'?'Le verrou a encore '+v.crans+(v.crans>1?' crans':' cran')+'. Quand il n’en reste plus, la porte s’ouvre.':g.cibles?'Touche '+(g.nombre>1?'deux prénoms':'un prénom')+', puis « Valider ».':'';if(v.nuit===1)texte=m.texte+' '+texte;
-   if(g.choix)actions=g.choix.map(([id,t])=>el('button',t,'',()=>envoyer({action:'geste',choix:id})));
+  else{titre='Que fais-tu cette nuit ?';texte=g.question+' '+(g.sans?'Ce choix n’a pas d’effet. Il évite que les autres devinent ton rôle.':g.type==='chef'?(v.crans>1?'Il en reste '+v.crans+'.':'C’est le dernier : s’il casse, la porte s’ouvre.')+' Les cases vides cachent ton rôle.'+(g.choix.length>2?' Si tu donnes ta place de chef, tu casses aussi un sceau.':''):g.cibles?'Touche '+(g.nombre>1?'deux prénoms':'un prénom')+', puis « Valider ».':'');if(v.nuit===1)texte=m.texte+' '+texte;
+   // Même forme que les autres écrans : des cases, puis « Valider ». Un voisin ne doit pas reconnaître le chef.
+   if(g.choix){liste=true;const d=choix(g.choix.map(([id,t])=>({id,prenom:t})),x=>touches[0]===x.id,x=>{touches=touches[0]===x.id?[]:[x.id];ecran(v,m);}),ok=el('button','Valider','ambre',()=>envoyer({action:'geste',choix:touches[0]})),vides=v.joueurs.length-1-g.choix.length;for(let i=0;i<vides;i++){const b=el('button');b.disabled=true;b.className='vide';b.setAttribute('aria-hidden','true');d.append(b);}ok.disabled=!touches.length;actions=[d,ok];}
    else{liste=true;const d=choix(g.cibles,x=>touches.includes(x.id),x=>{touches=touches.includes(x.id)?touches.filter(i=>i!==x.id):g.nombre===1?[x.id]:touches.length<g.nombre?[...touches,x.id]:touches;ecran(v,m);});
     if(g.nombre>1)[...d.children].forEach((b,i)=>{const n=touches.indexOf(g.cibles[i].id);if(n>=0)b.textContent=(n+1)+'. '+b.textContent;});
     const ok=el('button','Valider','ambre',()=>envoyer({action:'geste',cibles:touches}));ok.disabled=touches.length!==g.nombre;actions=[d,ok];if(g.passer)actions.push(el('button','Pas cette nuit','',()=>envoyer({action:'geste',cibles:[]})));}}}
- else if(v.phase==='lumiere'){titre='La lumière revient.';texte='Lis, pose ton téléphone, puis parle aux autres. Tu peux mentir.';fil=[lieu(v,m),carte(m,v.nuit,'Pour toi, et personne d’autre',true)];actions=[entreeChat(v)];}
+ else if(v.phase==='lumiere'){titre='La lumière revient.';texte='Prends la lampe et lis ce que tu as appris. Puis parle aux autres. Tu peux mentir.';fil=[lieu(v,m),carte(m,v.nuit,'Ce que tu as appris cette nuit',true)];actions=[entreeChat(v)];}
  else if(['vote','finale'].includes(v.phase)){liste=true;sur='Vote secret';titre=v.phase==='vote'?'Qui descend à la cave ?':'Qui est le chef des Ombres ?';texte=(v.vote.choix?'✓ Ton vote est scellé. Touche un autre nom pour le changer.':'Touche une personne, puis scelle ton vote.')+(v.vote.exclus.length?' '+v.vote.exclus.join(' et ')+' en sort'+(v.vote.exclus.length>1?'ent':'')+' : pas deux fois de suite.':'');actions=[choix(v.vote.cibles,x=>x.id===(aConfirmer||v.vote.choix),x=>{aConfirmer=x.id===v.vote.choix?'':x.id;ecran(v,m);})];
   if(aConfirmer){const d=el('div',null,'sceau'),s=el('button','Sceller mon vote','ambre',async()=>{s.disabled=true;const c=aConfirmer;aConfirmer='';if(await envoyer({action:'vote',cible:c}))vibrer(35);else{aConfirmer=c;ecran(etat,etat.moi);}});d.append(el('button','Annuler','',()=>{aConfirmer='';ecran(v,m);}),s);actions.push(d);}}
  else if(v.phase==='verdict'){const li=el('li',null,'verdict');li.append(el('p','Le vote est fait','ta-reponse'),el('p',m.cave?'Tu descends à la cave.':'La nuit va tomber.','issue'));titre=m.cave?'Garde ton téléphone.':'Regarde l’iPad.';fil=[lieu(v,m,!m.cave),li];}
  else if(v.fin?.fin==='arret'){sur='Fin de la nuit';titre='La partie s’arrête ici.';texte='Les rôles restent secrets.';fil=[lieu(v,m,true)];}
- else if(v.phase==='fin'){sur=v.fin.gagnant==='veilleurs'?'Les Veilleurs gagnent':'Les Ombres gagnent';titre=v.fin.gagne?'Tu as gagné.':'Tu as perdu.';texte='L’iPad montre les rôles de tout le monde.';const li=el('li',null,'verdict');li.append(el('p','Tu étais','ta-reponse'),el('p',m.role,'issue'),el('p',m.ombre?'Avec les Ombres':'Avec les Veilleurs'));fil=[lieu(v,m,!v.fin.gagne),li];if(v.chat?.fils.some(f=>f.messages.length)||v.chat?.pris){const p=v.chat.fils.flatMap(f=>f.messages.filter(x=>x.piege)).length,b=entreeChat(v);if(p){b.querySelector('small').textContent=p+(p>1?' messages étaient piégés':' message était piégé');b.classList.add('piegee');}actions=[b];}}
+ else if(v.phase==='fin'){sur=v.fin.gagnant==='veilleurs'?'Les Veilleurs gagnent':'Les Ombres gagnent';titre=v.fin.gagne?'Tu as gagné.':'Tu as perdu.';texte='L’iPad montre les rôles de tout le monde.';const li=el('li',null,'verdict'),role=v.fin.roles.find(x=>x.prenom===m.prenom).role;li.append(el('p','Tu étais','ta-reponse'),el('p',role+(m.prenom===v.fin.chef?', chef':''),'issue'),el('p',m.ombre?'Avec les Ombres':'Avec les Veilleurs'));if(role==='Le Somnambule')li.append(el('p','Ton pouvoir était déréglé depuis le début. Tu ne pouvais pas le savoir.'));fil=[lieu(v,m,!v.fin.gagne),li];if(v.chat?.fils.some(f=>f.messages.length)||v.chat?.pris){const p=v.chat.fils.flatMap(f=>f.messages.filter(x=>x.piege)).length,b=entreeChat(v);if(p){b.querySelector('small').textContent=p+(p>1?' messages étaient piégés':' message était piégé');b.classList.add('piegee');}actions=[b];}}
  $('acte').textContent=sur;$('titre').textContent=titre.replace(/ ([?!:])/g,'\u00a0$1');$('consigne').textContent=texte.replace(/ ([?!:»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');$('fil').replaceChildren(...fil);$('vote').replaceChildren(...actions);document.body.classList.toggle('vote-ouvert',liste);
  const b=$('bougies');b.hidden=!attente;if(attente){b.setAttribute('aria-label',v.recus+' sur '+v.joueurs.length+' ont fini');b.replaceChildren(...v.joueurs.map((_,i)=>el('i',null,i<v.recus?'allumee':'')));}}
 function choix(l,actif,clic){const d=el('div',null,'cibles');for(const x of l){const b=el('button',x.prenom,'',()=>clic(x));b.setAttribute('aria-pressed',actif(x));d.append(b);}return d;}
