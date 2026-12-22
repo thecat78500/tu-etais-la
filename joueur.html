@@ -1,12 +1,12 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#131116"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="joueur.webmanifest?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : téléphone</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="joueur.css?v=inv-66d7e736">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="joueur.css?v=inv-b1793631">
 <style>
 /* Tout le design vient du téléphone d'origine. Ici, seulement ce que ce jeu a en plus. */
 body.jeu main{padding-bottom:var(--bas-actions)}
 #fil:empty{display:none}#actions{margin-top:auto}
 body.vote-ouvert #actions{margin-top:6px}
 .cibles{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px}.cibles button{min-height:50px;padding:6px 8px;overflow-wrap:anywhere}
-.cibles .vide:disabled{opacity:1}#consigne strong{display:block;margin:12px 0 2px;font-size:18px;line-height:1.3;color:#f1cfa0}#consigne strong:first-child{margin-top:4px}.cibles [aria-pressed=true]{border-color:rgba(255,232,190,.75);background:var(--reflet),rgba(205,148,76,.5)}
+.camera{list-style:none;border-radius:14px;overflow:hidden;background:#000}.camera video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.camera div{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;font-size:20px;color:#f1cfa0}.cibles .vide:disabled{opacity:1}#consigne strong{display:block;margin:12px 0 2px;font-size:18px;line-height:1.3;color:#f1cfa0}#consigne strong:first-child{margin-top:4px}.cibles [aria-pressed=true]{border-color:rgba(255,232,190,.75);background:var(--reflet),rgba(205,148,76,.5)}
 #vote::before{content:none}#vote:has(button:nth-of-type(4)),#vote:has(button:nth-of-type(6)){grid-template-columns:1fr!important}
 #vote>.ambre{margin-top:4px}
 #coffre{min-height:300px}#compris:empty{display:none}#compris button{width:100%}
@@ -35,7 +35,7 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 #sally [hidden]{display:none}#sally .qui{grid-column:2}#sally .reduire{grid-column:3}#sally h2{overflow-wrap:anywhere}#sally-fil li{overflow-wrap:anywhere}
 #chat-retour{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}#chat-retour::before{content:"";width:10px;height:10px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateX(2px) rotate(45deg)}
 @media(max-height:700px){.cibles{gap:6px}.cibles button{min-height:46px}}
-</style><!-- joueur.js?v=inv-66d7e736 --></head><body>
+</style><!-- joueur.js?v=inv-b1793631 --></head><body>
 <div id="decor" aria-hidden="true"></div>
 <main>
 <header>
@@ -85,7 +85,7 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 <dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau"><div class="tete"><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div><label class="ligne"><input type="checkbox" id="sons" checked>Sonnerie et vibration</label><p class="aide" id="alertes-etat" role="status"></p><button type="button" id="alertes" hidden>Activer les alertes</button><button type="button" id="changer-partie">Changer de partie</button><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
 <dialog class="tiroir" id="tablee" aria-labelledby="tb-titre"><div class="panneau"><div class="tete"><h2 id="tb-titre" tabindex="-1" autofocus>La tablée</h2></div><ul id="tb-liste"></ul><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-66d7e736"></script><script src="navigation.js?v=inv-66d7e736"></script><script>
+<script src="commun.js?v=inv-b1793631"></script><script src="navigation.js?v=inv-b1793631"></script><script>
 const TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 const q=new URLSearchParams(location.search),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
 // Téléphone d'un robot, ouvert par la page des robots : son propre jeton, sans son.
@@ -95,7 +95,7 @@ let partie=(q.get('partie')||!PRETE&&localStorage.getItem('invites-partie')||'')
 const envoyer=async corps=>{try{montrer(await api({partie,jeton,...corps}));return true;}catch(e){erreur(e);return false;}};
 if(ROBOT)$('sons').checked=false;
 const vibrer=m=>{if($('sons').checked)navigator.vibrate?.(m);};
-document.querySelector('#regles-feuille ol').append(...REGLES.map(t=>el('li',t)));
+
 $('ouvrir-regles').onclick=()=>$('regles-feuille').showModal();$('ouvrir-reglages').onclick=()=>$('reglages').showModal();$('ouvrir-table').onclick=()=>$('tablee').showModal();
 // Les prénoms de la liste ont un message vocal enregistré ; « Autre » laisse écrire le sien.
 $('prenom').onchange=()=>{const a=$('prenom').value==='autre';$('autre').hidden=!a;$('autre-prenom').required=a;if(a)$('autre-prenom').focus();};
@@ -172,10 +172,10 @@ $('sally-form').onsubmit=async e=>{e.preventDefault();const texte=$('sally-mot')
  if(await envoyer({action:'message',texte,a:x}))$('sally-mot').value='';b.disabled=false;};
 const SUSPENS={lumiere:8500,verdict:2500,finale:15000,fin:8500};let suspens=0,finSuspens=0;
 function montrer(v){const k=JSON.stringify(v);if(k===vu)return;const avant=etat&&cleEtape===v.phase+v.nuit?nouveaux(etat):Infinity;vu=k;etat=v;if(v.phase==='lumiere'&&!suspens&&nouveaux(v)>avant)vibrer([25,60,25]);const B=document.body,m=v.moi;
- $('entree').hidden=v.inscrit;$('jeu').hidden=!v.inscrit;barre.hidden=!m?.role||v.conte;B.classList.toggle('jeu',v.inscrit);if(!v.inscrit){B.dataset.moment='entree';return;}
+ $('entree').hidden=v.inscrit;$('jeu').hidden=!v.inscrit;barre.hidden=!m?.role||v.conte;regles(document.querySelector('#regles-feuille ol'),v);B.classList.toggle('jeu',v.inscrit);if(!v.inscrit){B.dataset.moment='entree';return;}
  const etape=v.phase+v.nuit,neuf=etape!==cleEtape;if(v.pause){raccrocher();appelNuit=0;}
  if(neuf){clearTimeout(finSuspens);aConfirmer='';for(const d of ['lampe-ecran','sally'])if($(d).open)$(d).close();if(v.phase==='accueil')appelNuit=0;const s=cleEtape&&v.fin?.fin!=='arret'&&SUSPENS[v.phase];suspens=s||0;if(s)finSuspens=setTimeout(()=>{suspens=0;vu='';montrer(etat);},s);cleEtape=etape;touches=[];montrerOnglet(0);if(v.phase==='roles'){roleVu=false;$('t-secret').classList.add('nouveau');}if(v.phase==='lumiere')vibrer(30);if(v.phase!=='noir')raccrocher();}
- B.dataset.moment={accueil:'accueil',lumiere:'discussion',verdict:'resultat',fin:'fin'}[v.phase]||'choix';B.dataset.nav='avant';
+ B.dataset.moment={accueil:'accueil',recherche:'discussion',lumiere:'discussion',verdict:'resultat',fin:'fin'}[v.phase]||'choix';B.dataset.nav='avant';
  if(!suspens)B.style.setProperty('--porte','url("'+decor(v.phase==='verdict'&&!m.cave||v.phase==='noir'&&m.cave?{phase:m.cave?'verdict':'vote',cave:[1]}:{...v,cave:[1]})+'")');
  $('qui').textContent=m.prenom+' · '+v.id;$('pas').hidden=!v.nuit||onglet>0;$('pas').replaceChildren(...Array.from({length:5},(_,i)=>el('li',null,i<v.nuit?'fait':'')));
  $('tb-liste').replaceChildren(...v.joueurs.filter(x=>x.present).map(x=>el('li',x.prenom)));
@@ -187,7 +187,9 @@ function ecran(v,m){let question='',aide='',sur=v.nuit?'Nuit '+v.nuit+' sur 5':'
  if(v.pause){titre='La partie est en pause.';texte='Garde ton secret. On reprend bientôt.';fil=[lieu(v,m,true)];}
  else if(suspens){sur='';titre='Regarde l’iPad.';attente=false;const li=lieu({...v,phase:'lumiere'},{},true);li.querySelector('.bas')?.remove();fil=[li];}
  else if(v.phase==='accueil'){titre='Ta place est prise.';texte='Le dîner va commencer.';fil=[lieu(v,m)];if(peutAlerter&&!alertes&&Notification.permission!=='denied')actions=[el('button','Activer les alertes','ambre',activerAlertes)];}
- else if(v.conte){sur='Les Invités';titre='Regarde l’iPad.';texte='L’histoire commence.';fil=[lieu(v,m,true)];}
+ else if(v.conte){sur='Les Invités';titre='Regarde l’iPad.';texte=v.phase==='roles'?'Vous fouillez la maison.':'L’histoire commence.';fil=[lieu(v,m,true)];}
+ else if(v.phase==='recherche'){sur='La recherche';titre='Où est passée Sally ?';texte='Regarde ta vidéo. Dis aux autres la pièce et l’heure. Tu peux mentir.';fil=[camera(m.video),message(m.sms)];}
+ else if(v.phase==='fouille'){liste=true;sur='Vote secret';titre='Quelle pièce fouiller ?';texte=v.vote.choix?'✓ Ton vote est scellé. Touche une autre pièce pour le changer.':'Touche une pièce, puis scelle ton vote.';actions=[choix(v.vote.cibles,x=>x.id===(aConfirmer||v.vote.choix),x=>{aConfirmer=x.id===v.vote.choix?'':x.id;ecran(v,m);}),...sceller(v,m)];}
  else if(v.phase==='roles'){if(m.lu){titre='Ne dis rien.';texte='Les autres lisent encore leur rôle.';attente=true;fil=[lieu(v,m,true)];}else{titre='Quelqu’un t’a peut-être déjà parlé.';texte='Découvre ton rôle. Cache bien ton écran.';fil=[lieu(v,m)];actions=[el('button','Voir mon rôle','ambre',()=>montrerOnglet(1))];}}
  else if(v.phase==='noir'){const g=v.geste;sur=nuits[v.nuit]+' · en silence';
   if(!g){titre='C’est fait.';texte='Attends que la lumière revienne.';attente=true;fil=[lieu(v,m,true)];raccrocher();}
@@ -201,13 +203,17 @@ function ecran(v,m){let question='',aide='',sur=v.nuit?'Nuit '+v.nuit+' sur 5':'
     if(g.nombre>1)[...d.children].forEach((b,i)=>{const n=touches.indexOf(g.cibles[i].id);if(n>=0)b.textContent=(n+1)+'. '+b.textContent;});
     const ok=el('button','Valider','ambre',()=>envoyer({action:'geste',cibles:touches}));ok.disabled=touches.length!==g.nombre;actions=[d,ok];if(g.passer)actions.push(el('button','Pas cette nuit','',()=>envoyer({action:'geste',cibles:[]})));}}}
  else if(v.phase==='lumiere'){titre='La lumière revient.';texte='Prends la lampe et lis ce que tu as appris. Puis parle aux autres. Tu peux mentir.';fil=[lieu(v,m),carte(m,v.nuit,'Ce que tu as appris cette nuit',true)];actions=[entreeChat(v)];}
- else if(['vote','finale'].includes(v.phase)){liste=true;sur='Vote secret';titre=v.phase==='vote'?'Qui descend à la cave ?':'Qui est le chef des Ombres ?';texte=(v.vote.choix?'✓ Ton vote est scellé. Touche un autre nom pour le changer.':'Touche une personne, puis scelle ton vote.')+(v.vote.exclus.length?' '+v.vote.exclus.join(' et ')+' en sort'+(v.vote.exclus.length>1?'ent':'')+' : pas deux fois de suite.':'');actions=[choix(v.vote.cibles,x=>x.id===(aConfirmer||v.vote.choix),x=>{aConfirmer=x.id===v.vote.choix?'':x.id;ecran(v,m);})];
-  if(aConfirmer){const d=el('div',null,'sceau'),s=el('button','Sceller mon vote','ambre',async()=>{s.disabled=true;const c=aConfirmer;aConfirmer='';if(await envoyer({action:'vote',cible:c}))vibrer(35);else{aConfirmer=c;ecran(etat,etat.moi);}});d.append(el('button','Annuler','',()=>{aConfirmer='';ecran(v,m);}),s);actions.push(d);}}
+ else if(['vote','finale'].includes(v.phase)){liste=true;sur='Vote secret';titre=v.phase==='vote'?'Qui descend à la cave ?':'Qui est le chef des Ombres ?';texte=(v.vote.choix?'✓ Ton vote est scellé. Touche un autre nom pour le changer.':'Touche une personne, puis scelle ton vote.')+(v.vote.exclus.length?' '+v.vote.exclus.join(' et ')+' en sort'+(v.vote.exclus.length>1?'ent':'')+' : pas deux fois de suite.':'');actions=[choix(v.vote.cibles,x=>x.id===(aConfirmer||v.vote.choix),x=>{aConfirmer=x.id===v.vote.choix?'':x.id;ecran(v,m);})];actions.push(...sceller(v,m));}
  else if(v.phase==='verdict'){const li=el('li',null,'verdict');li.append(el('p','Le vote est fait','ta-reponse'),el('p',m.cave?'Tu descends à la cave.':'La nuit va tomber.','issue'));titre=m.cave?'Garde ton téléphone.':'Regarde l’iPad.';fil=[lieu(v,m,!m.cave),li];}
  else if(v.fin?.fin==='arret'){sur='Fin de la nuit';titre='La partie s’arrête ici.';texte='Les rôles restent secrets.';fil=[lieu(v,m,true)];}
  else if(v.phase==='fin'){sur=v.fin.gagnant==='veilleurs'?'Les Veilleurs gagnent':'Les Ombres gagnent';titre=v.fin.gagne?'Tu as gagné.':'Tu as perdu.';texte='L’iPad montre les rôles de tout le monde.';const li=el('li',null,'verdict'),role=v.fin.roles.find(x=>x.prenom===m.prenom).role;li.append(el('p','Tu étais','ta-reponse'),el('p',role+(m.prenom===v.fin.chef?', chef':''),'issue'),el('p',m.ombre?'Avec les Ombres':'Avec les Veilleurs'));if(role==='Le Somnambule')li.append(el('p','Ton pouvoir était déréglé depuis le début. Tu ne pouvais pas le savoir.'));fil=[lieu(v,m,!v.fin.gagne),li];if(v.chat?.fils.some(f=>f.messages.length)||v.chat?.pris){const p=v.chat.fils.flatMap(f=>f.messages.filter(x=>x.piege)).length,b=entreeChat(v);if(p){b.querySelector('small').textContent=p+(p>1?' messages étaient piégés':' message était piégé');b.classList.add('piegee');}actions=[b];}}
  $('acte').textContent=sur;$('titre').textContent=titre.replace(/ ([?!:])/g,'\u00a0$1');const net=t=>t.replace(/ ([?!:»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');$('consigne').replaceChildren(net(texte),...question?[el('strong',net(question)),net(aide)]:[]);$('fil').replaceChildren(...fil);$('vote').replaceChildren(...actions);document.body.classList.toggle('vote-ouvert',liste);
  const b=$('bougies');b.hidden=!attente;if(attente){b.setAttribute('aria-label',v.recus+' sur '+v.joueurs.length+' ont fini');b.replaceChildren(...v.joueurs.map((_,i)=>el('i',null,i<v.recus?'allumee':'')));}}
+function sceller(v,m){if(!aConfirmer)return [];const d=el('div',null,'sceau'),s=el('button','Sceller mon vote','ambre',async()=>{s.disabled=true;const c=aConfirmer;aConfirmer='';if(await envoyer({action:'vote',cible:c}))vibrer(35);else{aConfirmer=c;ecran(etat,etat.moi);}});d.append(el('button','Annuler','',()=>{aConfirmer='';ecran(v,m);}),s);return [d];}
+// La vidéo de surveillance : le nom de la pièce et l'heure, rien d'autre. La même balise reste en place pour ne pas repartir de zéro.
+let camLi=null;function camera(x){if(camLi?.dataset.f!==x.fichier){camLi=el('li',null,'camera');camLi.dataset.f=x.fichier;const f=el('video'),b=el('div');f.muted=f.loop=f.autoplay=f.playsInline=true;f.setAttribute('aria-label','Vidéo de surveillance');f.src=ICI+'assets/cameras/'+x.fichier+'.mp4';f.onclick=()=>f.play().catch(()=>{});b.append(el('strong',x.piece),el('span',x.heure));camLi.append(b,f);}setTimeout(()=>camLi.lastChild.play().catch(()=>{}));return camLi;}
+// Tout le monde a reçu un message : de loin, rien ne distingue celui d'une Ombre.
+function message(t){const li=el('li',null,'scelle'),b=el('button','Maintiens pour lire','lire');li.append(el('p','Sally t’a écrit','manque-titre'),b);maintenir(b,v=>{b.classList.toggle('tenu',v);b.textContent=v?'Lâche pour cacher':'Maintiens pour lire';loupe(b,v?'« '+t+' »':'');});return li;}
 function choix(l,actif,clic){const d=el('div',null,'cibles');for(const x of l){const b=el('button',x.prenom,'',()=>clic(x));b.setAttribute('aria-pressed',actif(x));d.append(b);}return d;}
 /* L'appel à la cave, dans l'écran d'appel d'origine. */
 function touche(texte,vert,clic){const b=el('button',null,'touche '+(vert?'ok':'rouge'),clic),i=el('i');i.innerHTML=TEL;b.append(i,el('span',texte));return b;}
