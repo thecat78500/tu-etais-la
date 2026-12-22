@@ -647,3 +647,9 @@ body[data-phase=choix] #options.courtes::before{grid-column:1/-1}
 body[data-phase=choix] #titre{font-size:clamp(30px,3.3vw,42px);line-height:1.08}
 body[data-phase=choix] #options.serrees{gap:6px;margin-top:14px}
 body[data-phase=choix] #options.serrees p{padding:5px 0 5px 4px;font-size:clamp(18px,1.75vw,22px)}
+/* L'histoire à l'ouverture d'une manche (22 déc.) */
+#manche-dialog.ouverture p.recit{max-width:38ch;font:400 clamp(20px,2.3vw,26px)/1.4 var(--texte,Georgia,serif);letter-spacing:0;color:var(--papier);text-wrap:balance}
+#manche-dialog.ouverture:has(.recit){gap:18px;justify-content:safe center}
+#manche-dialog.ouverture:has(.recit) h2{max-width:24ch;font-size:clamp(34px,4.8vw,58px)}
+#manche-dialog.ouverture:has(.recit) :is(p.recit,p.annonce){max-width:54ch}
+#manche-dialog.ouverture:has(.recit) button{margin-top:8px}
