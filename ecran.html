@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131116"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : iPad</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-6434be5c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-465eb27c">
 <style>
 /* Tout le design vient du plateau d'origine. Ici, seulement ce que ce jeu a en plus. */
 button.appui{filter:brightness(1.5);box-shadow:0 0 0 2px rgba(255,232,190,.75)!important}
@@ -71,7 +71,7 @@ body[data-moment=accueil] #plateau-narratif .scene h2{font-size:clamp(32px,4vw,4
 <dialog id="restaurer-dialog" class="dossier-dialog" aria-labelledby="rst"><header><h2 id="rst">Restaurer une partie</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p id="restaurer-aide"></p><div id="restaurer-liste"></div></dialog>
 <dialog id="connexion-dialog" class="dossier-dialog" aria-labelledby="cnx"><header><h2 id="cnx">Connexion</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p>Pour créer une partie, entre ton identifiant et ton mot de passe. Cet iPad s’en souviendra.</p><form method="post"><label>Identifiant<input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><p id="connexion-note" role="alert"></p><button type="submit">Se connecter</button></form></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-6434be5c"></script><script src="son.js?v=inv-6434be5c"></script><script src="vendor/qrcode.js"></script><script>
+<script src="commun.js?v=inv-465eb27c"></script><script src="son.js?v=inv-465eb27c"></script><script src="vendor/qrcode.js"></script><script>
 let acces=JSON.parse(sessionStorage.getItem('invites')||'null'),vu='',phase=null,scenes=0;
 const h=new URLSearchParams(location.hash.slice(1));if(h.get('cle'))acces={partie:h.get('partie'),cle:h.get('cle')};
 if(acces)noterPartie(acces);
@@ -147,12 +147,15 @@ async function mettreEnScene(v,direct){const moi=++scenes,reste=v.crans+(v.crans
  else if(v.phase==='recherche'){Son.ouvrir(false);$('manche-dialog')?.remove();}
  else if(v.phase==='roles')ouverture({...ROLES,annonce:'',fond:D+'script-maison.webp'});
  else if(v.phase==='noir'){Son.jouer('porte-qui-claque');ouverture({nuit:true,sur:nuits[v.nuit],titre:'La nuit tombe.',texte:v.nuit>1?'Ne parlez plus. Prenez votre téléphone et répondez en secret à sa question.':'Cette nuit, le chef des Ombres peut casser un sceau. Les Veilleurs cherchent qui c’est.',etapes:v.nuit>1?[]:['Ne parlez plus.','Lisez votre téléphone, sans le montrer.','Touchez une réponse, puis « Valider ».'],annonce:v.nuit>1?reste:'La lumière revient quand tout le monde a répondu.',fond:FONDS[v.nuit]?D+FONDS[v.nuit]+'.webp':imagePorte(v)});}
- else if(v.phase==='lumiere'&&direct){const perdu=/^Un (cran|sceau) a cédé/.test(v.evenements[0]);
+ else if(v.phase==='lumiere'&&direct){const perdu=/^(Un (cran|sceau) a|Deux sceaux ont) cédé/.test(v.evenements[0]);
   // Cassé puis réparé dans la même nuit : on voit le sceau casser, puis la porte telle qu'elle est maintenant.
-  if(perdu&&/réparé/.test(v.evenements[0])){await film(filmPorte(v,'cede-'+(v.crans-1)),false,'sceau-cede');if(moi!==scenes)return;await reveler({image:imagePorte(v),marques:true,son:'sceau-ouvert',sur:nuits[v.nuit],titre:v.evenements[0]});}
+  const repare=perdu&&/réparé/.test(v.evenements[0]),bas=v.crans-(repare?1:0);
+  // Deux sceaux d'un coup : on les voit casser l'un après l'autre.
+  if(/^Deux/.test(v.evenements[0])){await film(filmPorte(v,'cede-'+(bas+1)),false,'sceau-cede');if(moi!==scenes)return;}
+  if(repare){await film(filmPorte(v,'cede-'+bas),false,'sceau-cede');if(moi!==scenes)return;await reveler({image:imagePorte(v),marques:true,son:'sceau-ouvert',sur:nuits[v.nuit],titre:v.evenements[0]});}
   else await reveler({film:filmPorte(v,(perdu?'cede-':'tient-')+v.crans),bruit:perdu?'sceau-cede':'porte-frappee',marques:true,perdu,son:perdu?null:'sceau-ouvert',sur:nuits[v.nuit],titre:v.evenements[0]});}
  else if(v.phase==='verdict'&&direct)await reveler({image:v.cave.length?D+'script-cave.webp':D+'manche-1.webp',son:v.cave.length?'porte-qui-claque':'horloge',sur:'Le vote est fait',titre:v.cave.length?v.cave.join(' et ')+(v.cave.length>1?' descendent':' descend')+' à la cave.':'Égalité. Personne ne descend.'});
- else if(v.phase==='finale'&&direct){await film(filmPorte(v,'cede-0'),false,'sceau-cede');if(moi!==scenes)return;await reveler({film:filmPorte(v,'ombre'),perdu:true,son:'cri-lointain',sur:'Le dernier sceau a cédé',titre:'La porte s’ouvre.'});}
+ else if(v.phase==='finale'&&direct){if(/^Deux/.test(v.evenements[0])){await film(filmPorte(v,'cede-1'),false,'sceau-cede');if(moi!==scenes)return;}await film(filmPorte(v,'cede-0'),false,'sceau-cede');if(moi!==scenes)return;await reveler({film:filmPorte(v,'ombre'),perdu:true,son:'cri-lointain',sur:'Le dernier sceau a cédé',titre:'La porte s’ouvre.'});}
  else if(v.phase==='fin'&&direct&&v.fin.fin!=='arret'){const o=v.fin.gagnant==='ombres';await reveler({film:o?SORT:filmPorte(v,v.crans?'tient-'+v.crans:'rallume'),bruit:!o&&v.crans?'porte-frappee':null,marques:!o,perdu:o,son:o?'cri-lointain':'cloche',sur:o?'Les Ombres gagnent':'Les Veilleurs gagnent',titre:o?'La chose est sortie.':v.crans?'La porte a tenu.':'La porte se referme.'});}
  else for(const x of ['transition','manche-dialog','revelation-dialog'])$(x)?.remove();}
 const ROLES={sur:'Vos rôles',titre:'Ombre ou Veilleur ?',texte:'Prenez votre téléphone et cachez votre écran. Lisez votre rôle, puis touchez « J’ai compris mon rôle ».'};
@@ -189,7 +192,7 @@ function montrer(v){const k=JSON.stringify(v);if(k===vu)return;vu=k;const B=docu
  if(v.phase==='finale')scene({sur:'Dernière chance',titre:'La porte s’ouvre.',texte:'Trouvez le chef des Ombres, et elle se refermera. Discutez, puis votez en secret.',classe:n>5?'courtes serrees':'courtes',options:v.joueurs.map(x=>el('p',x.prenom))});
  if(v.fin?.fin==='arret'){B.dataset.fin='1';scene({sur:'Fin de la nuit',titre:'La partie s’arrête ici.',texte:'Les rôles restent secrets.'});dock('Recommencer','Avec les mêmes joueurs',faire('recommencer'));}
  else if(v.phase==='fin'){const f=v.fin,o=f.gagnant==='ombres';B.dataset.fin=o?'2':'1';scene({sur:o?'Les Ombres gagnent':'Les Veilleurs gagnent',titre:f.fin==='aube'?'Le jour se lève. La porte a tenu.':o?'La chose est sortie.':'Vous avez trouvé le chef. La porte se referme.',
-  texte:o?'Elle est maintenant dans le monde réel. '+(f.designe?'Vous avez désigné '+f.designe+'. ':'Vous n’avez désigné personne. ')+'Le chef était '+f.chef+'.':'',
+  texte:o?'Elle est maintenant dans le monde réel. '+(f.designe?'Vous avez désigné '+f.designe+'. ':'Vous n’avez désigné personne. ')+'Le chef était '+f.chef+'.':f.avance?'Il restait trop de sceaux. Les Ombres ne pouvaient plus tous les casser à temps.':'',
   roles:[el('h3','Qui était qui'),...f.roles.map(x=>{const p=el('p',null,(x.ombre?'camp-entite':'camp-sally')+(x.ombre===o?'':' perdu'));p.append(el('strong',x.prenom),el('span',x.role+(x.prenom===f.chef?', chef':'')),el('em',x.ombre?'Avec les Ombres':'Avec les Veilleurs'),el('b',x.ombre===o?'Gagne':'Perd'));return p;})],
   apres:['L’invitation ne venait pas de Sally. La chose l’avait écrite à sa place.',[...f.roles.filter(x=>x.role==='Le Somnambule').map(x=>x.prenom+' avait un pouvoir déréglé, sans le savoir.'),f.pacte&&f.pacte.prenom+' a accepté le pacte à la cave.',f.ancienChef&&f.ancienChef+' avait donné sa place de chef.'].filter(Boolean).join(' ')].filter(Boolean).map(t=>el('p',t))});
   dock('Recommencer','Mêmes joueurs, nouveaux rôles',faire('recommencer'));}

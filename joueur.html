@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#131116"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="joueur.webmanifest?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : téléphone</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="joueur.css?v=inv-6434be5c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="joueur.css?v=inv-465eb27c">
 <style>
 /* Tout le design vient du téléphone d'origine. Ici, seulement ce que ce jeu a en plus. */
 body.jeu main{padding-bottom:var(--bas-actions)}
@@ -35,7 +35,7 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 #sally [hidden]{display:none}#sally .qui{grid-column:2}#sally .reduire{grid-column:3}#sally h2{overflow-wrap:anywhere}#sally-fil li{overflow-wrap:anywhere}
 #chat-retour{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}#chat-retour::before{content:"";width:10px;height:10px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateX(2px) rotate(45deg)}
 @media(max-height:700px){.cibles{gap:6px}.cibles button{min-height:46px}}
-</style><!-- joueur.js?v=inv-6434be5c --></head><body>
+</style><!-- joueur.js?v=inv-465eb27c --></head><body>
 <div id="decor" aria-hidden="true"></div>
 <main>
 <header>
@@ -85,7 +85,7 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 <dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau"><div class="tete"><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div><label class="ligne"><input type="checkbox" id="sons" checked>Sonnerie et vibration</label><p class="aide" id="alertes-etat" role="status"></p><button type="button" id="alertes" hidden>Activer les alertes</button><button type="button" id="changer-partie">Changer de partie</button><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
 <dialog class="tiroir" id="tablee" aria-labelledby="tb-titre"><div class="panneau"><div class="tete"><h2 id="tb-titre" tabindex="-1" autofocus>La tablée</h2></div><ul id="tb-liste"></ul><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-6434be5c"></script><script src="navigation.js?v=inv-6434be5c"></script><script>
+<script src="commun.js?v=inv-465eb27c"></script><script src="navigation.js?v=inv-465eb27c"></script><script>
 const TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 const q=new URLSearchParams(location.search),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
 // Téléphone d'un robot, ouvert par la page des robots : son propre jeton, sans son.
@@ -174,7 +174,7 @@ const SUSPENS={lumiere:8500,verdict:2500,finale:15000,fin:8500};let suspens=0,fi
 function montrer(v){const k=JSON.stringify(v);if(k===vu)return;const avant=etat&&cleEtape===v.phase+v.nuit?nouveaux(etat):Infinity;vu=k;etat=v;if(v.phase==='lumiere'&&!suspens&&nouveaux(v)>avant)vibrer([25,60,25]);const B=document.body,m=v.moi;
  $('entree').hidden=v.inscrit;$('jeu').hidden=!v.inscrit;barre.hidden=!m?.role||v.conte;regles(document.querySelector('#regles-feuille ol'),v);B.classList.toggle('jeu',v.inscrit);if(!v.inscrit){B.dataset.moment='entree';return;}
  const etape=v.phase+v.nuit,neuf=etape!==cleEtape;if(v.pause){raccrocher();appelNuit=0;}
- if(neuf){clearTimeout(finSuspens);aConfirmer='';for(const d of ['lampe-ecran','sally'])if($(d).open)$(d).close();if(v.phase==='accueil')appelNuit=0;const s=cleEtape&&v.fin?.fin!=='arret'&&SUSPENS[v.phase];suspens=s||0;if(s)finSuspens=setTimeout(()=>{suspens=0;vu='';montrer(etat);},s);cleEtape=etape;touches=[];montrerOnglet(0);if(v.phase==='roles'){roleVu=false;$('t-secret').classList.add('nouveau');}if(v.phase==='lumiere')vibrer(30);if(v.phase!=='noir')raccrocher();}
+ if(neuf){clearTimeout(finSuspens);aConfirmer='';for(const d of ['lampe-ecran','sally'])if($(d).open)$(d).close();if(v.phase==='accueil')appelNuit=0;const s=cleEtape&&v.fin?.fin!=='arret'&&SUSPENS[v.phase]+(['lumiere','finale'].includes(v.phase)?8000*(v.films||0):0);suspens=s||0;if(s)finSuspens=setTimeout(()=>{suspens=0;vu='';montrer(etat);},s);cleEtape=etape;touches=[];montrerOnglet(0);if(v.phase==='roles'){roleVu=false;$('t-secret').classList.add('nouveau');}if(v.phase==='lumiere')vibrer(30);if(v.phase!=='noir')raccrocher();}
  B.dataset.moment={accueil:'accueil',recherche:'discussion',lumiere:'discussion',verdict:'resultat',fin:'fin'}[v.phase]||'choix';B.dataset.nav='avant';
  if(!suspens)B.style.setProperty('--porte','url("'+decor(v.phase==='verdict'&&!m.cave||v.phase==='noir'&&m.cave?{phase:m.cave?'verdict':'vote',cave:[1]}:{...v,cave:[1]})+'")');
  $('qui').textContent=m.prenom+' · '+v.id;$('pas').hidden=!v.nuit||onglet>0;$('pas').replaceChildren(...Array.from({length:5},(_,i)=>el('li',null,i<v.nuit?'fait':'')));
@@ -196,7 +196,7 @@ function ecran(v,m){let question='',aide='',sur=v.nuit?'Nuit '+v.nuit+' sur 5':'
   else if(['pacte','cave'].includes(g.type)){titre='Tu es à la cave.';fil=[lieu(v,m,true)];
    if(appelNuit===v.nuit&&!$('appel').open){texte='Quelqu’un attend ta réponse.';const li=el('li',null,'manque');li.append(el('p','Appel manqué','manque-titre'),el('button','Écouter le répondeur','bouton ambre repondeur',()=>{$('appel').showModal();decrocher(v,g);}));fil.push(li);}
    else{texte='Ton téléphone sonne.';sonner(v,g);}}
-  else{titre='Que fais-tu cette nuit ?';question=g.question;aide=(g.sans?'Ce choix n’a pas d’effet. Il évite que les autres devinent ton rôle.':g.type==='chef'?(v.crans>1?'Il en reste '+v.crans+'.':'C’est le dernier : s’il casse, la porte s’ouvre.')+' Les cases vides cachent ton rôle.'+(g.choix.length>2?' Si tu donnes ta place de chef, tu casses aussi un sceau.':''):g.cibles?'Touche '+(g.nombre>1?'deux prénoms':'un prénom')+', puis « Valider ».':'');if(v.nuit===1)texte=m.texte.split(' Attention')[0];
+  else{titre='Que fais-tu cette nuit ?';question=g.question;aide=(g.sans?'Ce choix n’a pas d’effet. Il évite que les autres devinent ton rôle.':g.type==='chef'?(g.deux&&v.crans===2?'Ce sont les deux derniers : s’ils cassent, la porte s’ouvre.':v.crans>1?'Il en reste '+v.crans+'.':'C’est le dernier : s’il casse, la porte s’ouvre.')+' Les cases vides cachent ton rôle.'+(g.choix.length>2?' Si tu donnes ta place de chef, tu casses aussi un sceau.':''):g.cibles?'Touche '+(g.nombre>1?'deux prénoms':'un prénom')+', puis « Valider ».':'');if(v.nuit===1)texte=m.texte.split(' Attention')[0];
    // Même forme que les autres écrans : des cases, puis « Valider ». Un voisin ne doit pas reconnaître le chef.
    if(g.choix){liste=true;const d=choix(g.choix.map(([id,t])=>({id,prenom:t})),x=>touches[0]===x.id,x=>{touches=touches[0]===x.id?[]:[x.id];ecran(v,m);}),ok=el('button','Valider','ambre',()=>envoyer({action:'geste',choix:touches[0]})),vides=v.joueurs.length-1-g.choix.length;for(let i=0;i<vides;i++){const b=el('button');b.disabled=true;b.className='vide';b.setAttribute('aria-hidden','true');d.append(b);}ok.disabled=!touches.length;actions=[d,ok];}
    else{liste=true;const d=choix(g.cibles,x=>touches.includes(x.id),x=>{touches=touches.includes(x.id)?touches.filter(i=>i!==x.id):g.nombre===1?[x.id]:touches.length<g.nombre?[...touches,x.id]:touches;ecran(v,m);});
