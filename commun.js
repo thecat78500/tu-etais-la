@@ -12,7 +12,9 @@ const REGLES=['Sally vous a invités, mais elle a disparu. Chaque téléphone mo
 // Avant la porte, les règles ne racontent pas la suite.
 const regles=(ol,v)=>{const debut=['recherche','fouille'].includes(v.phase);ol.replaceChildren(...(debut?[REGLES[0].replace(' Si vous vous trompez, vous perdez un sceau.',''),'Vous avez le droit de mentir, mais ne montrez jamais votre écran.','La suite se découvre en jouant.']:REGLES).map(t=>el('li',t)));};
 // Un décor par moment, le même pour tout le monde : il ne trahit aucun rôle.
-const decor=v=>ICI+'assets/'+({accueil:'decor-maison',recherche:'decors/manche-1',fouille:'decors/script-maison',roles:'decors/manche-1',noir:'decors/script-maison',lumiere:'preuves/affaire-01/reserve-porte-video-v2',vote:'decors/manche-1',verdict:v.cave?.length?'decors/script-cave':'decors/manche-1',finale:'decors/manche-3',fin:v.fin?.gagnant==='ombres'?'decors/script-bois':'decors/manche-4'}[v.phase]||'decor-maison')+'.webp';
+// La porte avec le bon nombre de marques encore allumées.
+const sceaux=(v,quoi)=>'preuves/affaire-01/videos-jeu/sceaux-'+v.max+'-'+quoi;
+const decor=v=>ICI+'assets/'+({accueil:'decor-maison',recherche:'decors/manche-1',fouille:'decors/script-maison',roles:'decors/manche-1',noir:'decors/script-maison',lumiere:sceaux(v,'etat-'+v.crans),vote:'decors/manche-1',verdict:v.cave?.length?'decors/script-cave':'decors/manche-1',finale:sceaux(v,'etat-0'),fin:v.fin?.gagnant==='ombres'?'decors/script-bois':sceaux(v,'etat-'+(v.crans||v.max))}[v.phase]||'decor-maison')+'.webp';
 /* Les parties déjà ouvertes sur cet appareil, la plus récente d'abord. */
 const anciennes=()=>{try{return JSON.parse(localStorage.getItem('invites-parties'))||[];}catch{return [];}};
 function noterPartie(p){const l=anciennes(),avant=l.find(x=>x.partie===p.partie);localStorage.setItem('invites-parties',JSON.stringify([{...avant,...p,quand:Date.now()},...l.filter(x=>x!==avant)].slice(0,8)));}

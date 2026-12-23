@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131116"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : iPad</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-c2ce7f47">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-dbd6bd95">
 <style>
 /* Tout le design vient du plateau d'origine. Ici, seulement ce que ce jeu a en plus. */
 button.appui{filter:brightness(1.5);box-shadow:0 0 0 2px rgba(255,232,190,.75)!important}
@@ -41,6 +41,8 @@ body[data-phase=choix] #options.serrees p{grid-template-columns:66px 1fr}
 #manche-dialog.nuit::before{content:"";position:absolute;inset:0;background:#000;animation:noircir 3s ease both;pointer-events:none}#manche-dialog.nuit>*{position:relative}@keyframes noircir{0%{opacity:0}8%{opacity:.9}14%{opacity:.1}22%{opacity:.95}30%{opacity:.3}45%{opacity:1}100%{opacity:.35}}
 #revelation-dialog img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;scale:1.14;transform-origin:100% 100%;animation:avance 9s ease-out both;transition:opacity 1.2s}@keyframes avance{from{transform:none}to{transform:scale(1.12)}}
 #revelation-dialog.verdict img{opacity:.5}
+/* Une nuit se finit : les marques restent lisibles sous le verdict, pour pouvoir les compter. */
+body #revelation-dialog.marques.verdict :is(video,img){opacity:.75;filter:saturate(.8)}
 #transition video,#revelation-dialog video{object-fit:cover;scale:1.14;transform-origin:100% 100%}
 /* Rien d'écrit pendant la vidéo : le texte arrive quand elle est finie. */
 #revelation-dialog p::before{content:attr(data-sur);display:block;margin-bottom:16px;font:600 15px/1.2 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--braise)}
@@ -69,7 +71,7 @@ body[data-moment=accueil] #plateau-narratif .scene h2{font-size:clamp(32px,4vw,4
 <dialog id="restaurer-dialog" class="dossier-dialog" aria-labelledby="rst"><header><h2 id="rst">Restaurer une partie</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p id="restaurer-aide"></p><div id="restaurer-liste"></div></dialog>
 <dialog id="connexion-dialog" class="dossier-dialog" aria-labelledby="cnx"><header><h2 id="cnx">Connexion</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p>Pour créer une partie, entre ton identifiant et ton mot de passe. Cet iPad s’en souviendra.</p><form method="post"><label>Identifiant<input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><p id="connexion-note" role="alert"></p><button type="submit">Se connecter</button></form></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-c2ce7f47"></script><script src="son.js?v=inv-c2ce7f47"></script><script src="vendor/qrcode.js"></script><script>
+<script src="commun.js?v=inv-dbd6bd95"></script><script src="son.js?v=inv-dbd6bd95"></script><script src="vendor/qrcode.js"></script><script>
 let acces=JSON.parse(sessionStorage.getItem('invites')||'null'),vu='',phase=null,scenes=0;
 const h=new URLSearchParams(location.hash.slice(1));if(h.get('cle'))acces={partie:h.get('partie'),cle:h.get('cle')};
 if(acces)noterPartie(acces);
@@ -97,20 +99,22 @@ const nouvelle=()=>{sessionStorage.removeItem('invites');location.hash='';locati
 async function restaurer(){try{const l=await listeParties(p=>{sessionStorage.setItem('invites',JSON.stringify({partie:p.partie,cle:p.cle}));location.hash='';location.reload();});$('restaurer-aide').textContent=l.length?'Touche la partie à reprendre. Les téléphones retrouvent leur place.':'Aucune partie gardée sur cet appareil.';$('restaurer-liste').replaceChildren(...l);if(!$('restaurer-dialog').open)$('restaurer-dialog').showModal();}catch(e){erreur(e);}}
 $('ouvrir-regie').onclick=()=>$('regie-dialog').showModal();
 /* Scènes en plein écran, reprises du plateau d'origine : film, ouverture, révélation. Une nouvelle phase ferme la scène en cours. */
-const PORTE=ICI+'assets/preuves/affaire-01/',FILMS={reserve:PORTE+'videos-jeu/decouverte-reserve-vide.mp4',tient:PORTE+'narratif-v1/A01_VERROU_TIENT.mp4',vibre:PORTE+'narratif-v1/A01_PORTE_VIBRE.mp4',sort:PORTE+'videos-jeu/conclusion-entite-passage.mp4',ombre:ICI+'assets/cameras/cam-passage-ombre.mp4'};
-const D=ICI+'assets/decors/',FONDS=['script-maison','script-maison','manche-3','script-bois','manche-4','manche-5'].map(n=>D+n+'.webp');
+const PORTE=ICI+'assets/preuves/affaire-01/',SORT=PORTE+'videos-jeu/conclusion-entite-passage.mp4',filmPorte=(v,quoi)=>ICI+'assets/'+sceaux(v,quoi)+'.mp4',imagePorte=v=>ICI+'assets/'+sceaux(v,'etat-'+v.crans)+'.webp';
+const D=ICI+'assets/decors/',FONDS={1:'script-maison',3:'script-bois'}; // les autres nuits s'ouvrent sur la porte
 function rideau(id){for(const x of ['transition','manche-dialog','revelation-dialog'])$(x)?.remove();const d=el('dialog');d.id=id;d.addEventListener('cancel',e=>e.preventDefault());return d;}
-function film(src,sonore){return new Promise(fini=>{const d=rideau('transition'),v=el('video'),b=el('button','Passer');d.setAttribute('aria-label','Une vidéo de la maison');const clore=()=>{Son.baisser(false);v.pause();d.remove();fini();};b.type='button';b.onclick=clore;
- v.src=src;v.playsInline=true;v.muted=!sonore||!Son.reglages.effets;v.volume=Son.reglages.volEffets/100;v.onended=()=>setTimeout(clore,900);v.onerror=clore;d.append(v,b);document.body.append(d);d.showModal();Son.baisser(true);v.play().catch(clore);});}
+// Le coup dans la porte arrive 1,5 s après le début de l'image. Il passe par Son : l'iPad refuse une vidéo sonore que personne n'a touchée.
+function frapper(v,id){Son.charger(id);v.addEventListener('playing',()=>setTimeout(()=>v.isConnected&&Son.jouer(id),1500),{once:true});}
+function film(src,sonore,bruit){return new Promise(fini=>{const d=rideau('transition'),v=el('video'),b=el('button','Passer');d.setAttribute('aria-label','Une vidéo de la maison');const clore=()=>{Son.baisser(false);v.pause();d.remove();fini();};b.type='button';b.onclick=clore;
+ v.src=src;v.playsInline=true;v.muted=!sonore||!Son.reglages.effets;v.volume=Son.reglages.volEffets/100;v.onended=()=>setTimeout(clore,900);v.onerror=clore;if(bruit)frapper(v,bruit);d.append(v,b);document.body.append(d);d.showModal();Son.baisser(true);v.play().catch(()=>{v.muted=true;v.play().catch(clore);});});}
 const liste=l=>{const o=el('ol',null,'etapes');o.append(...l.map(t=>el('li',t)));return o;};
 function ouverture(o){const d=rideau('manche-dialog');d.className='ouverture script'+(o.nuit?' nuit':'');d.setAttribute('aria-label',o.titre);d.style.setProperty('--fond','url("'+o.fond+'")');
  const s=el('div',null,'suivi'),p=el('button','Continuer sans les absents','passer');s.setAttribute('role','img');p.type='button';p.hidden=true;p.onclick=faire('sans_absents');const r=el('button','Régie','regie-ouverture');r.type='button';r.onclick=()=>$('regie-dialog').showModal();d.append(r,el('p',o.sur),el('h2',o.titre),el('p',o.texte,'recit'),...o.etapes?.length?[liste(o.etapes)]:[],el('p',o.annonce,'annonce'),s,p);document.body.append(d);d.showModal();
  setTimeout(()=>p.hidden=false,25000);} // le secours n'apparaît que si quelqu'un traîne
 function suivre(v){const s=document.querySelector('#manche-dialog .suivi');if(s){s.replaceChildren(...v.joueurs.map((_,i)=>el('i',null,i<v.recus?'allumee':'')));s.setAttribute('aria-label',v.recus+' sur '+v.joueurs.length+' ont fini');}}
-function reveler(o){return new Promise(fini=>{const d=rideau('revelation-dialog'),b=el('button','Fermer'),m=el(o.film?'video':'img');d.className=o.perdu?'perdu':'tenu';b.type='button';let tombe=false;
- const clore=()=>{Son.baisser(false);m.pause?.();d.remove();fini();},verdict=()=>{if(tombe||!d.isConnected)return;tombe=true;d.classList.add('verdict');Son.jouer(o.son);setTimeout(()=>d.isConnected&&clore(),7000);};
+function reveler(o){return new Promise(fini=>{const d=rideau('revelation-dialog'),b=el('button','Fermer'),m=el(o.film?'video':'img');d.className=(o.perdu?'perdu':'tenu')+(o.marques?' marques':'');b.type='button';let tombe=false;
+ const clore=()=>{Son.baisser(false);m.pause?.();d.remove();fini();},verdict=()=>{if(tombe||!d.isConnected)return;tombe=true;d.classList.add('verdict');if(o.son)Son.jouer(o.son);setTimeout(()=>d.isConnected&&clore(),7000);};
  b.onclick=clore;const p=el('p',o.titre);p.dataset.sur=o.sur;d.setAttribute('aria-label',o.sur);d.append(m,p,b);document.body.append(d);d.showModal();Son.baisser(true);
- if(o.film){m.muted=m.playsInline=true;m.src=o.film;m.onended=verdict;m.onerror=verdict;setTimeout(verdict,8500);m.play().catch(verdict);}else{m.alt='';m.src=o.image;setTimeout(verdict,1600);}});}
+ if(o.film){m.muted=m.playsInline=true;if(o.bruit)frapper(m,o.bruit);m.src=o.film;m.onended=verdict;m.onerror=verdict;setTimeout(verdict,8500);m.play().catch(verdict);}else{m.alt='';m.src=o.image;setTimeout(verdict,1600);}});}
 // L'histoire se découvre dans l'ordre : l'invitation et la recherche, puis la porte, les sceaux et les camps.
 // Vidéo de la maison qui se ferme, avec son propre son. Vide : les bruits la remplacent.
 const FERMETURE=PORTE+'videos-jeu/maison-se-ferme.mp4',MAINS=['','un','deux','trois','quatre','cinq'];
@@ -118,7 +122,7 @@ const RECIT=v=>v.phase==='recherche'?[{sur:'Ce soir',titre:'Sally vous invite à
  {sur:'Trop tard',titre:'La maison s’est fermée.',texte:'La porte d’entrée est bloquée. Les volets aussi. Pour sortir, il faut trouver Sally.',fond:D+'manche-1.webp',sons:FERMETURE?[]:[['porte-qui-claque',0],['porte-qui-claque',900],['coups',2000]]},
  {sur:'Les caméras',titre:'Elle est passée quelque part.',texte:'Des caméras ont filmé Sally ce soir. Chaque téléphone montre une seule vidéo, avec la pièce et l’heure. Trouvez ensemble la dernière pièce où elle est allée.',fond:D+'script-maison.webp',suite:'Regarder les vidéos'}]
  :[...porteTrouvee(v),
- {sur:'Un mot cloué sur la porte',titre:'« N’ouvrez jamais. »',texte:'« Une chose est enfermée derrière. Elle veut sortir dans le monde réel. Ces sceaux sont magiques : eux seuls la bloquent. S’ils cassent tous, elle sort. »',fond:D+'manche-3.webp'},
+ {sur:'Un mot cloué sur la porte',titre:'« N’ouvrez jamais. »',texte:'« Une chose est enfermée derrière. Elle veut sortir dans le monde réel. Ces sceaux sont magiques : eux seuls la bloquent. S’ils cassent tous, elle sort. »',fond:imagePorte(v)},
  v.joueurs.length>4?{sur:'Autour de la table',titre:'Elle a parlé à certains d’entre vous.',texte:'Elle leur a fait une promesse. Ce sont les Ombres : elles vont l’aider en secret. Tous les autres sont des Veilleurs.',fond:D+'manche-1.webp'}
   :{sur:'Autour de la table',titre:'Elle a parlé à quelqu’un parmi vous.',texte:'Elle lui a fait une promesse. C’est le chef des Ombres, qui va l’aider en secret. Tous les autres sont des Veilleurs.',fond:D+'manche-1.webp'},
  {sur:'Votre but',titre:'Les sceaux doivent tenir cinq nuits.',texte:'La maison s’ouvrira après la cinquième nuit. Veilleurs, protégez les sceaux et démasquez les Ombres. Ombres, cassez-les tous sans vous faire prendre.',fond:D+'script-maison.webp'},
@@ -140,12 +144,15 @@ async function conter(v,moi){const l=RECIT(v);
 async function mettreEnScene(v,direct){const moi=++scenes,reste=v.crans+(v.crans>1?' sceaux tiennent':' sceau tient')+' encore.';
  if(v.conte){if(direct&&v.phase==='recherche')Son.ouvrir(true);await conter(v,moi);}
  else if(v.phase==='recherche'){Son.ouvrir(false);$('manche-dialog')?.remove();}
- else if(v.phase==='roles')ouverture({...ROLES,annonce:'',fond:FONDS[0]});
- else if(v.phase==='noir'){Son.jouer('porte-qui-claque');ouverture({nuit:true,sur:nuits[v.nuit],titre:'La nuit tombe.',texte:v.nuit>1?'Ne parlez plus. Prenez votre téléphone et répondez en secret à sa question.':'Cette nuit, le chef des Ombres peut casser un sceau. Les Veilleurs cherchent qui c’est.',etapes:v.nuit>1?[]:['Ne parlez plus.','Lisez votre téléphone, sans le montrer.','Touchez une réponse, puis « Valider ».'],annonce:v.nuit>1?reste:'La lumière revient quand tout le monde a répondu.',fond:FONDS[v.nuit]});}
- else if(v.phase==='lumiere'&&direct){const perdu=/^Un (cran|sceau) a cédé/.test(v.evenements[0]);await reveler({film:perdu?FILMS.vibre:FILMS.tient,perdu,son:perdu?'coups':'sceau-ouvert',sur:nuits[v.nuit],titre:v.evenements[0]});}
+ else if(v.phase==='roles')ouverture({...ROLES,annonce:'',fond:D+'script-maison.webp'});
+ else if(v.phase==='noir'){Son.jouer('porte-qui-claque');ouverture({nuit:true,sur:nuits[v.nuit],titre:'La nuit tombe.',texte:v.nuit>1?'Ne parlez plus. Prenez votre téléphone et répondez en secret à sa question.':'Cette nuit, le chef des Ombres peut casser un sceau. Les Veilleurs cherchent qui c’est.',etapes:v.nuit>1?[]:['Ne parlez plus.','Lisez votre téléphone, sans le montrer.','Touchez une réponse, puis « Valider ».'],annonce:v.nuit>1?reste:'La lumière revient quand tout le monde a répondu.',fond:FONDS[v.nuit]?D+FONDS[v.nuit]+'.webp':imagePorte(v)});}
+ else if(v.phase==='lumiere'&&direct){const perdu=/^Un (cran|sceau) a cédé/.test(v.evenements[0]);
+  // Cassé puis réparé dans la même nuit : on voit le sceau casser, puis la porte telle qu'elle est maintenant.
+  if(perdu&&/réparé/.test(v.evenements[0])){await film(filmPorte(v,'cede-'+(v.crans-1)),false,'sceau-cede');if(moi!==scenes)return;await reveler({image:imagePorte(v),marques:true,son:'sceau-ouvert',sur:nuits[v.nuit],titre:v.evenements[0]});}
+  else await reveler({film:filmPorte(v,(perdu?'cede-':'tient-')+v.crans),bruit:perdu?'sceau-cede':'porte-frappee',marques:true,perdu,son:perdu?null:'sceau-ouvert',sur:nuits[v.nuit],titre:v.evenements[0]});}
  else if(v.phase==='verdict'&&direct)await reveler({image:v.cave.length?D+'script-cave.webp':D+'manche-1.webp',son:v.cave.length?'porte-qui-claque':'horloge',sur:'Le vote est fait',titre:v.cave.length?v.cave.join(' et ')+(v.cave.length>1?' descendent':' descend')+' à la cave.':'Égalité. Personne ne descend.'});
- else if(v.phase==='finale'&&direct){await film(FILMS.vibre);if(moi!==scenes)return;await reveler({film:FILMS.ombre,perdu:true,son:'cri-lointain',sur:'Le dernier sceau a cédé',titre:'La porte s’ouvre.'});}
- else if(v.phase==='fin'&&direct&&v.fin.fin!=='arret'){const o=v.fin.gagnant==='ombres';await reveler({film:o?FILMS.sort:FILMS.tient,perdu:o,son:o?'cri-lointain':'cloche',sur:o?'Les Ombres gagnent':'Les Veilleurs gagnent',titre:o?'La chose est sortie.':'La porte a tenu.'});}
+ else if(v.phase==='finale'&&direct){await film(filmPorte(v,'cede-0'),false,'sceau-cede');if(moi!==scenes)return;await reveler({film:filmPorte(v,'ombre'),perdu:true,son:'cri-lointain',sur:'Le dernier sceau a cédé',titre:'La porte s’ouvre.'});}
+ else if(v.phase==='fin'&&direct&&v.fin.fin!=='arret'){const o=v.fin.gagnant==='ombres';await reveler({film:o?SORT:filmPorte(v,v.crans?'tient-'+v.crans:'rallume'),bruit:!o&&v.crans?'porte-frappee':null,marques:!o,perdu:o,son:o?'cri-lointain':'cloche',sur:o?'Les Ombres gagnent':'Les Veilleurs gagnent',titre:o?'La chose est sortie.':v.crans?'La porte a tenu.':'La porte se referme.'});}
  else for(const x of ['transition','manche-dialog','revelation-dialog'])$(x)?.remove();}
 const ROLES={sur:'Vos rôles',titre:'Ombre ou Veilleur ?',texte:'Prenez votre téléphone et cachez votre écran. Lisez votre rôle, puis touchez « J’ai compris mon rôle ».'};
 /* QR vers la page du téléphone, sans clé d'écran. */

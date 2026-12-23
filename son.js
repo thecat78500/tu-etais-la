@@ -66,7 +66,8 @@ function tamponBruit(){
  let baisse=false;
  function niveaux(){if(!ctx)return;const v=reglages.ambiance?reglages.volAmbiance/100*(baisse?.06:.3):0,t=ctx.currentTime;busEffets.gain.setTargetAtTime(reglages.effets?reglages.volEffets/100:0,t,.15);
   if(musique){musique.volume=v;if(v&&vivant)musique.play().catch(()=>{});else musique.pause();}bus.gain.setTargetAtTime(musique&&!musique.paused?0:v,t,.3);}
- async function jouer(id,auHasard){if(!ctx||!reglages.effets)return;if(!tampons[id])try{tampons[id]=await ctx.decodeAudioData(await(await fetch(media('effets/'+id+'.wav'))).arrayBuffer());}catch{return;}
+ async function charger(id){if(ctx&&!tampons[id])try{tampons[id]=await ctx.decodeAudioData(await(await fetch(media('effets/'+id+'.wav'))).arrayBuffer());}catch{}}
+ async function jouer(id,auHasard){if(!ctx||!reglages.effets)return;await charger(id);if(!tampons[id])return;
   const s=ctx.createBufferSource();s.buffer=tampons[id];finBruit[id]=ctx.currentTime+s.buffer.duration;
   // Un bruit au hasard vient d'un côté de la pièce, comme dans le jeu d'origine.
   if(auHasard&&ctx.createStereoPanner){const cote=ctx.createStereoPanner();cote.pan.value=Math.random()*1.6-.8;s.connect(cote).connect(busEffets);}else s.connect(busEffets);s.start();}
@@ -74,7 +75,7 @@ function tamponBruit(){
   bruitTimer=setTimeout(()=>{if(ctx&&reglages.effets&&!baisse&&!document.hidden){const t=ctx.currentTime,l=['craquement','vent','pas-dans-lescalier','horloge','porte','murmure',...(nuit>3?['cri-lointain','coups']:[])].filter(x=>!(finBruit[x]>t)),x=l[Math.floor(Math.random()*l.length)];if(x==='porte'){grincement(t,230,150,1.6,.13);coup(t+1.5,70,.3);}else jouer(x,true);}hasard();},a+Math.random()*(b-a));}
  function battre(){clearTimeout(coeurTimer);if(!['lumiere','vote','finale'].includes(phase))return;const f=Math.min(1,(Date.now()-debutDebat)/180000);
   if(ctx&&reglages.effets&&!baisse&&!document.hidden){const t=ctx.currentTime,n=.1+.3*f;coup(t,56,n,.15);coup(t,33,n*.8,.3);coup(t+.26,47,n*.7,.18);}coeurTimer=setTimeout(battre,1000-500*f);}
- return {reglages,jouer,
+ return {reglages,charger,jouer,
   reveiller(){contexte().resume();niveaux();},
   regler(o){Object.assign(reglages,o);try{localStorage.setItem('invites-son',JSON.stringify(reglages));}catch{}contexte().resume();niveaux();},
   baisser(v){baisse=v;niveaux();},
