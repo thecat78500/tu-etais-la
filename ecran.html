@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131116"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : iPad</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-784d4bc1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-6434be5c">
 <style>
 /* Tout le design vient du plateau d'origine. Ici, seulement ce que ce jeu a en plus. */
 button.appui{filter:brightness(1.5);box-shadow:0 0 0 2px rgba(255,232,190,.75)!important}
@@ -71,7 +71,7 @@ body[data-moment=accueil] #plateau-narratif .scene h2{font-size:clamp(32px,4vw,4
 <dialog id="restaurer-dialog" class="dossier-dialog" aria-labelledby="rst"><header><h2 id="rst">Restaurer une partie</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p id="restaurer-aide"></p><div id="restaurer-liste"></div></dialog>
 <dialog id="connexion-dialog" class="dossier-dialog" aria-labelledby="cnx"><header><h2 id="cnx">Connexion</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p>Pour créer une partie, entre ton identifiant et ton mot de passe. Cet iPad s’en souviendra.</p><form method="post"><label>Identifiant<input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><p id="connexion-note" role="alert"></p><button type="submit">Se connecter</button></form></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-784d4bc1"></script><script src="son.js?v=inv-784d4bc1"></script><script src="vendor/qrcode.js"></script><script>
+<script src="commun.js?v=inv-6434be5c"></script><script src="son.js?v=inv-6434be5c"></script><script src="vendor/qrcode.js"></script><script>
 let acces=JSON.parse(sessionStorage.getItem('invites')||'null'),vu='',phase=null,scenes=0;
 const h=new URLSearchParams(location.hash.slice(1));if(h.get('cle'))acces={partie:h.get('partie'),cle:h.get('cle')};
 if(acces)noterPartie(acces);
@@ -117,7 +117,7 @@ function reveler(o){return new Promise(fini=>{const d=rideau('revelation-dialog'
  if(o.film){m.muted=m.playsInline=true;if(o.bruit)frapper(m,o.bruit);m.src=o.film;m.onended=verdict;m.onerror=verdict;setTimeout(verdict,8500);m.play().catch(verdict);}else{m.alt='';m.src=o.image;setTimeout(verdict,1600);}});}
 // L'histoire se découvre dans l'ordre : l'invitation et la recherche, puis la porte, les sceaux et les camps.
 // Vidéo de la maison qui se ferme, avec son propre son. Vide : les bruits la remplacent.
-const INTRO=PORTE+'videos-jeu/introduction.mp4',FERMETURE=PORTE+'videos-jeu/maison-se-ferme.mp4',MAINS=['','un','deux','trois','quatre','cinq'];
+const INTRO=PORTE+'videos-jeu/introduction-voix.mp4',FERMETURE=PORTE+'videos-jeu/maison-se-ferme.mp4',MAINS=['','un','deux','trois','quatre','cinq'];
 const RECIT=v=>v.phase==='recherche'?[{sur:'Une invitation',titre:'Sally vous invite à dîner.',texte:'Elle vous attend ce soir, dans sa maison à la campagne. Montez le son et regardez tous cet écran.',fond:ICI+'assets/decor-maison.webp',film:INTRO,sonore:true,suite:'Aller chez Sally'},
  {sur:'Vous l’appelez partout',titre:'Mais Sally n’est pas là.',texte:'La porte était ouverte, les bougies sont allumées. Mais personne ne répond.',fond:D+'salon-vide.webp',film:FERMETURE,sonore:true},
  {sur:'Trop tard',titre:'La maison s’est fermée.',texte:'La porte d’entrée est bloquée. Les volets aussi. Pour sortir, il faut trouver Sally.',fond:D+'manche-1.webp',sons:FERMETURE?[]:[['porte-qui-claque',0],['porte-qui-claque',900],['coups',2000]]},
