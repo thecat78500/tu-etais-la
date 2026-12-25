@@ -376,4 +376,4 @@ html[data-peur="3"]::before{opacity:.06}html[data-peur="4"]::before{opacity:.1}h
 .pouvoir .etoile{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#d1a26d;color:#1a1418;font-size:18px}
 .pouvoir small{display:block;margin-top:2px;font-size:13px;opacity:.75;font-weight:400}
 /* Très petit téléphone : la place va à la carte et au bouton. */
-@media(max-height:700px){#o-secret .aide,#coffre .lignes,#coffre .cadenas{display:none}#coffre{min-height:150px;order:1}}
+@media(max-height:700px){#o-secret .aide,#coffre .lignes,#coffre .cadenas{display:none}#coffre{min-height:150px;order:1}#carte-role .promesse,#carte-role .sur{display:none}#carte-role h2{margin-top:0}}
