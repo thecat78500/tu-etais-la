@@ -33,7 +33,8 @@ function maintenir(b,f){
  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();f(true);}});
  b.addEventListener('keyup',()=>f(false));b.addEventListener('contextmenu',e=>e.preventDefault());
 }
-function loupe(b,texte){const l=$('loupe');l.hidden=!texte;l.textContent=texte||'';}
+// Sans argument : on quitte l'écran, tout ce qui est secret disparaît, la carte de rôle comprise.
+function loupe(b,texte){if(!b)montrerRole(false);const l=$('loupe');l.hidden=!texte;l.textContent=texte||'';}
 for(const [id,axe] of [['reglages','y'],['tablee','x'],['regles-feuille','y'],['sally','y']]){
  const d=$(id),p=d.querySelector('.panneau'),prise=axe==='y'?d.querySelector('.tete'):p;let s=null;
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-fermer]'))d.close();});
