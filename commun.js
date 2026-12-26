@@ -32,6 +32,7 @@ async function installer(note){if(invitation){const i=invitation;invitation=null
  const verifier=async()=>{if(document.hidden||document.querySelector('dialog[open]'))return;try{const r=await fetch(location.pathname,{cache:'no-store'}),v=r.ok&&lire(await r.text());if(!v||v===moi||sessionStorage.getItem('maj-tentee')===v)return;sessionStorage.setItem('maj-tentee',v);location.reload();}catch{}};
  document.addEventListener('visibilitychange',verifier);setTimeout(verifier,4000);})();
 // Le premier toucher garde l'écran allumé, comme dans le jeu d'origine.
+const de=p=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(p)?'d’':'de ')+p;
 const veiller=()=>{navigator.wakeLock?.request('screen').catch(()=>{});};document.addEventListener('pointerdown',veiller,{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)veiller();});
 // Appui visible dès le toucher, repris du jeu d'origine (:active n'est pas fiable sur iPad).
 (()=>{const T=new WeakMap();
