@@ -22,7 +22,7 @@
 <p><b>Prendre la main</b> ouvre le téléphone du robot dans un nouvel onglet. Il arrête de jouer seul : c’est toi qui touches ses boutons.</p>
 <p id="attention" hidden>Tu vois leurs rôles secrets : à utiliser pour tester, pas pour gagner.</p>
 <div id="ecrans"></div>
-<script src="commun.js?v=inv-e5041f54"></script><script>
+<script src="commun.js?v=inv-af07cdbc"></script><script>
 // Page des robots du jeu d'origine. Chaque robot est un vrai téléphone : il lit son rôle, agit la nuit et vote, avec seulement ce que son écran sait.
 // Aucun secret n'est affiché dans la liste.
 const NOMS=['Ariana','Flavio','Inès','Jennifer','Kevan','Lana','Mila','Nicolas','Rémi','Tara'].sort(()=>Math.random()-.5),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
@@ -52,7 +52,7 @@ function decider(e){
  if(e.phase==='fouille'&&!e.vote.choix){const l=robots.filter(r=>r.dit).map(r=>r.dit).sort((a,b)=>b.minute-a.minute),ment=/Ne les laisse pas/.test(e.moi.sms),id=p=>e.vote.cibles.find(x=>x.prenom===p)?.id,x=ment?e.moi.dit:Math.random()<.6?l[0]:l[1]||l[0];return ['vote',{cible:id(x?.piece)||hasard(e.vote.cibles).id},'a voté'];}
  if(e.phase==='roles'&&!e.conte&&!e.moi.lu)return ['lu',{},'a lu son rôle'];
  if(e.phase==='noir'&&e.geste){const g=e.geste,fait='a touché son téléphone';
-  if(g.choix)return ['geste',{choix:g.type==='chef'?(Math.random()<.9?'casser':'rien'):hasard(g.choix)[0]},fait];
+  if(g.choix)return ['geste',{...(g.lignes?{cible:hasard(g.lignes).id}:{}),choix:g.type==='chef'?(Math.random()<.9?'casser':'rien'):hasard(g.choix)[0]},fait];
   return ['geste',{cibles:g.passer&&Math.random()<.5?[]:melange(g.cibles).slice(0,g.nombre).map(x=>x.id)},fait];}
  if(e.vote&&!e.vote.choix){const amis=e.moi.allies.map(a=>a.replace(' (chef)','')),l=e.vote.cibles.filter(x=>!amis.includes(x.prenom));return ['vote',{cible:hasard(l.length?l:e.vote.cibles).id},'a voté'];}
  return null;}
