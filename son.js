@@ -65,7 +65,7 @@ function tamponBruit(){
  // 'baisse' : la nappe s'efface sous une vidéo ou une révélation.
  // 'coupee' : silence complet sous une vidéo sonore. L'iPad ignore musique.volume, il faut donc l'arrêter.
  let baisse=false,coupee=false,ouverte=false;
- function niveaux(){if(!ctx)return;const v=reglages.ambiance?reglages.volAmbiance/100*(baisse?(coupee?0:.06):.3):0,t=ctx.currentTime;busEffets.gain.setTargetAtTime(reglages.effets?reglages.volEffets/100:0,t,.15);
+ function niveaux(){if(!ctx)return;const v=reglages.ambiance&&phase!=='noir'?reglages.volAmbiance/100*(baisse?(coupee?0:.06):.3):0,t=ctx.currentTime;busEffets.gain.setTargetAtTime(reglages.effets?reglages.volEffets/100:0,t,.15);
   if(musique){musique.volume=v;if(v&&vivant)musique.play().catch(()=>{});else musique.pause();}bus.gain.setTargetAtTime(musique&&!musique.paused?0:v,t,.3);}
  async function charger(id){if(ctx&&!tampons[id])try{tampons[id]=await ctx.decodeAudioData(await(await fetch(media('effets/'+id+'.wav'))).arrayBuffer());}catch{}}
  async function jouer(id,auHasard){if(!ctx||!reglages.effets)return;await charger(id);if(!tampons[id])return;
@@ -73,15 +73,23 @@ function tamponBruit(){
   // Un bruit au hasard vient d'un côté de la pièce, comme dans le jeu d'origine.
   if(auHasard&&ctx.createStereoPanner){const cote=ctx.createStereoPanner();cote.pan.value=Math.random()*1.6-.8;s.connect(cote).connect(busEffets);}else s.connect(busEffets);s.start();}
  function glisser(v,duree){const t=ctx.currentTime,g=volOuverture.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+duree);}
- function hasard(){clearTimeout(bruitTimer);if(!vivant)return;const [a,b]=nuit<3?[14000,32000]:nuit<5?[10000,25000]:[7000,18000];
-  bruitTimer=setTimeout(()=>{if(ctx&&reglages.effets&&!baisse&&!document.hidden){const t=ctx.currentTime,l=['craquement','vent','pas-dans-lescalier','horloge','porte','murmure',...(nuit>3?['cri-lointain','coups']:[])].filter(x=>!(finBruit[x]>t)),x=l[Math.floor(Math.random()*l.length)];if(x==='porte'){grincement(t,230,150,1.6,.13);coup(t+1.5,70,.3);}else jouer(x,true);}hasard();},a+Math.random()*(b-a));}
+ function hasard(){clearTimeout(bruitTimer);if(!vivant||phase==='noir')return;const [a,b]=nuit<3?[14000,32000]:nuit<5?[10000,25000]:[7000,18000];
+  bruitTimer=setTimeout(()=>{if(ctx&&reglages.effets&&!baisse&&!document.hidden){const t=ctx.currentTime,l=['craquement','vent','horloge','porte','murmure',...(nuit>3?['cri-lointain','coups']:[])].filter(x=>!(finBruit[x]>t)),x=l[Math.floor(Math.random()*l.length)];if(x==='porte'){grincement(t,230,150,1.6,.13);coup(t+1.5,70,.3);}else jouer(x,true);}hasard();},a+Math.random()*(b-a));}
  function battre(){clearTimeout(coeurTimer);if(!['lumiere','vote','finale'].includes(phase))return;const f=Math.min(1,(Date.now()-debutDebat)/180000);
   if(ctx&&reglages.effets&&!baisse&&!document.hidden){const t=ctx.currentTime,n=.1+.3*f;coup(t,56,n,.15);coup(t,33,n*.8,.3);coup(t+.26,47,n*.7,.18);}coeurTimer=setTimeout(battre,1000-500*f);}
+ // La nuit : la musique se coupe, un souffle s'éteint, puis plus rien. Dès qu'un sceau a cédé, des pas viennent, plus proches à chaque sceau perdu.
+ // Les pas suivent seulement les sceaux, que tout le monde connaît. Ils sont réservés à la nuit.
+ let pasTimer,marche=null;
+ function seTaire(proche){clearTimeout(pasTimer);if(marche){marche.gain.setTargetAtTime(0,ctx.currentTime,.1);marche=null;}if(phase!=='noir')return;
+  if(ctx&&reglages.ambiance&&!baisse){const t=ctx.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(reglages.volAmbiance/100,t,.2);bus.gain.setTargetAtTime(0,t+1,1);}
+  if(!proche)return;let reste=3;const venir=()=>{if(ctx&&!document.hidden)marcher(proche);if(--reste)pasTimer=setTimeout(venir,20000+Math.random()*12000);};pasTimer=setTimeout(venir,9000+Math.random()*3000);}
+ async function marcher(proche){const id='pas-dans-lescalier';await charger(id);if(!reglages.effets||!tampons[id]||phase!=='noir')return;
+  const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=tampons[id];f.type='lowpass';f.frequency.value=700*Math.pow(12,proche);g.gain.value=.15+.85*proche*proche;s.connect(f).connect(g).connect(busEffets);marche=g;s.start();}
  return {reglages,charger,jouer,
   reveiller(){contexte().resume();niveaux();},
   regler(o){Object.assign(reglages,o);try{localStorage.setItem('invites-son',JSON.stringify(reglages));}catch{}contexte().resume();niveaux();},
   baisser(v,tout){baisse=v;coupee=!!tout;niveaux();if(ctx&&ouverte)glisser(coupee?0:.35,coupee?.3:2);},
   ouvrir(v){if(!ctx||v&&!reglages.ambiance)return;ouverte=v;glisser(v&&!coupee?.35:0,2);if(v){ouverture.currentTime=88;ouverture.play().catch(()=>{});}else setTimeout(()=>ouverture.pause(),2100);},
-  moment(p,n){if(p===phase)return;const avant=phase;phase=p;nuit=n;vivant=!['accueil','fin'].includes(p);if(p==='lumiere'||p==='finale')debutDebat=Date.now();if(avant==='roles')this.ouvrir(false);niveaux();hasard();battre();}};})();
+  moment(p,n,proche=0){if(p===phase)return;phase=p;nuit=n;vivant=!['accueil','fin'].includes(p);if(p==='lumiere'||p==='finale')debutDebat=Date.now();if(ouverte&&!['recherche','fouille','roles'].includes(p))this.ouvrir(false);niveaux();hasard();battre();seTaire(proche);}};})();
 // L'iPad n'accepte le son qu'après un premier appui.
 document.addEventListener('pointerdown',()=>Son.reveiller(),{once:true});
