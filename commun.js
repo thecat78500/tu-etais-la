@@ -33,7 +33,9 @@ async function installer(note){if(invitation){const i=invitation;invitation=null
  document.addEventListener('visibilitychange',verifier);setTimeout(verifier,4000);})();
 // Le premier toucher garde l'écran allumé, comme dans le jeu d'origine.
 const de=p=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(p)?'d’':'de ')+p;
-const veiller=()=>{navigator.wakeLock?.request('screen').catch(()=>{});};document.addEventListener('pointerdown',veiller,{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)veiller();});
+// L'écran reste allumé. L'iPad refuse la demande avant la fin d'un appui, et peut la lâcher tout seul : on redemande tant qu'elle n'est pas tenue.
+let eveil=null;const veiller=async()=>{if(document.hidden||eveil&&!eveil.released)return;try{eveil=await navigator.wakeLock.request('screen');}catch{}};
+for(const e of ['pointerup','click'])document.addEventListener(e,veiller);document.addEventListener('visibilitychange',veiller);setInterval(veiller,10000);
 // Appui visible dès le toucher, repris du jeu d'origine (:active n'est pas fiable sur iPad).
 (()=>{const T=new WeakMap();
  document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,[role=tab]');if(!b||b.disabled)return;clearTimeout(T.get(b));b.classList.add('appui');b._t0=performance.now();},{passive:true});
