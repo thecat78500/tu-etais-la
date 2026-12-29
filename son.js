@@ -4,7 +4,7 @@ const finBruit={},bruit={tampon:null},tampons={},muet=new URLSearchParams(locati
 const reglages={ambiance:!muet,effets:!muet,volAmbiance:25,volEffets:40};try{Object.assign(reglages,JSON.parse(localStorage.getItem('invites-son')||'{}'),muet?{ambiance:false,effets:false}:{});}catch{}
 const media=f=>ICI+'assets/audio/'+f;
 // Les moments forts : bien au-dessus des autres bruits, avec un limiteur pour ne pas saturer.
-const FORTS=['porte-qui-claque','sceau-cede','porte-frappee'];
+const FORTS=['porte-qui-claque','sceau-cede','porte-frappee','telephone-sonne'],enCours={};
 function contexte(){if(ctx)return ctx;try{navigator.audioSession.type='playback';}catch{} // sinon le mode silencieux de l'iPad coupe les bruitages
 ctx=new(window.AudioContext||window.webkitAudioContext)();bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination);busEffets=ctx.createGain();busEffets.connect(ctx.destination);busFort=ctx.createGain();const limite=ctx.createDynamicsCompressor();limite.threshold.value=-6;limite.knee.value=0;limite.ratio.value=20;limite.attack.value=.001;busFort.connect(limite).connect(ctx.destination);const etat={ctx,bus};
 const drone = {noeuds: null,
@@ -74,7 +74,8 @@ function tamponBruit(){
  async function jouer(id,auHasard){if(!ctx||!reglages.effets)return;await charger(id);if(!tampons[id])return;
   const s=ctx.createBufferSource();s.buffer=tampons[id];finBruit[id]=ctx.currentTime+s.buffer.duration;
   // Un bruit au hasard vient d'un côté de la pièce, comme dans le jeu d'origine.
-  if(auHasard&&ctx.createStereoPanner){const cote=ctx.createStereoPanner();cote.pan.value=Math.random()*1.6-.8;s.connect(cote).connect(busEffets);}else s.connect(FORTS.includes(id)?busFort:busEffets);s.start();}
+  if(auHasard&&ctx.createStereoPanner){const cote=ctx.createStereoPanner();cote.pan.value=Math.random()*1.6-.8;s.connect(cote).connect(busEffets);}else s.connect(FORTS.includes(id)?busFort:busEffets);enCours[id]=s;s.start();}
+ const taire=id=>{try{enCours[id]?.stop();}catch{}delete enCours[id];};
  function glisser(v,duree){const t=ctx.currentTime,g=volOuverture.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+duree);}
  function hasard(){clearTimeout(bruitTimer);if(!vivant||phase==='noir')return;const [a,b]=nuit<3?[14000,32000]:nuit<5?[10000,25000]:[7000,18000];
   bruitTimer=setTimeout(()=>{if(ctx&&reglages.effets&&!baisse&&!document.hidden){const t=ctx.currentTime,l=['craquement','vent','horloge','porte','murmure',...(nuit>3?['cri-lointain','coups']:[])].filter(x=>!(finBruit[x]>t)),x=l[Math.floor(Math.random()*l.length)];if(x==='porte'){grincement(t,230,150,1.6,.13);coup(t+1.5,70,.3);}else jouer(x,true);}hasard();},a+Math.random()*(b-a));}
@@ -88,7 +89,7 @@ function tamponBruit(){
   let reste=3;const venir=()=>{if(ctx&&!document.hidden)proche?marcher(proche):jouer('porte-frappee');if(--reste)pasTimer=setTimeout(venir,20000+Math.random()*12000);};pasTimer=setTimeout(venir,6000+Math.random()*2000);}
  async function marcher(proche){const id='pas-dans-lescalier';await charger(id);if(!reglages.effets||!tampons[id]||phase!=='noir')return;
   const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=tampons[id];f.type='lowpass';f.frequency.value=1500*Math.pow(8,proche);g.gain.value=.45+.55*proche;s.connect(f).connect(g).connect(busFort);marche=g;s.start();}
- return {reglages,charger,jouer,
+ return {reglages,charger,jouer,taire,
   reveiller(){const neuf=!ctx;contexte();if(neuf)FORTS.forEach(charger);if(neuf||ctx.state!=='running'||phase!=='noir'){ctx.resume();niveaux();}},
   reprendre(){if(ctx&&!document.hidden)this.reveiller();},
   regler(o){Object.assign(reglages,o);try{localStorage.setItem('invites-son',JSON.stringify(reglages));}catch{}contexte().resume();niveaux();},

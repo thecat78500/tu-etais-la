@@ -22,7 +22,7 @@
 <p><b>Prendre la main</b> ouvre le téléphone du robot dans un nouvel onglet. Il arrête de jouer seul : c’est toi qui touches ses boutons.</p>
 <p id="attention" hidden>Tu vois leurs rôles secrets : à utiliser pour tester, pas pour gagner.</p>
 <div id="ecrans"></div>
-<script src="commun.js?v=inv-b5ccb223"></script><script>
+<script src="commun.js?v=inv-e84e545f"></script><script>
 // Page des robots du jeu d'origine. Chaque robot est un vrai téléphone : il lit son rôle, agit la nuit et vote, avec seulement ce que son écran sait.
 // Aucun secret n'est affiché dans la liste.
 const NOMS=['Ariana','Flavio','Inès','Jennifer','Kevan','Lana','Mila','Nicolas','Rémi','Tara'].sort(()=>Math.random()-.5),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
@@ -48,7 +48,7 @@ function bavarder(e){const c=e.chat;if(!c?.ouvert)return null;const amis=e.moi.a
  if(!f&&c.reste===3&&Math.random()<.06){const x=hasard(c.fils);return ['message',{a:x.id,texte:phrase(DEBUTS,noms(x.prenom))},'a écrit un message'];}
  return null;}
 function decider(e){
- if(e.phase==='lumiere')return e.test&&!e.test.pose&&!e.test.crie?['poser',{},'a posé son téléphone']:bavarder(e);
+ if(e.phase==='lumiere'){const a=e.appel;if(a&&!a.fini){if(a.moi)return a.decroche?['raccrocher',{},'dit : « Sally m’a dit : '+a.message+' »']:['decrocher',{},'a décroché'];if(a.lance)return null;if(!a.pose)return ['poser',{},'a posé son téléphone'];return null;}return bavarder(e);}
  if(e.phase==='fouille'&&!e.vote.choix){const l=robots.filter(r=>r.dit).map(r=>r.dit).sort((a,b)=>b.minute-a.minute),ment=/Ne les laisse pas/.test(e.moi.sms),id=p=>e.vote.cibles.find(x=>x.prenom===p)?.id,x=ment?e.moi.dit:Math.random()<.6?l[0]:l[1]||l[0];return ['vote',{cible:id(x?.piece)||hasard(e.vote.cibles).id},'a voté'];}
  if(e.phase==='roles'&&!e.conte&&!e.moi.lu)return ['lu',{},'a lu son rôle'];
  if(e.phase==='noir'&&e.geste){const g=e.geste,fait='a touché son téléphone';

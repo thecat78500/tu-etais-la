@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#131116"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="joueur.webmanifest?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : téléphone</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="joueur.css?v=inv-b5ccb223">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap"><link rel="stylesheet" href="joueur.css?v=inv-e84e545f">
 <style>
 /* Tout le design vient du téléphone d'origine. Ici, seulement ce que ce jeu a en plus. */
 body.jeu main{padding-bottom:var(--bas-actions)}
@@ -34,10 +34,9 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 #chat-liste .piegee{border-color:rgba(226,80,60,.6)}#sally .prise{color:#ffb4a4}
 #sally [hidden]{display:none}#sally .qui{grid-column:2}#sally .reduire{grid-column:3}#sally h2{overflow-wrap:anywhere}#sally-fil li{overflow-wrap:anywhere}
 #chat-retour{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}#chat-retour::before{content:"";width:10px;height:10px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateX(2px) rotate(45deg)}
-/* Le test : le téléphone est posé sur la table, tout le monde voit son écran. */
-#cri{background:radial-gradient(circle,#e0281b,#5a0806 80%)}#cri[open]{display:grid;place-items:center}#cri p{margin:0;font-size:34px;line-height:1.2;text-align:center;color:#fff;overflow-wrap:anywhere;animation:rougir 1.4s ease-in-out infinite alternate}@keyframes rougir{to{opacity:.55}}@media(prefers-reduced-motion:reduce){#cri p{animation:none}}
 @media(max-height:700px){.cibles{gap:6px}.cibles button{min-height:46px}}
-</style><!-- joueur.js?v=inv-b5ccb223 --></head><body>
+.message-sally{font-size:30px;line-height:1.2;color:#f6cd8c;overflow-wrap:anywhere}
+</style><!-- joueur.js?v=inv-e84e545f --></head><body>
 <div id="decor" aria-hidden="true"></div>
 <main>
 <header>
@@ -75,7 +74,6 @@ body[data-moment=resultat] #fil li.lieu{display:block}
   <button type="button" role="tab" id="t-journal" aria-controls="o-journal" aria-selected="false" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><span>Journal</span></button>
 </nav>
 <dialog class="plein" id="appel" aria-labelledby="appel-titre"><div id="visage" aria-hidden="true">?</div><h1 id="appel-titre" tabindex="-1" autofocus>Numéro inconnu</h1><p id="appel-etat" role="status"></p><p id="chrono" aria-hidden="true"></p><div id="paroles"></div><div id="appel-touches"></div></dialog>
-<dialog class="plein" id="cri" aria-label="Ton téléphone crie"><p></p></dialog>
 <dialog class="plein" id="lampe-ecran" aria-labelledby="lampe-titre">
   <h1 id="lampe-titre" tabindex="-1" autofocus>Ce que tu as appris</h1>
   <p id="lampe-etat" role="status"></p>
@@ -91,7 +89,7 @@ body[data-moment=resultat] #fil li.lieu{display:block}
 <dialog class="feuille" id="reglages" aria-labelledby="r-titre"><div class="panneau"><div class="tete"><h2 id="r-titre" tabindex="-1" autofocus>Réglages</h2></div><label class="ligne"><input type="checkbox" id="sons" checked>Sonnerie et vibration</label><p class="aide" id="alertes-etat" role="status"></p><button type="button" id="alertes" hidden>Activer les alertes</button><button type="button" id="changer-partie">Changer de partie</button><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
 <dialog class="tiroir" id="tablee" aria-labelledby="tb-titre"><div class="panneau"><div class="tete"><h2 id="tb-titre" tabindex="-1" autofocus>La tablée</h2></div><ul id="tb-liste"></ul><button type="button" class="ambre" data-fermer>Fermer</button></div></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-b5ccb223"></script><script src="navigation.js?v=inv-b5ccb223"></script><script>
+<script src="commun.js?v=inv-e84e545f"></script><script src="navigation.js?v=inv-e84e545f"></script><script>
 const TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 const q=new URLSearchParams(location.search),hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(o=>o.toString(16).padStart(2,'0')).join('');
 // Téléphone d'un robot, ouvert par la page des robots : son propre jeton, sans son.
@@ -137,15 +135,15 @@ function compris(){const lire=etat?.phase==='roles'&&!etat.moi.lu&&roleVu;$('com
 quandOnglet=i=>{$('pas').hidden=!etat?.nuit||i>0;if(i===2)$('t-journal').classList.remove('nouveau');};
 const fiche=m=>{let i=0;const bloc=(titre,texte,c)=>{const s=el('section',null,c);s.style.setProperty('--i',++i);s.append(el('h3',titre),el('p',texte));return s;};
  return [el('p','Ton rôle','sur'),el('h2',m.role),el('p',m.solo||(m.ombre?'Camp des Ombres':'Camp des Veilleurs'),'camp'),bloc(m.change?'Tu as changé de camp':'Ce que tu peux faire',m.texte),bloc('Ton but',m.but||(m.ombre?'Aider la chose à sortir : casser tous les sceaux sans te faire prendre.':'Protéger les sceaux pendant cinq nuits et trouver les Ombres.')),
-  ...m.ombre?[bloc('Avec toi',m.allies.length?m.allies.join(', '):'Personne pour le moment.')]:[],...m.promesse?[bloc('La promesse',m.promesse,'intime promesse')]:[],bloc('Ton secret',m.secret+(m.vole?'':' Un matin, l’iPad peut accuser quelqu’un par son secret. À toi d’avouer ou de mentir.'),'intime'),...m.vole?[bloc('Un secret à voler',m.vole.de+' '+m.vole.texte+'. Tu peux dire que c’est toi.','intime')]:[]];};
+  ...m.ombre?[bloc('Avec toi',m.allies.length?m.allies.join(', '):'Personne pour le moment.')]:[],...m.promesse?[bloc('La promesse',m.promesse,'intime promesse')]:[]];};
 // Tout le monde reçoit une carte fermée, même sans nouvelle : de loin, rien ne distingue les rôles.
-function carte(m,nuit,titre,lampe){const n=m.journal.filter(x=>x.nuit===nuit).map(x=>x.texte);if(m.muet&&nuit===etat.nuit)n.push('On a volé ta voix : ton prochain vote ne comptera pas.');
- const li=el('li',null,'scelle'),b=el('button',lampe?'Prendre la lampe':'Maintiens pour lire','lire'),lu=n.join('\n\n')||'Tu n’as rien appris cette nuit.';li.append(el('p',titre,'manque-titre'),b);
- if(lampe){b.onclick=()=>ouvrirLampe(lu);return li;}
+function carte(m,nuit,titre,lampe,mot=false){const n=m.journal.filter(x=>x.nuit===nuit&&(!lampe||!!x.mot===mot)).map(x=>x.texte);if(m.muet&&!mot&&nuit===etat.nuit)n.push('On a volé ta voix : ton prochain vote ne comptera pas.');
+ const li=el('li',null,'scelle'),b=el('button',mot?'Voir si c’est moi':lampe?'Prendre la lampe':'Maintiens pour lire','lire'),lu=n.join('\n\n')||'Tu n’as rien appris cette nuit.';li.append(el('p',titre,'manque-titre'),b);
+ if(lampe){b.onclick=()=>ouvrirLampe(lu,mot?'Est-ce toi ?':'Ce que tu as appris');return li;}
  maintenir(b,v=>{b.classList.toggle('tenu',v);b.textContent=v?'Lâche pour cacher':'Maintiens pour lire';loupe(b,v?lu:'');});return li;}
 /* La lampe d'origine : le doigt éclaire le message, et parfois autre chose. */
 const L=$('lampe');let guette=0;
-function ouvrirLampe(texte){$('encre').textContent=texte;L.classList.remove('vu','plein');L.removeAttribute('style');$('ombre').classList.remove('partie');$('lampe-etat').textContent='La pièce est noire. Ton doigt est la seule lampe.';$('plein').textContent='Allumer toute la pièce';$('plein').setAttribute('aria-pressed','false');$('lampe-ecran').showModal();}
+function ouvrirLampe(texte,titre){$('lampe-ecran').querySelector('h1,h2').textContent=titre;$('encre').textContent=texte;L.classList.remove('vu','plein');L.removeAttribute('style');$('ombre').classList.remove('partie');$('lampe-etat').textContent='La pièce est noire. Ton doigt est la seule lampe.';$('plein').textContent='Allumer toute la pièce';$('plein').setAttribute('aria-pressed','false');$('lampe-ecran').showModal();}
 function eclairer(e){const r=L.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top-(e.pointerType==='mouse'?0:70);L.style.setProperty('--x',x+'px');L.style.setProperty('--y',y+'px');L.classList.add('vu');
  if(!guette&&!$('ombre').classList.contains('partie')&&Math.hypot(x-(r.width-60),y-(r.height-60))<90)guette=setTimeout(()=>{guette=0;$('ombre').classList.add('partie');$('lampe-etat').textContent='Il y avait quelqu’un, là, à l’instant.';},300);}
 L.addEventListener('pointerdown',e=>{if(L.classList.contains('plein'))return;try{L.setPointerCapture(e.pointerId);}catch{}eclairer(e);});
@@ -188,21 +186,31 @@ const entreeChat=v=>{const n=nouveaux(v),b=rangee('✉','Messages secrets',n?n+(
 $('chat-retour').onclick=()=>allerA('');$('sally').addEventListener('close',()=>{if(etat?.moi){ecran(etat,etat.moi);aviser(etat);}});
 $('sally-form').onsubmit=async e=>{e.preventDefault();const texte=$('sally-mot').value.trim(),x=page.split(':')[1],b=e.target.querySelector('button');if(!texte||b.disabled)return;b.disabled=true;
  if(await envoyer({action:'message',texte,a:x}))$('sally-mot').value='';b.disabled=false;};
-// Le test. L'appui sur « Poser mon téléphone » débloque le son : l'iPhone refuse un cri que personne n'a autorisé. Le fichier commence par un silence.
-let cri=null,crie='';const poser=()=>{if($('sons').checked){cri=new Audio(ICI+'assets/audio/effets/cri-proche.wav');cri.play().then(()=>{cri.pause();cri.currentTime=0;}).catch(()=>{});}envoyer({action:'poser'});};
-function crier(v){if(crie===v.id+v.nuit)return;crie=v.id+v.nuit;for(const d of document.querySelectorAll('dialog[open]'))d.close();$('cri').firstChild.textContent='C’est le téléphone '+de(v.moi.prenom)+'.';$('cri').showModal();
- if($('sons').checked){vibrer([900,150,900,150,900,150,900]);if(cri){cri.currentTime=.55;cri.play().catch(()=>{});}}setTimeout(()=>$('cri').close(),7500);}
+// L'appel de Sally. L'appui sur « Poser mon téléphone » débloque la sonnerie : l'iPhone refuse un son que personne n'a autorisé.
+let sonnerie=null,sallySonne='';const poser=()=>{if($('sons').checked&&!ROBOT){sonnerie=new Audio(ICI+'assets/audio/effets/telephone-sonne.wav');sonnerie.loop=true;sonnerie.volume=0;const a=sonnerie;a.play().then(()=>{a.pause();a.currentTime=0;a.volume=1;}).catch(()=>{});}envoyer({action:'poser'});};
+function sallyAppelle(v){if(sallySonne===v.id+v.nuit)return;sallySonne=v.id+v.nuit;for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ $('visage').textContent='S';$('appel-titre').textContent='Sally';$('appel-etat').textContent='Appel entrant, '+v.moi.prenom;$('chrono').textContent='';$('paroles').textContent='';const d=touche('Décrocher',true,()=>repondreSally(v));d.id='decrocher';$('appel-touches').replaceChildren(d);$('appel').showModal();
+ if($('sons').checked){vibrer([700,300,700,300,700,300,700,300,700]);sonne=sonnerie||new Audio(ICI+'assets/audio/effets/telephone-sonne.wav');sonne.loop=true;sonne.play().catch(()=>{});}}
+// La voix d'abord, puis les deux noms. Même délai et même mise en page pour tout le monde : de loin, rien ne trahit un camp.
+async function repondreSally(v){sonne?.pause();navigator.vibrate?.(0);$('decrocher').disabled=true;const id=sallySonne;if(!await envoyer({action:'decrocher'})){$('decrocher').disabled=false;return;}if(sallySonne!==id||!$('appel').open)return;
+ $('appel-etat').textContent='En ligne';let s=0;const t=()=>$('chrono').textContent='00:'+String(Math.min(59,s++)).padStart(2,'0');clearInterval(chrono);t();chrono=setInterval(t,1000);
+ const dit=v.voixSally?v.moi.prenom+'… tu m’entends ? Reste avec moi. J’ai besoin de savoir que tu es toujours là.':'Tu m’entends ? Je crois que quelqu’un vient de passer derrière moi. Je n’ose pas me retourner.';
+ if(!ROBOT&&$('sons').checked)voix=parler(v.voixSally||ICI+'assets/audio/Original/MURMURE_D_PEUR_01.mp3');
+ $('paroles').replaceChildren(el('p','« '+dit+' »'));$('appel-touches').replaceChildren();
+ setTimeout(()=>{const a=etat?.appel;if(sallySonne!==id||!$('appel').open||!a?.message)return;$('appel-etat').textContent='Lis, sans montrer ton écran.';
+  $('paroles').replaceChildren(el('p',a.message,'message-sally'),el('p',a.dit));
+  $('appel-touches').replaceChildren(...voix?[touche('Réécouter',true,()=>{if(voix){voix.currentTime=0;voix.play().catch(()=>{});}})]:[],touche('Raccrocher',false,()=>envoyer({action:'raccrocher'})));},voix&&v.voixSally?7000:9000);}
 const SUSPENS={lumiere:8500,verdict:2500,finale:15000,fin:8500};let suspens=0,finSuspens=0;
 function montrer(v){const k=JSON.stringify(v);if(k===vu)return;const siens=v=>v.chat?v.chat.fils.reduce((n,f)=>n+recus(f),0):0,avant=etat&&cleEtape===v.phase+v.nuit?siens(etat):Infinity;vu=k;etat=v;if(v.phase==='lumiere'&&!suspens&&siens(v)>avant)vibrer([200,100,200]);const B=document.body,m=v.moi;
  $('entree').hidden=v.inscrit;$('jeu').hidden=!v.inscrit;barre.hidden=!m?.role||v.conte;regles(document.querySelector('#regles-feuille ol'),v);B.classList.toggle('jeu',v.inscrit);if(!v.inscrit){B.dataset.moment='entree';return;}
- const etape=v.phase+v.nuit,neuf=etape!==cleEtape;if(v.pause){raccrocher();appelNuit=0;}
+ const etape=v.phase+v.nuit,neuf=etape!==cleEtape;if(v.pause){raccrocher();appelNuit=0;sallySonne='';}else if(v.appel?.fini&&$('appel').open)raccrocher();
  if(neuf){clearTimeout(finSuspens);aConfirmer='';choixChef='';relire=false;for(const d of ['lampe-ecran','sally'])if($(d).open)$(d).close();if(v.phase==='accueil')appelNuit=0;const s=cleEtape&&v.fin?.fin!=='arret'&&SUSPENS[v.phase]+(['lumiere','finale'].includes(v.phase)?8000*(v.films||0):0);suspens=s||0;if(s)finSuspens=setTimeout(()=>{suspens=0;vu='';montrer(etat);},s);cleEtape=etape;touches=[];montrerOnglet(0);if(v.phase==='roles'){roleVu=false;$('t-secret').classList.add('nouveau');}if(v.phase==='lumiere')vibrer(30);if(v.phase!=='noir'){raccrocher();rappel?.pause();}}
  B.dataset.moment={accueil:'accueil',recherche:'discussion',lumiere:'discussion',verdict:'resultat',fin:'fin'}[v.phase]||'choix';B.dataset.nav='avant';
  if(!suspens)B.style.setProperty('--porte','url("'+decor(v.phase==='verdict'&&!m.cave||v.phase==='noir'&&m.cave?{phase:m.cave?'verdict':'vote',cave:[1]}:{...v,cave:[1]})+'")');
  $('qui').textContent=m.prenom+' · '+v.id;$('pas').hidden=!v.nuit||onglet>0;$('pas').replaceChildren(...Array.from({length:5},(_,i)=>el('li',null,i<v.nuit?'fait':'')));
  $('tb-liste').replaceChildren(...v.joueurs.filter(x=>x.present).map(x=>el('li',x.prenom)));
  if(m.role){compris();const nuitsVues=[...new Set([...Array(Math.max(0,v.nuit-(v.phase==='noir'?1:0)))].map((_,i)=>i+1))].reverse();$('journal-vide').hidden=nuitsVues.length>0;$('journal').replaceChildren(...nuitsVues.map(n=>carte(m,n,nuits[n])),...m.video?[el('li','La recherche de Sally','manque-titre'),camera(m.video),message(m.sms)]:[]);if(m.video)$('journal-vide').hidden=true;}
- ecran(v,m);rendreChat();aviser(v);suivreAlertes();if(v.test?.lance&&!v.test.crie)for(const d of document.querySelectorAll('dialog[open]'))d.close();if(v.test?.moi&&!neuf&&!v.pause)crier(v);}
+ ecran(v,m);rendreChat();aviser(v);suivreAlertes();if(v.appel?.lance&&!v.appel.fini&&!v.pause){if(v.appel.moi)sallyAppelle(v);else for(const d of document.querySelectorAll('dialog[open]'))d.close();}}
 function lieu(v,m,sombre){const li=el('li',null,'lieu'+(sombre?' sombre':'')),i=el('img'),b=el('span',null,'bas'),c=el('span',null,'crans');i.alt='';i.src=decor(m.cave?{phase:'verdict',cave:[1]}:v.nuit?{...v,phase:'lumiere',cave:[]}:v);li.append(i,el('span',v.nuit?nuits[v.nuit]:'La maison','haut'));
  if(v.nuit){c.style.position='static';c.append(...Array.from({length:v.max},(_,k)=>el('i',null,k<v.crans?'tient':'')));b.append(el('b',v.crans?v.crans+(v.crans>1?' sceaux tiennent':' sceau tient'):'Tous les sceaux ont cédé'),c);b.setAttribute('aria-label',v.crans+' sceaux sur '+v.max);li.append(b);}return li;}
 function ecran(v,m){let question='',aide='',sur=v.nuit?'Nuit '+v.nuit+' sur 5':'Les Invités',titre='',texte='',fil=[],actions=[],liste=false,attente=false;
@@ -227,8 +235,8 @@ function ecran(v,m){let question='',aide='',sur=v.nuit?'Nuit '+v.nuit+' sur 5':'
    else{liste=true;const d=choix(g.cibles,x=>touches.includes(x.id),x=>{touches=touches.includes(x.id)?touches.filter(i=>i!==x.id):g.nombre===1?[x.id]:touches.length<g.nombre?[...touches,x.id]:touches;ecran(v,m);});
     if(g.nombre>1)[...d.children].forEach((b,i)=>{const n=touches.indexOf(g.cibles[i].id);if(n>=0)b.textContent=(n+1)+'. '+b.textContent;});
     const jouer=l=>envoyer(g.type==='ligne'?{action:'geste',choix:choixChef,cible:l[0]}:{action:'geste',cibles:l}),ok=el('button','Valider','ambre',()=>jouer(touches));ok.disabled=touches.length!==g.nombre;actions=[d,ok];if(g.passer)actions.push(el('button','Pas cette nuit','',()=>jouer([])));}}}
- else if(v.test&&!v.test.crie&&(v.test.pose||v.test.lance)){sur='Le test';titre=v.test.pose?'C’est posé.':'Pose ton téléphone.';texte='Laisse-le au milieu de la table. Ne touche plus à rien.';fil=[lieu(v,m,true)];}
- else if(v.phase==='lumiere'){titre='La lumière revient.';texte='Prends la lampe et lis ce que tu as appris. Puis parle aux autres. Tu peux mentir.';fil=[lieu(v,m),carte(m,v.nuit,'Ce que tu as appris cette nuit',true)];actions=[entreeChat(v),...v.test&&!v.test.crie?[el('button','Poser mon téléphone pour le test','ambre',poser)]:[]];}
+ else if(v.appel&&!v.appel.fini&&(v.appel.pose||v.appel.lance)){sur='L’appel de Sally';titre=v.appel.pose?'C’est posé.':'Pose ton téléphone.';texte='Laisse-le au milieu de la table. S’il sonne, décroche.';fil=[lieu(v,m,true)];}
+ else if(v.phase==='lumiere'){titre='La lumière revient.';const mot=m.journal.some(x=>x.mot&&x.nuit===v.nuit);texte=v.appel?.fini&&v.appel.moi?'Dis aux autres les deux noms de Sally. Tu peux mentir. Pour les relire, prends la lampe.':(mot?'Lis les deux cartes, sans les montrer.':'Prends la lampe et lis ce que tu as appris.')+' Puis parle aux autres. Tu peux mentir.';fil=[lieu(v,m),carte(m,v.nuit,'Ce que tu as appris cette nuit',true),...mot?[carte(m,v.nuit,'L’iPad accuse quelqu’un. Est-ce toi ?',true,true)]:[]];actions=[entreeChat(v),...v.appel&&!v.appel.fini?[el('button','J’ai lu. Je pose mon téléphone','ambre',poser)]:[]];}
  else if(['vote','finale'].includes(v.phase)){liste=true;sur='Vote secret';titre=v.phase==='vote'?'Qui descend à la cave ?':'Qui est le chef des Ombres ?';texte=(v.vote.choix?'✓ Ton vote est scellé. Touche un autre nom pour le changer.':'Touche une personne, puis scelle ton vote.')+(v.vote.exclus.length?' '+v.vote.exclus.join(' et ')+' en sort'+(v.vote.exclus.length>1?'ent':'')+' : pas deux fois de suite.':'');actions=[choix(v.vote.cibles,x=>x.id===(aConfirmer||v.vote.choix),x=>{aConfirmer=x.id===v.vote.choix?'':x.id;ecran(v,m);})];actions.push(...sceller(v,m),el('button','Relire ce que j’ai appris','',()=>montrerOnglet(2)));}
  else if(v.phase==='verdict'&&v.prix?.reste.includes(m.prenom)){titre='Le vote est tombé sur toi.';texte='Acceptes-tu la cave ? Réponds à voix haute. Si tu refuses, un sceau casse.';fil=[lieu(v,{},false)];}
  else if(v.phase==='verdict'){const li=el('li',null,'verdict');li.append(el('p','Le vote est fait','ta-reponse'),el('p',m.cave?'Tu descends à la cave.':'La nuit va tomber.','issue'));titre=m.cave?'Garde ton téléphone.':'Regarde l’iPad.';fil=[lieu(v,m,!m.cave),li];}
@@ -249,7 +257,7 @@ let audio=null,sortie=null;function parler(src){const a=new Audio(src);if(new UR
 function choix(l,actif,clic){const d=el('div',null,'cibles');for(const x of l){const b=el('button',x.prenom,'',()=>clic(x));b.setAttribute('aria-pressed',actif(x));d.append(b);}return d;}
 /* L'appel à la cave, dans l'écran d'appel d'origine. */
 function touche(texte,vert,clic){const b=el('button',null,'touche '+(vert?'ok':'rouge'),clic),i=el('i');i.innerHTML=TEL;b.append(i,el('span',texte));return b;}
-function sonner(v,g){if(appelNuit===v.nuit)return;appelNuit=v.nuit;$('appel-etat').textContent='Appel entrant, pour toi seul';$('chrono').textContent='';$('paroles').textContent='';
+function sonner(v,g){if(appelNuit===v.nuit)return;appelNuit=v.nuit;$('visage').textContent='?';$('appel-titre').textContent='Numéro inconnu';$('appel-etat').textContent='Appel entrant, pour toi seul';$('chrono').textContent='';$('paroles').textContent='';
  // Refuser ou laisser sonner : la réponse attend sur le répondeur, comme dans le jeu d'origine.
  const d=touche('Décrocher',true,()=>decrocher(v,g)),manquer=()=>{raccrocher();if(etat.phase==='noir'&&etat.geste)ecran(etat,etat.moi);};d.id='decrocher';$('appel-touches').replaceChildren(touche('Refuser',false,manquer),d);coupure=setTimeout(manquer,60000);if(!$('appel').open)$('appel').showModal();
  if($('sons').checked){vibrer([400,300,400]);sonne=new Audio(ICI+'assets/audio/effets/telephone-sonne.wav');sonne.play().catch(()=>{});}}
