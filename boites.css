@@ -1,14 +1,14 @@
 :root{--titre:'IM Fell English',Georgia,serif;--texte:Spectral,Georgia,serif}
-/* Boîtes, bougies et griffes : images calculées par refonte-jeu/rendu-boites. */
+/* Boîtes, bougies et griffes : photos créées avec Canva, préparées par refonte-jeu/objets-photo. */
 .boite,button.boite{position:relative;display:block;width:100%;min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:10px;background:radial-gradient(50% 9% at 50% 95%,#000c,#0000)}
 .boite::before{content:"";position:absolute;inset:0;background:url(assets/boites/fermee.webp) center/100% 100% no-repeat}
 .boite.v::before{background-image:url(assets/boites/rien.webp)}.boite.b::before{background-image:url(assets/boites/bougie.webp)}.boite.g::before{background-image:url(assets/boites/griffe.webp)}
 .boite.b{background:radial-gradient(50% 50% at 50% 48%,#f0a03c66,#0000),radial-gradient(50% 9% at 50% 95%,#000c,#0000)}.boite.g{background:radial-gradient(50% 50% at 50% 48%,#d8301f66,#0000),radial-gradient(50% 9% at 50% 95%,#000c,#0000)}
-.boite.b::after,.marques .bougie::after{content:"";position:absolute;left:46%;bottom:59%;width:8%;aspect-ratio:.4;background:url(assets/boites/flamme.webp) center/100% 100%;transform-origin:50% 95%;animation:flamme 2.3s infinite ease-in-out}
+.marques .bougie::after{content:"";position:absolute;left:46%;bottom:59%;width:8%;aspect-ratio:.4;background:url(assets/boites/flamme.webp) center/100% 100%;transform-origin:50% 95%;animation:flamme 2.3s infinite ease-in-out}
 @keyframes flamme{0%,100%{transform:scale(1)}18%{transform:scale(.94,1.07) rotate(-1.5deg)}34%{transform:scale(1.05,.93) rotate(1deg)}52%{transform:scale(.97,1.04) rotate(2deg)}70%{transform:scale(1.03,.96) rotate(-1deg)}86%{transform:scale(.95,1.05)}}
 /* L'ouverture : 12 vues à la suite. Sans animation, la dernière reste affichée. */
 .boite.ouvre::before{background-size:1200% 100%;background-position:100% 0;animation:ouvre 1.3s steps(11) both}.boite.ouvre.v::before{background-image:url(assets/boites/ouvre-rien.webp)}.boite.ouvre.b::before{background-image:url(assets/boites/ouvre-bougie.webp)}.boite.ouvre.g::before{background-image:url(assets/boites/ouvre-griffe.webp)}
-@keyframes ouvre{from{background-position:0 0}}.boite.ouvre.b::after{animation:allume .35s .6s ease-out backwards,flamme 2.3s .95s infinite ease-in-out}@keyframes allume{from{transform:scale(.1);opacity:0}}
+@keyframes ouvre{from{background-position:0 0}}
 .boite.tremble::before{animation:tremble .5s .9s 2 ease-in-out}@keyframes tremble{20%,60%{transform:translateX(-1.2%) rotate(-.7deg)}40%,80%{transform:translateX(1.2%) rotate(.7deg)}}
 .marques .bougie{position:relative;width:11px;height:48px;border-radius:0;box-shadow:none;background:url(assets/boites/chandelle.webp) center bottom/auto 28px no-repeat}.marques .bougie::after{left:1px;bottom:25px;width:9px}
 .marques .bougie.non{box-shadow:none;background:url(assets/boites/chandelle-eteinte.webp) center bottom/auto 28px no-repeat;filter:brightness(.42)}.marques .bougie.non::after{content:none}
