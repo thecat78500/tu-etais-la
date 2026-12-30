@@ -2,6 +2,8 @@
 const S=ICI+'assets/';
 // Un film sans texte, muet : les bruits viennent du jeu. S'il ne démarre pas, on passe.
 const film=(src,max)=>new Promise(f=>{const x=el('video');x.muted=x.playsInline=true;x.src=S+src;const fin=()=>f();x.onended=x.onerror=fin;setTimeout(fin,max);montrer(x);x.play().catch(fin);});
+// Une voix sur l'iPad : la musique s'efface le temps de la phrase.
+const parler=async(id,apres=0)=>{await new Promise(f=>setTimeout(f,apres));Son.baisser(true);Son.jouer(id);setTimeout(()=>Son.baisser(false),5500);};
 const changerJeu=()=>el('button','Changer de jeu','doux',()=>location.href='jeux.html');
 const nombres=(n,min=4)=>{const c=el('select');c.setAttribute('aria-label','Nombre de joueurs');for(let i=min;i<=10;i++)c.append(Object.assign(el('option',i+' joueurs'),{value:i,selected:i===n}));return c;};
 // La connexion de la régie, la même que pour l'ancien jeu : seul l'organisateur crée une partie en ligne.

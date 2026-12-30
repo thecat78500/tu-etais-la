@@ -6,7 +6,7 @@ const media=f=>ICI+'assets/audio/'+f;
 // Les moments forts : bien au-dessus des autres bruits, avec un limiteur pour ne pas saturer.
 const FORTS=['porte-qui-claque','sceau-cede','porte-frappee','telephone-sonne'],enCours={};
 // Les bruits qui reviennent le plus ont trois versions, tirées à tour de rôle. Le choc tombe au même moment dans chacune.
-const VERSIONS={'porte-qui-claque':['porte-qui-claque','claque-2','claque-3'],'sceau-cede':['sceau-cede','sceau-2','sceau-3'],'porte-frappee':['porte-frappee','coups-2','coups-3']};
+const VERSIONS={'porte-qui-claque':['porte-qui-claque','claque-2','claque-3'],'sceau-cede':['sceau-cede','sceau-2','sceau-3'],'porte-frappee':['porte-frappee','coups-2','coups-3'],'voix-pacte':['voix-pacte-1','voix-pacte-2','voix-pacte-3'],'voix-echange':['voix-echange-1','voix-echange-2','voix-echange-3']};
 function contexte(){if(ctx)return ctx;try{navigator.audioSession.type='playback';}catch{} // sinon le mode silencieux de l'iPad coupe les bruitages
 ctx=new(window.AudioContext||window.webkitAudioContext)();bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination);busEffets=ctx.createGain();busEffets.connect(ctx.destination);busFort=ctx.createGain();const limite=ctx.createDynamicsCompressor();limite.threshold.value=-6;limite.knee.value=0;limite.ratio.value=20;limite.attack.value=.001;busFort.connect(limite).connect(ctx.destination);const etat={ctx,bus};
 const drone = {noeuds: null,
@@ -77,7 +77,7 @@ function tamponBruit(){
  async function jouer(id,auHasard){if(!ctx||!reglages.effets)return;const f=VERSIONS[id]?tirer(id,VERSIONS[id]):id;await lire(f);const tampon=tampons[f]||tampons[id];if(!tampon)return;
   const s=ctx.createBufferSource();s.buffer=tampon;finBruit[id]=ctx.currentTime+s.buffer.duration;
   // Un bruit au hasard vient d'un côté de la pièce, comme dans le jeu d'origine.
-  if(auHasard&&ctx.createStereoPanner){const cote=ctx.createStereoPanner();cote.pan.value=Math.random()*1.6-.8;s.connect(cote).connect(busEffets);}else s.connect(FORTS.includes(id)?busFort:busEffets);enCours[id]=s;s.start();}
+  if(auHasard&&ctx.createStereoPanner){const cote=ctx.createStereoPanner();cote.pan.value=Math.random()*1.6-.8;s.connect(cote).connect(busEffets);}else s.connect(FORTS.includes(id)||/^(voix|geste)-/.test(id)?busFort:busEffets);enCours[id]=s;s.start();}
  const taire=id=>{try{enCours[id]?.stop();}catch{}delete enCours[id];};
  function glisser(v,duree){const t=ctx.currentTime,g=volOuverture.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+duree);}
  function hasard(){clearTimeout(bruitTimer);if(!vivant||phase==='noir')return;const [a,b]=nuit<3?[14000,32000]:nuit<5?[10000,25000]:[7000,18000];
