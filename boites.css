@@ -14,3 +14,6 @@
 .marques .bougie.non{box-shadow:none;background:url(assets/boites/chandelle-eteinte.webp) center bottom/auto 28px no-repeat;filter:brightness(.42)}.marques .bougie.non::after{content:none}
 .dit{display:block;margin-top:5px;font-size:15px;line-height:1.2;text-align:center;color:var(--doux);min-height:18px}.dit.b{color:#f1c479}.dit.g{color:#ff9684}
 @media(prefers-reduced-motion:reduce){.boite::before,.boite::after,.marques i::after{animation:none!important}}
+#sceaux i{width:52px;height:24px;border-radius:4px;box-shadow:none;border:1px solid #eab68233;background:url(assets/pacte/sceau-vif.webp) center/cover}#sceaux i.non{background-image:url(assets/pacte/sceau-mort.webp);filter:brightness(.75)}
+/* iPad debout : « Jour 1 sur 4 » reste sur une ligne. */
+#jour{white-space:nowrap}@media(orientation:portrait){#sceaux i{width:32px;height:16px}#sceaux,#bougies{gap:4px}#bougies{white-space:nowrap}}
