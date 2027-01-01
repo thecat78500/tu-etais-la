@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131116"><script>if(sessionStorage.getItem('jeu')!=='ancien'&&!sessionStorage.getItem('invites')&&!location.hash)location.replace('jeux.html');</script><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Tu étais là"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Les Invités : iPad</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-930fc634">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap"><link rel="stylesheet" href="narratif-web.css?v=inv-9cb26602">
 <style>
 /* Tout le design vient du plateau d'origine. Ici, seulement ce que ce jeu a en plus. */
 button.appui{filter:brightness(1.5);box-shadow:0 0 0 2px rgba(255,232,190,.75)!important}
@@ -7,6 +7,7 @@ button.appui{filter:brightness(1.5);box-shadow:0 0 0 2px rgba(255,232,190,.75)!i
 #plateau-narratif .dock-original>#appel:disabled{opacity:1;padding-left:18px;background:var(--reflet-liaison),var(--surface-liaison);border-color:var(--trait-liaison)}
 #plateau-narratif .dock-original>#appel:disabled::before{content:none}
 body[data-phase=accueil] .dock-original{display:grid}
+body:not([data-phase=fin]) #autre-jeu{display:none}body[data-phase=fin] #plateau-narratif .dock-original{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
 .jauges{grid-template-columns:1fr}
 #progression-evenements:empty{display:none}
 #options select{width:100%;font-size:21px}
@@ -89,7 +90,7 @@ body[data-moment=accueil] #plateau-narratif .scene h2{font-size:clamp(32px,4vw,4
 <article aria-live="polite"><p id="numero" class="sur-titre"></p><h2 id="titre"></h2><p id="situation"></p><ol id="progression-evenements" aria-label="Les cinq nuits"></ol><div id="details"></div><div id="options"></div><div id="revelation"></div><div id="resultat"></div><button id="passer" type="button" hidden>Continuer sans les absents</button>
 <div class="jauges" hidden><section><div><strong>Les sceaux</strong><span id="verrou-label"></span></div><progress id="jauge-verrou" aria-label="Les sceaux"></progress></section></div>
 <div class="roster"><h3>Autour de la table</h3><div id="joueurs"></div></div></article></div>
-<footer class="dock-original"><button id="appel" type="button"><span class="dock-titre"></span><small></small></button><button id="son" type="button" popovertarget="mixage"><span class="dock-titre">Son et ambiance</span><small>Ambiance · Volumes</small></button><div class="dock-volume" id="mixage" popover aria-label="Son et ambiance"><div class="son-actions"><button id="b-ambiance" type="button"><span class="dock-titre">Ambiance</span><small></small></button><button id="b-effets" type="button"><span class="dock-titre">Bruitages</span><small></small></button></div><label>Ambiance<input id="v-ambiance" type="range" min="0" max="100"></label><label>Bruitages<input id="v-effets" type="range" min="0" max="100"></label></div></footer>
+<footer class="dock-original"><button id="appel" type="button"><span class="dock-titre"></span><small></small></button><button id="autre-jeu" type="button"><span class="dock-titre">Changer de jeu</span><small>Retour au choix</small></button><button id="son" type="button" popovertarget="mixage"><span class="dock-titre">Son et ambiance</span><small>Ambiance · Volumes</small></button><div class="dock-volume" id="mixage" popover aria-label="Son et ambiance"><div class="son-actions"><button id="b-ambiance" type="button"><span class="dock-titre">Ambiance</span><small></small></button><button id="b-effets" type="button"><span class="dock-titre">Bruitages</span><small></small></button></div><label>Ambiance<input id="v-ambiance" type="range" min="0" max="100"></label><label>Bruitages<input id="v-effets" type="range" min="0" max="100"></label></div></footer>
 </section></main>
 <dialog id="regles" class="dossier-dialog" aria-labelledby="rg"><header><h2 id="rg">Les règles</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><ol class="etapes"></ol></dialog>
 <dialog id="photo-dialog" aria-label="L’image en grand" class="dossier-dialog"><header><h2>La maison</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><img id="photo-grande" alt="L’image en grand"></dialog>
@@ -97,7 +98,7 @@ body[data-moment=accueil] #plateau-narratif .scene h2{font-size:clamp(32px,4vw,4
 <dialog id="restaurer-dialog" class="dossier-dialog" aria-labelledby="rst"><header><h2 id="rst">Restaurer une partie</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p id="restaurer-aide"></p><div id="restaurer-liste"></div></dialog>
 <dialog id="connexion-dialog" class="dossier-dialog" aria-labelledby="cnx"><header><h2 id="cnx">Connexion</h2><button type="button" onclick="this.closest('dialog').close()">Fermer</button></header><p>Pour créer une partie, entre ton identifiant et ton mot de passe. Cet iPad s’en souviendra.</p><form method="post"><label>Identifiant<input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><p id="connexion-note" role="alert"></p><button type="submit">Se connecter</button></form></dialog>
 <p id="erreur" role="alert" hidden></p>
-<script src="commun.js?v=inv-930fc634"></script><script src="son.js?v=inv-930fc634"></script><script src="vendor/qrcode.js"></script><script>
+<script src="commun.js?v=inv-9cb26602"></script><script src="son.js?v=inv-9cb26602"></script><script src="vendor/qrcode.js"></script><script>
 let acces=JSON.parse(sessionStorage.getItem('invites')||'null'),vu='',phase=null,scenes=0;
 const h=new URLSearchParams(location.hash.slice(1));if(h.get('cle'))acces={partie:h.get('partie'),cle:h.get('cle')};
 if(acces)noterPartie(acces);
@@ -120,10 +121,12 @@ function regie(v){const enJeu=!['accueil','fin'].includes(v.phase),d=$('regie-di
  if(v.phase==='accueil'&&v.fictifs)aj('Retirer les fictifs',puis('retirer_fictifs'));
  if(v.lumieres!==undefined)aj('Éteindre les lumières de la maison la nuit : '+(v.lumieres?'oui':'non'),faire('lumieres'));
  aj('Page des robots',()=>robots(v));aj('Copier le lien d’un second écran',b=>copier(b,new URL('ecran.html#partie='+v.id+'&cle='+acces.cle,location.href).href));
- aj('Restaurer une partie',()=>{d.close();restaurer();});if(!enJeu)aj('Nouvelle partie, autre table',nouvelle,'Toucher encore : cette table disparaît');
+ aj('Restaurer une partie',()=>{d.close();restaurer();});aj('Changer de jeu',autreJeu,enJeu?'Toucher encore : on quitte cette partie':'');if(!enJeu)aj('Nouvelle partie, autre table',nouvelle,'Toucher encore : cette table disparaît');
  $('regie-boutons').replaceChildren(...r);if(v.pause&&!d.open)d.showModal();}
+const autreJeu=()=>{sessionStorage.removeItem('invites');location.href='jeux.html';};
 const nouvelle=()=>{sessionStorage.removeItem('invites');location.hash='';location.reload();};
 async function restaurer(){try{const l=await listeParties(p=>{sessionStorage.setItem('invites',JSON.stringify({partie:p.partie,cle:p.cle}));location.hash='';location.reload();});$('restaurer-aide').textContent=l.length?'Touche la partie à reprendre. Les téléphones retrouvent leur place.':'Aucune partie gardée sur cet appareil.';$('restaurer-liste').replaceChildren(...l);if(!$('restaurer-dialog').open)$('restaurer-dialog').showModal();}catch(e){erreur(e);}}
+$('autre-jeu').onclick=()=>autreJeu();
 $('ouvrir-regie').onclick=()=>$('regie-dialog').showModal();
 /* Scènes en plein écran, reprises du plateau d'origine : film, ouverture, révélation. Une nouvelle phase ferme la scène en cours. */
 const PORTE=ICI+'assets/preuves/affaire-01/',SORT=PORTE+'videos-jeu/conclusion-entite-passage.mp4',filmPorte=(v,quoi)=>ICI+'assets/'+sceaux(v,quoi)+'.mp4',imagePorte=v=>ICI+'assets/'+sceaux(v,'etat-'+v.crans)+'.webp';

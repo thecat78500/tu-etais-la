@@ -25,3 +25,5 @@ form{display:grid;gap:14px;width:min(420px,90vw);text-align:left}form label{disp
 @media(max-width:800px){main{padding:12px;height:auto;min-height:100dvh}#rares{gap:10px}#rares div{grid-template-columns:36px 1fr;font-size:14px}#rares img{width:36px}#joueurs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center}.bois,#fils{display:none}.joueur,button.joueur{position:relative;left:auto;top:auto;transform:none;width:auto}.dits span:nth-last-child(n+4){display:none}.cote{grid-template-columns:1fr;justify-items:center;text-align:center}#mot{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 dialog.affiche{background:linear-gradient(#0a070899,#0a0708d9),url(assets/echange/affiche.webp) center/cover}
+/* Les trois étapes d'un tour, toujours visibles. */
+.etapes{list-style:none;margin:0;padding:0;display:flex;justify-content:center;gap:8px}.etapes li{padding:4px 16px;border:1px solid #eab68233;border-radius:99px;font:17px/1.3 var(--texte);color:var(--doux);background:#0b090b99}.etapes .ici{border-color:var(--braise);background:#6a4622;color:#ffe8ce}
