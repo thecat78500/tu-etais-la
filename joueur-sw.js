@@ -7,4 +7,4 @@ async function quoi(){try{const a=await self.registration.pushManager.getSubscri
 self.addEventListener('push',e=>e.waitUntil((async()=>{const [titre,body]=TEXTES[(await quoi())?.type]||TEXTES.message;
  await Promise.all([self.registration.showNotification(titre,{body,icon:'icone-192.png',tag:'maison',renotify:true,vibrate:[400,200,400]}),self.navigator.setAppBadge?.(1).catch(()=>{})]);})()));
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil((async()=>{const lien=new URL('joueur.html',self.location.href);
- const p=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).find(c=>new URL(c.url).pathname===lien.pathname);return p?p.focus():self.clients.openWindow(lien.href);})());});
+ const p=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).find(c=>/\/(joueur|boites-tel|echange-tel|pacte-tel)\.html$/.test(new URL(c.url).pathname));return p?p.focus():self.clients.openWindow(lien.href);})());});

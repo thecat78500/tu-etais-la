@@ -27,3 +27,4 @@ form{display:grid;gap:14px;width:min(420px,90vw);text-align:left}form label{disp
 dialog.affiche{background:linear-gradient(#0a070899,#0a0708d9),url(assets/echange/affiche.webp) center/cover}
 /* Les trois étapes d'un tour, toujours visibles. */
 .etapes{list-style:none;margin:0;padding:0;display:flex;justify-content:center;gap:8px}.etapes li{padding:4px 16px;border:1px solid #eab68233;border-radius:99px;font:17px/1.3 var(--texte);color:var(--doux);background:#0b090b99}.etapes .ici{border-color:var(--braise);background:#6a4622;color:#ffe8ce}
+.sortie{position:fixed;inset:auto 0 0;z-index:2;padding:26px 16px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(#0a070800,#0a0708 35%)}.sortie button{min-height:60px;min-width:220px;font-size:20px}dialog:has(.sortie){align-content:safe center;padding-bottom:calc(124px + env(safe-area-inset-bottom))}

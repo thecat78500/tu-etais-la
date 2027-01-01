@@ -26,13 +26,6 @@ const coque=document.querySelector('main');let balai=null;
 coque.addEventListener('pointerdown',e=>{balai=barre.hidden||e.pointerType==='mouse'||e.target.closest('button,input')?null:{x:e.clientX,y:e.clientY};});
 coque.addEventListener('pointercancel',()=>balai=null);
 coque.addEventListener('pointerup',e=>{const s=balai;balai=null;if(!s)return;const dx=e.clientX-s.x;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(e.clientY-s.y))montrerOnglet(onglet+(dx<0?1:-1));});
-// Visible seulement tant que le pouce (ou Espace / Entrée) reste appuyé.
-function maintenir(b,f){
- b.addEventListener('pointerdown',e=>{try{b.setPointerCapture(e.pointerId);}catch{}f(true);});
- for(const n of ['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(n,()=>f(false));
- b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();f(true);}});
- b.addEventListener('keyup',()=>f(false));b.addEventListener('contextmenu',e=>e.preventDefault());
-}
 // Sans argument : on quitte l'écran, tout ce qui est secret disparaît, la carte de rôle comprise.
 function loupe(b,texte){if(!b)montrerRole(false);const l=$('loupe');l.hidden=!texte;l.textContent=texte||'';}
 for(const [id,axe] of [['reglages','y'],['tablee','x'],['regles-feuille','y'],['sally','y']]){

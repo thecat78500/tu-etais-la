@@ -39,6 +39,15 @@ const de=p=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(p)?'d’':'de ')+p;
 // L'écran reste allumé. L'iPad refuse la demande avant la fin d'un appui, et peut la lâcher tout seul : on redemande tant qu'elle n'est pas tenue.
 let eveil=null;const veiller=async()=>{if(document.hidden||eveil&&!eveil.released)return;try{eveil=await navigator.wakeLock.request('screen');}catch{}};
 for(const e of ['pointerup','click'])document.addEventListener(e,veiller);document.addEventListener('visibilitychange',veiller);setInterval(veiller,10000);
+// Visible seulement tant que le pouce (ou Espace / Entrée) reste appuyé.
+function maintenir(b,f){
+ b.addEventListener('pointerdown',e=>{try{b.setPointerCapture(e.pointerId);}catch{}f(true);});
+ for(const n of ['pointerup','pointercancel','lostpointercapture','blur'])b.addEventListener(n,()=>f(false));
+ b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();f(true);}});
+ b.addEventListener('keyup',()=>f(false));b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+// Quitter oublie la partie des quatre jeux : sinon l'accueil rouvre une ancienne partie d'un autre jeu.
+const oublierParties=()=>{for(const j of ['invites','boites','echange','pacte'])localStorage.removeItem(j+'-partie');};
 // Appui visible dès le toucher, repris du jeu d'origine (:active n'est pas fiable sur iPad).
 (()=>{const T=new WeakMap();
  document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,[role=tab]');if(!b||b.disabled)return;clearTimeout(T.get(b));b.classList.add('appui');b._t0=performance.now();},{passive:true});
